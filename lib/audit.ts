@@ -1,7 +1,6 @@
 import type { Db } from './db/data-api'
 import { changed, collectChanges, type BookingChange } from '@/lib/emails/changes'
 import { adminRoleFromPositions } from './permissions'
-import { sgauthEnabled } from './sgauth'
 
 /**
  * Building the Audit tab's entries (issue #120).
@@ -106,12 +105,11 @@ export function cancellationRequestTarget(
 async function currentRoles(db: Db, adminIds: string[]): Promise<Map<string, string | null>> {
   const roles = new Map<string, string | null>()
   if (!adminIds.length) return roles
-  // Under SGAuth the office is the author's positions, as recorded by this
-  // request's own sync (lib/position-sync.ts, #151).
-  const sgauth = sgauthEnabled()
+  // The office is the author's positions, as recorded by this request's own
+  // sync (lib/position-sync.ts, #151).
   const { data, error } = await db
     .from('users')
-    .select(sgauth ? 'id, sgauth_position_keys' : 'id, admin_role')
+    .select('id, sgauth_position_keys')
     .in('id', adminIds)
   if (error) {
     // Same best-effort posture as the insert below: an unbadged entry beats a
@@ -119,9 +117,9 @@ async function currentRoles(db: Db, adminIds: string[]): Promise<Map<string, str
     console.error('Audit log role lookup failed:', error)
     return roles
   }
-  type Row = { id: string; admin_role?: string | null; sgauth_position_keys?: string[] }
+  type Row = { id: string; sgauth_position_keys: string[] | null }
   for (const u of (data as unknown as Row[] | null) ?? []) {
-    roles.set(u.id, sgauth ? adminRoleFromPositions(u.sgauth_position_keys ?? []) : u.admin_role ?? null)
+    roles.set(u.id, adminRoleFromPositions(u.sgauth_position_keys ?? []))
   }
   return roles
 }

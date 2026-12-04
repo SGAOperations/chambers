@@ -1,149 +1,296 @@
-import { db as anonSupabase } from '@/lib/db/data-api'
-import LoginCard from '@/app/_components/LoginCard'
-import SgaSignInCard from '@/app/_components/SgaSignInCard'
-import { sgauthEnabled } from '@/lib/sgauth'
-import { officeHolders } from '@/lib/office-holders'
+import Link from 'next/link'
+import SignInButton from '@/app/_components/SignInButton'
+import { APP_TIME_ZONE, todayInAppZone } from '@/lib/app-zone'
+import { hasAlternateRoom, hasAlternateTime, isCancelled, isVirtual } from '@/lib/booking-status'
+import { selectBoard, splitByTime, type CommitteeMeeting } from '@/lib/committee-display'
+import { loadCommitteeDirectory, type DirectoryCommittee, type StandingMeeting } from '@/lib/committee-directory'
+import { addDays, loadCommitteeMeetings } from '@/lib/committee-meetings'
+import { sgauthPublicBase } from '@/lib/sgauth-product-api'
 
 /**
- * Regenerate at most once a minute.
+ * The public landing page: what SGA is meeting about today, and every
+ * committee with its standing meeting. Sign-in is a button in the corner.
  *
- * This is the first page every user hits, and it was re-rendering -- and
- * re-querying -- on every single request, measured at 0.5-1.1s TTFB against
- * production. Nothing on it is per-user: a comptroller's name, the active
- * semester, and a booking count, all readable by `anon` under RLS. It was
- * dynamic only because it built its Supabase client from cookies(), and calling
- * cookies() opts a route into dynamic rendering whether or not the cookies end
- * up mattering.
+ * Regenerated at most once a minute. Nothing on it is per-visitor -- the one
+ * per-visitor thing, whether you are already signed in, is the button's own
+ * client-side check -- so it stays static and costs a cached response per
+ * visit rather than four booking queries.
  *
- * Behaviour change worth knowing: the fact on the left is picked with
- * Math.random() at render time, so it now varies per revalidation window rather
- * than per request. Two people signing in within the same minute see the same
- * piece of trivia.
+ * The data is the corridor board's (lib/committee-meetings.ts), so a hidden
+ * booking is no more visible here than on the wall, but with no wayfinding: the
+ * arrows are only true standing at that screen.
  */
 export const revalidate = 60
 
-type StaticFact = { kind: 'static'; text: string }
-type LiveFact   = { kind: 'live'; label: string; value: number }
-type Fact = StaticFact | LiveFact
+/** How far ahead "next meeting" looks, the same reach as the corridor board. */
+const LOOKAHEAD_DAYS = 14
 
-function FactDisplay({ fact }: { fact: Fact }) {
-  if (fact.kind === 'live') {
-    return (
-      <div className="text-center px-8 w-80" style={{ animation: 'factFadeIn 1.4s ease both' }}>
-        <p className="text-sm text-white/30 uppercase tracking-widest mb-3">{fact.label}</p>
-        <p className="text-4xl text-white/40 leading-snug">{fact.value.toLocaleString()}</p>
-      </div>
-    )
+/** How many meetings past the featured day the "Coming up" list shows. */
+const COMING_UP = 6
+
+const WEEKDAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
+
+/** 'HH:MM' in Boston: the render runs in UTC on Vercel. */
+function nowHmInAppZone(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: APP_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? '00'
+  return `${get('hour')}:${get('minute')}`
+}
+
+function formatTime(time: string): string {
+  const [h, m] = time.split(':').map(Number)
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
+}
+
+/** A Boston date as a weekday and date, read from its digits alone. */
+function formatDay(date: string, opts: Intl.DateTimeFormatOptions): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', ...opts })
+}
+
+function dayHeading(date: string, today: string): string {
+  if (date === today) return 'Today'
+  if (date === addDays(today, 1)) return 'Tomorrow'
+  return formatDay(date, { weekday: 'long' })
+}
+
+type Loaded = {
+  today: string
+  featured: { date: string; meetings: CommitteeMeeting[]; ongoingIds: Set<string> } | null
+  comingUp: CommitteeMeeting[]
+  committees: DirectoryCommittee[]
+}
+
+async function load(): Promise<Loaded | null> {
+  const today = todayInAppZone()
+  const nowHm = nowHmInAppZone()
+  try {
+    const meetings = await loadCommitteeMeetings(today, addDays(today, LOOKAHEAD_DAYS))
+    // What is not over yet, in date then start order: today's remainder, then
+    // every later day.
+    const todayLeft = splitByTime(meetings.filter(m => m.date === today), nowHm)
+    const byStart = (a: CommitteeMeeting, b: CommitteeMeeting) =>
+      a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)
+    const upcoming = [
+      ...[...todayLeft.ongoing, ...todayLeft.upcoming].sort(byStart),
+      ...meetings.filter(m => m.date > today).sort(byStart),
+    ]
+
+    const board = selectBoard(meetings, today, nowHm)
+    const featuredMeetings = board ? [...board.ongoing, ...board.upcoming] : []
+    const featuredIds = new Set(featuredMeetings.map(m => m.id))
+
+    const committees = await loadCommitteeDirectory(today, upcoming)
+    return {
+      today,
+      featured: board
+        ? { date: board.date, meetings: featuredMeetings, ongoingIds: new Set(board.ongoing.map(m => m.id)) }
+        : null,
+      comingUp: upcoming.filter(m => !featuredIds.has(m.id)).slice(0, COMING_UP),
+      committees,
+    }
+  } catch (e) {
+    // A build with no database (CI's) lands here too. The page still renders,
+    // and says it could not load rather than claiming nothing is on.
+    console.error('landing page: could not load meetings', e instanceof Error ? e.message : e)
+    return null
   }
+}
+
+/** What has changed about a meeting, worded for someone deciding whether to go. */
+function statusNote(status: string): { text: string; tone: 'cancelled' | 'changed' | 'virtual' } | null {
+  if (isCancelled(status)) return { text: 'Cancelled', tone: 'cancelled' }
+  if (isVirtual(status)) return { text: 'Virtual', tone: 'virtual' }
+  if (hasAlternateRoom(status) && hasAlternateTime(status)) return { text: 'New room and time', tone: 'changed' }
+  if (hasAlternateRoom(status)) return { text: 'New room', tone: 'changed' }
+  if (hasAlternateTime(status)) return { text: 'New time', tone: 'changed' }
+  return null
+}
+
+const TONE_CLASSES = {
+  cancelled: 'bg-[#3d0f0f] text-[#f87171]',
+  changed: 'bg-[#3d2a00] text-[#fbbf24]',
+  virtual: 'bg-[#1e3a5f] text-[#93b8d8]',
+} as const
+
+function StatusPill({ status }: { status: string }) {
+  const note = statusNote(status)
+  if (!note) return null
   return (
-    <div className="text-center px-8 w-80" style={{ animation: 'factFadeIn 1.4s ease both' }}>
-      <p className="text-4xl text-white/40 leading-snug">{fact.text}</p>
-    </div>
+    <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TONE_CLASSES[note.tone]}`}>
+      {note.text}
+    </span>
   )
 }
 
-export default async function LoginPage() {
-  // No cookies are read here, so the page stays static and revalidates on the
-  // timer above. The figures describe the whole organisation -- "Bookings this
-  // semester" means all of them -- and every visitor sees the same numbers. The
-  // queries name exactly the columns the page shows.
-  const [comptrollerResult, semResult] = await Promise.allSettled([
-    // By position under SGAuth (lib/office-holders.ts).
-    officeHolders(['Comptroller']),
-    anonSupabase.from('semesters').select('id').eq('is_active', true).single(),
-  ])
+function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now: boolean; showDate?: boolean }) {
+  const cancelled = isCancelled(meeting.status)
+  const virtual = isVirtual(meeting.status)
+  return (
+    <li className="flex gap-4 py-3 border-b border-[#1e5080]/60 last:border-b-0">
+      <div className="w-20 flex-shrink-0 text-right">
+        {showDate && (
+          <p className="text-xs text-[#6a96bb]">{formatDay(meeting.date, { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+        )}
+        <p className={`text-sm font-semibold tabular-nums ${cancelled ? 'text-[#6a96bb] line-through' : 'text-[#f0f6ff]'}`}>
+          {formatTime(meeting.meetingTime)}
+        </p>
+        {now && <p className="text-xs font-semibold text-[#4ade80] mt-0.5">Now</p>}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={`font-semibold ${cancelled ? 'text-[#93b8d8] line-through decoration-[#f87171]' : 'text-[#f0f6ff]'}`}>
+            {meeting.bodyName}
+          </p>
+          {meeting.isEvent && (
+            <span className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">
+              Event
+            </span>
+          )}
+          <StatusPill status={meeting.status} />
+        </div>
+        {meeting.purpose && !cancelled && <p className="text-sm text-[#93b8d8] mt-0.5">{meeting.purpose}</p>}
+        <p className={`text-sm mt-0.5 ${cancelled ? 'text-[#6a96bb] line-through' : 'text-[#93b8d8]'}`}>
+          {virtual ? 'Online' : meeting.roomName || 'Room to be confirmed'}
+        </p>
+      </div>
+    </li>
+  )
+}
 
-  // Comptroller name (for static fact #8)
-  let comptrollerName: string | null = null
-  if (comptrollerResult.status === 'fulfilled' && comptrollerResult.value[0]?.full_name) {
-    comptrollerName = comptrollerResult.value[0].full_name
-  }
+function standingLine(s: StandingMeeting): string {
+  const where = isVirtual(s.status) ? 'Online' : s.roomName || 'Room to be confirmed'
+  const line = `${WEEKDAYS[s.weekday]} · ${formatTime(s.meetingTime)} · ${where}`
+  return s.startsOn ? `${line} (from ${formatDay(s.startsOn, { month: 'short', day: 'numeric' })})` : line
+}
 
-  // Bookings this semester (depends on sem.id — second wave)
-  let bookingsThisSemester: number | null = null
-  const sem = semResult.status === 'fulfilled' ? semResult.value.data : null
-  if (sem) {
-    try {
-      const { count } = await anonSupabase
-        .from('bookings')
-        .select('id', { count: 'exact', head: true })
-        .eq('semester_id', sem.id)
-      if (typeof count === 'number') bookingsThisSemester = count
-    } catch {}
-  }
+function CommitteeCard({ committee, today }: { committee: DirectoryCommittee; today: string }) {
+  const next = committee.next
+  return (
+    <li className="bg-[#184073] border border-[#1e5080] rounded-xl p-4 flex flex-col gap-2">
+      <div>
+        <p className="font-semibold text-[#f0f6ff]">{committee.name}</p>
+        <p className="text-xs text-[#6a96bb]">{committee.division}</p>
+      </div>
+      {committee.standing.length ? (
+        <ul className="space-y-0.5">
+          {committee.standing.map((s, i) => (
+            <li key={i} className="text-sm text-[#93b8d8]">{standingLine(s)}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-[#6a96bb]">No regular meeting scheduled</p>
+      )}
+      <div className="mt-auto pt-2 border-t border-[#1e5080]/60 flex flex-wrap items-center gap-2 text-sm">
+        {next ? (
+          <>
+            <span className="text-[#6a96bb]">Next:</span>
+            <span className={isCancelled(next.status) ? 'text-[#93b8d8] line-through' : 'text-[#f0f6ff]'}>
+              {dayHeading(next.date, today)}
+              {next.date !== today && next.date !== addDays(today, 1)
+                ? `, ${formatDay(next.date, { month: 'short', day: 'numeric' })}`
+                : ''}{' '}
+              · {formatTime(next.meetingTime)}
+            </span>
+            <StatusPill status={next.status} />
+          </>
+        ) : (
+          <span className="text-[#6a96bb]">Nothing in the next two weeks</span>
+        )}
+      </div>
+    </li>
+  )
+}
 
-  // Build fact pool
-  const pool: Fact[] = [
-    { kind: 'static', text: 'SGA has represented Northeastern students since 1924.' },
-    { kind: 'static', text: 'SGA oversees $4.8M in annual student organization funding.' },
-    { kind: 'static', text: 'Northeastern has over 500 recognized student organizations.' },
-    { kind: 'static', text: "SGA's Senate meets 10–15 times per semester." },
-    { kind: 'static', text: "The Division of Operational Affairs manages all of SGA's digital infrastructure." },
-    { kind: 'static', text: 'Chambers was built in three months, two weeks, and four days.' },
-    { kind: 'static', text: 'SGA serves an undergraduate student body of over 20,000.' },
-    ...(comptrollerName
-      ? [{ kind: 'static' as const, text: `Got questions? Contact the Comptroller, ${comptrollerName}.` }]
-      : []),
-    ...(bookingsThisSemester !== null && bookingsThisSemester > 0
-      ? [{ kind: 'live' as const, label: 'Bookings this semester', value: bookingsThisSemester }]
-      : []),
-    // An "Active reservations right now" fact used to live here. It filtered on
-    // status 'Confirmed', which exists in none of the three tables it queried --
-    // the real vocabulary is Reserved / Tentative / Virtual / Alternate Time /
-    // Waitlisted / Unavailable / Cancelled -- so its count was always 0 and the
-    // fact, gated on `> 0`, could never render. It also compared Boston booking
-    // times against a UTC clock. Its three queries ran on every load of the
-    // entry page to produce nothing, so they are gone rather than repaired.
-  ]
-
-  // Fisher-Yates shuffle, pick first 1
-  const shuffled = [...pool]
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-  }
-  const [leftFact] = shuffled
+export default async function LandingPage() {
+  const data = await load()
+  const sgauthUrl = sgauthPublicBase()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#112244] via-[#0a1628] to-[#060e1a] lg:grid lg:grid-cols-2">
-      <style>{`@keyframes factFadeIn { from { opacity: 0; } to { opacity: 1; } } @keyframes keyFlyIn { from { opacity: 0; translate: 150vw 0px; } to { opacity: 0.17; translate: 0px 0px; } } @keyframes keyBodyRotate { from { transform: rotate(-120deg); } to { transform: rotate(0deg); } }`}</style>
-      {/* Subtle grid texture */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+    <div className="min-h-screen bg-gradient-to-br from-[#112244] via-[#0a1628] to-[#060e1a]">
+      <header className="sticky top-0 z-20 bg-[#0a1628]/90 backdrop-blur border-b border-white/10">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="text-[#c8102e] font-bold text-2xl tracking-tight">Chambers</span>
+            <p className="text-[#93b8d8] text-xs truncate">Northeastern Student Government Association</p>
+          </div>
+          <SignInButton sgauthUrl={sgauthUrl} />
+        </div>
+      </header>
 
-      {/* Decorative key graphic — right side, behind all content */}
-      <div className="absolute hidden lg:block top-1/2 z-0 pointer-events-none select-none" style={{ left: '75%', transform: 'translateX(-50%) translateY(-50%)' }}>
-        <svg
-          width="700"
-          viewBox="-220 -125 450 255"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          style={{ transform: 'scaleX(-1) rotate(-60deg)', opacity: 0.17, animation: 'keyFlyIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
-        >
-          <circle cx="-100" cy="0" r="95" fill="none" stroke="white" strokeWidth="40" />
-          <circle cx="-100" cy="0" r="38" fill="#0a1628" />
-          <g transform="translate(-100, 0)">
-            <g style={{ animation: 'keyBodyRotate 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}>
-              <g transform="translate(100, 0)">
-                <rect x="-15" y="-22" width="230" height="44" rx="10" fill="white" />
-                <rect x="80" y="-22" width="40" height="90" rx="8" fill="white" />
-                <rect x="130" y="-22" width="40" height="72" rx="8" fill="white" />
-                <rect x="180" y="-22" width="40" height="110" rx="8" fill="white" />
-              </g>
-            </g>
-          </g>
-        </svg>
-      </div>
+      <main className="max-w-5xl mx-auto px-4 py-8 space-y-10">
+        {!data ? (
+          <p className="text-[#f87171] text-sm bg-[#3d0f0f]/60 border border-[#f87171]/30 rounded-lg px-4 py-3">
+            Chambers couldn&apos;t load the meeting schedule just now. Please try again in a minute.
+          </p>
+        ) : (
+          <>
+            <section aria-labelledby="today-heading" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+              <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-2xl p-5">
+                <h2 id="today-heading" className="text-[#f0f6ff] font-semibold text-lg">
+                  {data.featured ? dayHeading(data.featured.date, data.today) : 'Today'}
+                  {data.featured && (
+                    <span className="text-[#6a96bb] font-normal text-sm ml-2">
+                      {formatDay(data.featured.date, { weekday: 'long', month: 'long', day: 'numeric' })}
+                    </span>
+                  )}
+                </h2>
+                {data.featured ? (
+                  <ul className="mt-2">
+                    {data.featured.meetings.map(m => (
+                      <MeetingRow key={m.id} meeting={m} now={data.featured!.ongoingIds.has(m.id)} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[#93b8d8] text-sm mt-3">No committee meetings in the next two weeks.</p>
+                )}
+              </div>
 
-      {/* Left column: login card — always visible, vertically centered */}
-      <div className="flex items-center justify-center lg:justify-end min-h-screen lg:min-h-0 relative z-10 px-4 lg:pr-2">
-        {/* SGAuth's sign-in under SGAUTH_ENABLED (issue #149), Better Auth's form otherwise. */}
-        {sgauthEnabled() && process.env.SGAUTH_URL ? <SgaSignInCard sgauthUrl={process.env.SGAUTH_URL} /> : <LoginCard />}
-      </div>
+              <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-2xl p-5">
+                <h2 className="text-[#f0f6ff] font-semibold text-lg">Coming up</h2>
+                {data.comingUp.length ? (
+                  <ul className="mt-2">
+                    {data.comingUp.map(m => (
+                      <MeetingRow key={m.id} meeting={m} now={false} showDate />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[#93b8d8] text-sm mt-3">Nothing else in the next two weeks.</p>
+                )}
+              </div>
+            </section>
 
-      {/* Right column: fact — desktop only */}
-      <div className="hidden lg:flex items-center justify-start pl-16 relative z-10">
-        {leftFact && <FactDisplay fact={leftFact} />}
-      </div>
+            <section aria-labelledby="committees-heading" className="space-y-4">
+              <div>
+                <h2 id="committees-heading" className="text-[#f0f6ff] font-semibold text-lg">Committees</h2>
+                <p className="text-sm text-[#93b8d8]">When and where each SGA committee meets.</p>
+              </div>
+              {data.committees.length ? (
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {data.committees.map(c => (
+                    <CommitteeCard key={c.id} committee={c} today={data.today} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[#93b8d8] text-sm">No committees are listed yet.</p>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer className="max-w-5xl mx-auto px-4 py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-4">
+          <Link href="/faq" className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition">FAQ</Link>
+          <Link href="/legal#privacy" className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition">Privacy Policy</Link>
+          <Link href="/legal#terms" className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition">Terms of Service</Link>
+        </div>
+        <span className="text-xs text-[#6a96bb]">© 2026 NUSGA</span>
+      </footer>
     </div>
   )
 }

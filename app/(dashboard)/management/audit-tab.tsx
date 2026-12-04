@@ -44,7 +44,7 @@ interface AuditLogEntry {
    * "nothing recorded", never as "definitely not NUSSO".
    */
   source: 'nusso' | null
-  users: { full_name: string; admin_role: string | null } | null
+  users: { full_name: string } | null
 }
 
 /**
@@ -59,12 +59,11 @@ interface AuditGroup {
 }
 
 /**
- * The role to badge a group with: what its author held when they wrote it,
- * falling back to the role they hold now for entries written before the stamp
- * existed. Entries in a group share an author, so the first one speaks for it.
+ * The role to badge a group with: what its author held when they wrote it.
+ * Entries in a group share an author, so the first one speaks for it.
  */
 function groupRole(group: AuditGroup): string | null | undefined {
-  return group.entries[0]?.admin_role ?? group.users?.admin_role
+  return group.entries[0]?.admin_role
 }
 
 function groupEntries(logs: AuditLogEntry[]): AuditGroup[] {

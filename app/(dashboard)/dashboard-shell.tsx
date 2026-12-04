@@ -2,9 +2,8 @@
 
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { APP_VERSION } from '@/lib/app-version'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { signOutThisDevice as endLocalSession } from '@/lib/sign-out'
 import SettingsModal, { type Settings as SettingsData } from './settings-modal'
 import { CountsContext, EMPTY_COUNTS, paBadgeClass, type Counts } from './counts-context'
 import PendingActionsPopover from './pending-actions-popover'
@@ -22,46 +21,14 @@ function getGreeting() {
   return 'Good Evening'
 }
 
-/**
- * How long a session survives without user activity before it is ended.
- *
- * Was 44 minutes, which was shorter than the working day it has to sit inside.
- * People plan a Senate session, go to the Senate session, and come back to a
- * login page -- and because Chambers is a PWA served from the service worker's
- * cache, they came back to a login page that could not always reach the network
- * either. That combination is issue #71.
- *
- * Two days is a deliberate choice to make this a convenience rather than a
- * control, and it is worth being honest about what it gives up: someone who
- * signs in on a library machine on Friday afternoon is still signed in on
- * Sunday. What keeps that survivable is that this sign-out only ends the
- * session in this browser (see signOutThisDevice), and it is not what stands
- * between a revoked account and its data. Deactivation, expired invites and
- * admin session revocation are all enforced server-side -- sessions are checked
- * against the database on every request, alongside the live role checks in
- * lib/authorization.ts -- and none of them care about this number. If that ever stops being true, this constant
- * becomes a security boundary and should come back down.
- *
- * Kept well inside setTimeout's ~24.8-day ceiling. A delay past 2^31-1 ms
- * silently overflows and fires immediately, so a much larger value here would
- * sign everyone out at once rather than never.
- *
- * Held at module scope because the value was previously written out twice, in
- * handleStayLoggedIn and in the effect below, and the two had to agree.
- */
-const IDLE_MS = 48 * 60 * 60 * 1000
-
-/** Seconds the "Session Expiring" dialog counts down before signing out. */
-const IDLE_WARNING_SECONDS = 60
-
 export default function DashboardShell({
   identity,
-  sgauthSignOutHref,
+  signOutHref,
   children,
 }: {
   identity: ShellIdentity
-  /** SGAuth's sign-out link when Chambers signs in through SGAuth, else null. See layout.tsx. */
-  sgauthSignOutHref: string | null
+  /** SGAuth's sign-out link. See layout.tsx. */
+  signOutHref: string
   children: React.ReactNode
 }) {
   // Resolved on the server and shipped with the document -- see
@@ -71,15 +38,10 @@ export default function DashboardShell({
   const { isAdmin, isIEMS, isLeadership, adminRole, fullName: userName } = identity
   const [counts, setCounts] = useState<Counts>(EMPTY_COUNTS)
   const [alerts, setAlerts] = useState<AlertRow[]>([])
-  const [showIdleWarning, setShowIdleWarning] = useState(false)
-  const [idleCountdown, setIdleCountdown] = useState(IDLE_WARNING_SECONDS)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [settingsCache, setSettingsCache] = useState<SettingsData | null>(null)
-  const router = useRouter()
   const pathname = usePathname()
-  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // --- Pending-actions "danger idling" cascade (issue #38 #5) -----------------
   // One IntersectionObserver over two kinds of registered element:
@@ -244,114 +206,14 @@ export default function DashboardShell({
     load()
   }, [fetchDashboard])
 
-  /**
-   * Ends the session on this device only: "Sign Out" on a shared dashboard means
-   * this browser, not every device someone owns. Better Auth's signOut() ends
-   * only the current session, so that is the default now (issue #136). The paths
-   * that mean "this account may not be used" end every session on the server
-   * instead (lib/auth-admin.ts).
-   *
-   * The call itself now lives in lib/sign-out.ts, because a bare signOut() left
-   * the session in place whenever it ran without a network -- which is when the
-   * idle timer below fires most often. See the note there.
-   */
-  const signOutThisDevice = () => endLocalSession()
-
-  const handleLogout = async () => {
-    localStorage.removeItem('chambers_last_active')
-    // Under SGAuth there is no local session to end: sign-out is SGAuth's, it
-    // ends the one session every SGA tool shares, and SGAuth sends the browser
-    // back to the landing page afterwards. A location change, not router.push --
-    // it is another origin, and a prefetch of it would sign nobody out.
-    if (sgauthSignOutHref) {
-      window.location.href = sgauthSignOutHref
-      return
-    }
-    await signOutThisDevice()
-    router.push('/')
+  // Sign-out is SGAuth's: it ends the one session every SGA tool shares, and
+  // SGAuth sends the browser back to the landing page afterwards. A location
+  // change, not router.push -- it is another origin, and a prefetch of it would
+  // sign nobody out. There is no idle sign-out: SGAuth's session has its own
+  // lifetime, and ending it here would sign the person out of every SGA tool.
+  const handleLogout = () => {
+    window.location.href = signOutHref
   }
-
-  const startWarning = () => {
-    setShowIdleWarning(true)
-    let remaining = IDLE_WARNING_SECONDS
-    setIdleCountdown(remaining)
-    countdownIntervalRef.current = setInterval(() => {
-      remaining -= 1
-      setIdleCountdown(remaining)
-      if (remaining <= 0) {
-        clearInterval(countdownIntervalRef.current!)
-        countdownIntervalRef.current = null
-        localStorage.removeItem('chambers_last_active')
-        signOutThisDevice().then(() => router.push('/'))
-      }
-    }, 1000)
-  }
-
-  const handleStayLoggedIn = () => {
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
-    if (countdownIntervalRef.current) {
-      clearInterval(countdownIntervalRef.current)
-      countdownIntervalRef.current = null
-    }
-    setShowIdleWarning(false)
-    setIdleCountdown(IDLE_WARNING_SECONDS)
-    idleTimerRef.current = setTimeout(startWarning, IDLE_MS)
-    localStorage.setItem('chambers_last_active', Date.now().toString())
-  }
-
-  useEffect(() => {
-    // Not under SGAuth. Its session has its own lifetime, enforced by SGAuth,
-    // and signing out there signs the person out of every SGA tool -- too much
-    // for a Chambers tab left open over a weekend.
-    if (sgauthSignOutHref) return
-
-    const storedLastActive = localStorage.getItem('chambers_last_active')
-    if (storedLastActive) {
-      const elapsed = Date.now() - parseInt(storedLastActive, 10)
-      if (elapsed >= IDLE_MS) {
-        signOutThisDevice().then(() => router.push('/'))
-        return
-      }
-    }
-
-    const resetTimer = () => {
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
-      if (countdownIntervalRef.current) {
-        clearInterval(countdownIntervalRef.current)
-        countdownIntervalRef.current = null
-        setShowIdleWarning(false)
-        setIdleCountdown(IDLE_WARNING_SECONDS)
-      }
-      idleTimerRef.current = setTimeout(startWarning, IDLE_MS)
-      localStorage.setItem('chambers_last_active', Date.now().toString())
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        const stored = localStorage.getItem('chambers_last_active')
-        if (stored) {
-          const elapsed = Date.now() - parseInt(stored, 10)
-          if (elapsed >= IDLE_MS) {
-            if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
-            if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current)
-            signOutThisDevice().then(() => router.push('/'))
-          }
-        }
-      }
-    }
-
-    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart'] as const
-    events.forEach(e => window.addEventListener(e, resetTimer))
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    resetTimer()
-
-    return () => {
-      events.forEach(e => window.removeEventListener(e, resetTimer))
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current)
-    }
-  }, [])
 
   const countsValue = useMemo(
     () => ({ counts, alerts, refreshCounts: fetchDashboard }),
@@ -391,22 +253,6 @@ export default function DashboardShell({
 
   return (
     <>
-      {showIdleWarning && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-          <div className="bg-[#0a1628] border border-white/10 rounded-xl p-8 max-w-sm w-full mx-4 text-center">
-            <h2 className="text-white font-semibold text-lg mb-2">Session Expiring</h2>
-            <p className="text-slate-400 text-sm mb-6">
-              You&apos;ll be logged out in <span className="text-white font-medium">{idleCountdown}</span> second{idleCountdown !== 1 ? 's' : ''} due to inactivity.
-            </p>
-            <button
-              onClick={handleStayLoggedIn}
-              className="w-full py-2.5 px-4 bg-[#c8102e] hover:bg-[#a50d26] text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              Stay Logged In
-            </button>
-          </div>
-        </div>
-      )}
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div

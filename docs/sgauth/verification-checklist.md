@@ -1,6 +1,6 @@
 # Verifying what reaches Chambers without a person
 
-Issue #155 (CHAMBERS-C08). Under `SGAUTH_ENABLED`, `proxy.ts` sends anyone without an SGAuth cookie to sign in. Some callers never have one: the kiosk screens, Slack, GitHub Actions, mail clients, and Neon. Each of these has to stay on the proxy's public path list and authenticate in its own way.
+Issue #155 (CHAMBERS-C08). `proxy.ts` sends anyone without an SGAuth cookie to sign in. Some callers never have one: the kiosk screens, Slack, GitHub Actions, mail clients, and Neon. Each of these has to stay on the proxy's public path list and authenticate in its own way.
 
 ## Automated
 

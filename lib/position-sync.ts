@@ -6,7 +6,7 @@ import { isPositionKey } from './permissions'
  * Keeps a user's Chambers rows in step with the positions on their SGAuth
  * session (issue #151). Server-only.
  *
- * Under SGAUTH_ENABLED, positions are the only source of body memberships:
+ * Positions are the only source of body memberships:
  * Management maps positions to bodies on the Bodies tab (body_position_roles),
  * and a user's board_memberships rows are exactly what their positions add up
  * to through that map. Holding positions that make someone both Leadership and
@@ -18,8 +18,10 @@ import { isPositionKey } from './permissions'
  * is why this writes rows rather than having those queries read positions.
  *
  * Also recorded on every sync:
- *   - users.sgauth_position_keys, for finding someone else by office, where
- *     there is no session to read (lib/permissions.ts positionKeysForOffice);
+ *   - users.sgauth_position_keys, so a change to the map can re-derive
+ *     everyone's memberships at once (resyncAllMemberships) and the audit log
+ *     can badge an author's office. Finding who holds an office now asks
+ *     SGAuth live instead (lib/office-holders.ts);
  *   - sgauth_positions, the catalog of keys and names the Bodies tab offers.
  *
  * Runs on a signed-in request, at most once a minute per user per instance --

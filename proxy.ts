@@ -1,10 +1,7 @@
-import { NextResponse, type NextRequest } from 'next/server'
 import { createSgaProxy } from '@nusgaops/sgauth/proxy'
 
 /**
- * Sends signed-out visitors to SGAuth sign-in (issue #149), when SGAUTH_ENABLED
- * is on. With it off this passes every request through untouched, and Better
- * Auth's login page is the way in, as before.
+ * Sends signed-out visitors to SGAuth sign-in (issue #149).
  *
  * It only checks that SGAuth's cookie is present -- it never calls SGAuth -- so
  * it is a redirect for people, not a lock. Every page and route still checks
@@ -12,7 +9,8 @@ import { createSgaProxy } from '@nusgaops/sgauth/proxy'
  *
  * Public paths, and why each one has to reach Chambers without a session:
  *
- *   /                      the landing page; it offers sign-in itself
+ *   /                      the landing page: today's meetings and the
+ *                          committee directory, with sign-in in the corner
  *   /faq, /legal           public pages
  *   /display, /api/display the kiosk screens, gated on DISPLAY_KEY instead
  *   /api/cron              GitHub Actions and Vercel cron, gated on CRON_SECRET
@@ -26,18 +24,14 @@ import { createSgaProxy } from '@nusgaops/sgauth/proxy'
  *   /sw.js, /workbox-*,
  *   /manifest.json, /icons the PWA's own files
  *   /opsemaillogo.png      loaded by mail clients from sent email
- *   /signup,
- *   /reset-password        redirect to SGAuth themselves under the flag
  */
-const sgaProxy = createSgaProxy({
+export const proxy = createSgaProxy({
   publicPaths: [
     '/',
     '/faq',
     '/legal',
     '/display',
     '/api',
-    '/signup',
-    '/reset-password',
     '/manifest.json',
     '/icons',
     '/sw.js',
@@ -46,11 +40,6 @@ const sgaProxy = createSgaProxy({
     /^\/data-api-jwks[^/]*\.json$/,
   ],
 })
-
-export function proxy(request: NextRequest) {
-  if (process.env.SGAUTH_ENABLED !== 'true') return NextResponse.next()
-  return sgaProxy(request)
-}
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],

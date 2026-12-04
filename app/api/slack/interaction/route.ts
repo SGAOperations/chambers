@@ -51,7 +51,7 @@ function confirmToUser(slackUserId: string, text: string) {
  */
 /**
  * The Chambers user who submitted a modal, or the message to show them instead.
- * Through SGAuth under SGAUTH_ENABLED, slack_connections otherwise (#268). They
+ * The link is SGAuth's (#268). They
  * opened the modal with a linked account, so a miss here means the link went
  * away in between, or SGAuth could not be asked.
  */

@@ -1,46 +1,34 @@
 import Link from 'next/link'
-import { db } from '@/lib/db/data-api'
-import { sgauthEnabled } from '@/lib/sgauth'
+import { positionHolders } from '@/lib/office-holders'
 
-type RoleHolder = { full_name: string; admin_role: string }
+/** Regenerate at most once a minute; the names are asked of SGAuth live. */
+export const revalidate = 60
+
+const VPOA = 'vice-president-of-operational-affairs'
+// Not an admin office any more (0020), only a position, so it is asked for by key.
+const DIM = 'digital-innovation-manager'
 
 /**
  * Who currently holds the two roles the FAQ names. A failed read -- including a
- * build with no database configured, like CI's -- falls back to the role titles
+ * build with no SGAuth configured, like CI's -- falls back to the role titles
  * below rather than failing the page.
  */
-async function loadRoleHolders(): Promise<RoleHolder[]> {
+async function loadRoleHolders(): Promise<Map<string, string>> {
   try {
-    // Under SGAuth, by position (#151). Digital Innovation Manager is no longer
-    // an admin office (0020), only a position, so this asks for both by key.
-    if (sgauthEnabled()) {
-      const keys: Record<string, string> = {
-        'vice-president-of-operational-affairs': 'Vice President of Operational Affairs',
-        'digital-innovation-manager': 'Digital Innovation Manager',
-      }
-      const { data } = await db
-        .from('users')
-        .select('full_name, sgauth_position_keys')
-        .overlaps('sgauth_position_keys', Object.keys(keys))
-      return ((data as { full_name: string; sgauth_position_keys: string[] }[] | null) ?? []).flatMap(u =>
-        u.sgauth_position_keys.filter(k => k in keys).map(k => ({ full_name: u.full_name, admin_role: keys[k] }))
-      )
-    }
-    const { data } = await db
-      .from('users')
-      .select('full_name, admin_role')
-      .in('admin_role', ['Vice President of Operational Affairs', 'Digital Innovation Manager'])
-    return (data as RoleHolder[] | null) ?? []
+    const byKey = await positionHolders([VPOA, DIM])
+    const names = new Map<string, string>()
+    for (const [key, holders] of byKey) if (holders[0]) names.set(key, holders[0].full_name)
+    return names
   } catch {
-    return []
+    return new Map()
   }
 }
 
 export default async function FaqPage() {
   const roles = await loadRoleHolders()
 
-  const vpName = roles?.find(u => u.admin_role === 'Vice President of Operational Affairs')?.full_name ?? 'Vice President of Operational Affairs'
-  const dimName = roles?.find(u => u.admin_role === 'Digital Innovation Manager')?.full_name ?? 'Digital Innovation Manager'
+  const vpName = roles.get(VPOA) ?? 'Vice President of Operational Affairs'
+  const dimName = roles.get(DIM) ?? 'Digital Innovation Manager'
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#112244] via-[#0a1628] to-[#060e1a] flex items-start justify-center px-4 py-12 relative">

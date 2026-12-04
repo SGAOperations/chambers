@@ -33,9 +33,9 @@ export async function GET(request: Request) {
 
   // target, target_date, action and changes are issue #120's detail; they are
   // null on entries written before it, which the tab shows as they always were.
-  // admin_role is the author's office frozen at write time; users.admin_role
-  // comes along as the live fallback for entries written before that column.
-  const BASE_COLUMNS = 'id, new_status, created_at, target, target_date, action, changes, users!admin_id(full_name, admin_role)'
+  // admin_role is the author's office frozen at write time. Entries written
+  // before that column were backfilled from the old users.admin_role (0024).
+  const BASE_COLUMNS = 'id, new_status, created_at, target, target_date, action, changes, users!admin_id(full_name)'
 
   // Columns added after BASE_COLUMNS' were cached, newest first, dropped one at
   // a time on failure -- see lib/audit.ts, which writes them the same way and

@@ -17,7 +17,7 @@ import { SignJWT, importJWK, type JWK } from 'jose'
  * routes, which decide what the caller may do before they query (row-level
  * security is not part of access control; see db/neon/0003).
  *
- * Better Auth and the live role checks do not use this: they talk to Postgres
+ * Session resolution and position sync do not use this: they talk to Postgres
  * directly through lib/db/pool.ts.
  */
 

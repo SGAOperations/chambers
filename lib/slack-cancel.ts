@@ -45,21 +45,13 @@ export interface CancellableSession extends FlatBooking {
  * anything else from /administrator.
  */
 function slackUser(chambersUserId: string): AuthedUser {
-  return { id: chambersUserId, issuedAt: null, app_metadata: {} }
+  return { id: chambersUserId, app_metadata: {} }
 }
 
 export async function loadCancellableSessions(
   adminSupabase: Db,
   chambersUserId: string
 ): Promise<CancellableSession[]> {
-  // A Slack link outlives a deactivated account; refuse rather than act for it.
-  const { data: profile } = await adminSupabase
-    .from('users')
-    .select('is_active')
-    .eq('id', chambersUserId)
-    .maybeSingle()
-  if (!profile?.is_active) return []
-
   const payload = await fetchMyRooms(adminSupabase, slackUser(chambersUserId))
   const flat = flattenMyRooms(payload as unknown as MyRoomsResponse, todayInAppZone())
 

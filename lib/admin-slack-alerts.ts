@@ -1,6 +1,6 @@
 import { waitUntil } from '@vercel/functions'
 import { postSlackMessage } from './slack'
-import { slackIdsForChambersUsers } from './slack-identity'
+import { slackIdsForSgauthUsers } from './slack-identity'
 import { REQUEST_ALERT_ROLES } from './admin-roles'
 import { officeHolders } from './office-holders'
 import { bostonWallClockNow } from './boston-time'
@@ -433,8 +433,8 @@ function isProduction(): boolean {
  *
  * The Slack link is how Chambers knows which Slack account belongs to which user
  * -- the slash command makes it and the quick-request modal reads it -- so this
- * needs no new column and no Slack id in configuration (lib/slack-identity.ts:
- * SGAuth under SGAUTH_ENABLED, slack_connections otherwise). The cost is that
+ * needs no new column and no Slack id in configuration (lib/slack-identity.ts,
+ * through SGAuth). The cost is that
  * an admin who has never linked Slack is unreachable,
  * which is what SLACK_ADMIN_ALERT_CHANNEL covers and what the warning below is
  * for.
@@ -454,19 +454,19 @@ function isProduction(): boolean {
 async function alertRecipients(): Promise<{ slackUserIds: string[]; unlinked: string[] }> {
   // A failed read is a real failure, unlike an empty one, and the caller logs
   // it. No alert goes out either way, which is why this is the only throw in the
-  // file -- every path below degrades instead. Under SGAuth the holders are
-  // found by position (lib/office-holders.ts).
+  // file -- every path below degrades instead. The holders are asked of SGAuth
+  // live (lib/office-holders.ts).
   const holders = await officeHolders(REQUEST_ALERT_ROLES)
-  const rows = holders.map(h => ({ id: h.id, full_name: h.full_name, admin_role: h.office }))
+  const rows = holders.map(h => ({ id: h.sgauthUserId, full_name: h.full_name, admin_role: h.office }))
 
-  // Every seat vacant or deactivated. Legitimate -- over a transition both can
+  // Every seat vacant. Legitimate -- over a transition both can
   // be -- so it returns the empty answer and lets resolveDestinations() decide
   // what to do with it.
   if (!rows.length) return { slackUserIds: [], unlinked: [] }
 
   // An SGAuth outage answers no links, which degrades like everyone being
   // unlinked: SLACK_ADMIN_ALERT_CHANNEL gets the alert.
-  const byUser = await slackIdsForChambersUsers(rows.map(r => r.id))
+  const byUser = await slackIdsForSgauthUsers(rows.map(r => r.id))
 
   return {
     // filter() before the Set, not after: a holder with no link contributes
@@ -506,7 +506,7 @@ function resolveDestinations(
   if (slackUserIds.length) {
     if (unlinked.length) {
       console.warn(
-        `[admin-slack-alerts] No Slack link for ${unlinked.join(', ')} — they will not be alerted until they connect at ${CHAMBERS_URL}/slack/connect`
+        `[admin-slack-alerts] No Slack link for ${unlinked.join(', ')} — they will not be alerted until they link Slack in their SGA account`
       )
     }
     return { destinations: slackUserIds, note: null }

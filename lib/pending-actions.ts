@@ -1,5 +1,4 @@
 import type { Db } from './db/data-api'
-import { isManagementRole } from './admin-roles'
 import { todayInAppZone } from './app-zone'
 import { OPS_REVIEW } from './request-status'
 
@@ -25,8 +24,7 @@ export type PendingActionKind =
   | 'revision'
   | 'cancellation'
   | 'event-form'
-  | 'membership'
-export type OriginTab = 'Requests' | 'Cancellations' | 'Events' | 'Users'
+export type OriginTab = 'Requests' | 'Cancellations' | 'Events'
 
 export interface PendingAction {
   /** Stable across refetches -- `${kind}:${recordId}` (+ form type for event-form). */
@@ -51,7 +49,6 @@ export interface PendingActionsResult {
   requests: number
   cancellations: number
   revisions: number
-  membership_requests: number
 }
 
 export const EMPTY_PENDING_ACTIONS: PendingActionsResult = {
@@ -61,7 +58,6 @@ export const EMPTY_PENDING_ACTIONS: PendingActionsResult = {
   requests: 0,
   cancellations: 0,
   revisions: 0,
-  membership_requests: 0,
 }
 
 export interface PendingActionSettings {
@@ -162,8 +158,7 @@ function nameOf(ref: NameRef): string {
  * Kickoff", "Weekly Meeting" -- and is what an admin scans the list for. The
  * governing body used to be shown here instead, but a body runs many bookings,
  * so repeating it told the reader nothing that separated one row from the next
- * (issue #63). The body name stays as the fallback for a record with no purpose,
- * and remains the whole label for membership requests, which have no title.
+ * (issue #63). The body name stays as the fallback for a record with no purpose.
  */
 function titleOf(purpose: string | null | undefined, ref: NameRef): string {
   return purpose?.trim() || nameOf(ref)
@@ -313,17 +308,6 @@ const BOOKING_CHILD_SELECT =
 
 export interface PendingActionsFetchOptions {
   /**
-   * The caller's admin_role.
-   *
-   * Membership requests are resolved on Management > Users, which only the
-   * high-access roles can open (issue #64), so they are listed only for a role
-   * that can actually act on them -- an admin who cannot reach that tab was
-   * otherwise shown a task with nowhere to go. Omitting this reads as "not a
-   * management role", so a caller that forgets it hides the actions rather than
-   * leaking them.
-   */
-  adminRole?: string | null
-  /**
    * Overridable clock -- a real instant, not a wall-clock stand-in. The Boston
    * calendar day is resolved from it; severity is measured in whole days from
    * there.
@@ -333,7 +317,7 @@ export interface PendingActionsFetchOptions {
 
 export async function fetchPendingActions(
   adminSupabase: Db,
-  { adminRole = null, now = new Date() }: PendingActionsFetchOptions = {}
+  { now = new Date() }: PendingActionsFetchOptions = {}
 ): Promise<PendingActionsResult> {
   const [todayY, todayM, todayD] = todayInAppZone(now).split('-').map(Number)
   const base = Date.UTC(todayY, todayM - 1, todayD)
@@ -346,7 +330,6 @@ export async function fetchPendingActions(
     { data: revisions },
     { data: cancellations },
     { data: eventBookings },
-    { data: memberships },
   ] = await Promise.all([
     adminSupabase.from('app_settings').select('*').eq('id', 1).maybeSingle(),
     adminSupabase
@@ -372,16 +355,6 @@ export async function fetchPendingActions(
           'event_tracking_items(id, label, due_days, completed, occurrence_date)'
       )
       .eq('is_event', true),
-    // Not under SGAuth, where bodies come from positions and there are no
-    // membership requests to act on (#151). Read from the environment directly,
-    // as proxy.ts does: lib/sgauth.ts is server-only and this module is also
-    // bundled for the browser, for its types and helpers.
-    isManagementRole(adminRole) && process.env.SGAUTH_ENABLED !== 'true'
-      ? adminSupabase
-          .from('membership_requests')
-          .select('id, bodies(name)')
-          .eq('status', 'pending')
-      : Promise.resolve({ data: null }),
   ])
 
   const s = settingsFromRow(settingsRow as SettingsRow | null)
@@ -548,21 +521,6 @@ export async function fetchPendingActions(
     }
   }
 
-  // --- Membership requests (always regular; not date-driven) ------------
-  // `memberships` is null unless the caller can open Management > Users, so this
-  // loop simply does not run for anyone else -- see PendingActionsFetchOptions.
-  for (const mr of (memberships ?? []) as unknown as { id: string; bodies: NameRef }[]) {
-    actions.push({
-      id: `membership:${mr.id}`,
-      kind: 'membership',
-      severity: 'regular',
-      label: `Membership request — ${nameOf(mr.bodies)}`,
-      originTab: 'Users',
-      originId: mr.id,
-      referenceDate: null,
-    })
-  }
-
   // --- Aggregate ------------------------------------------------------------
   const severity = actions.reduce<Severity>(
     (max, a) => (SEVERITY_RANK[a.severity] > SEVERITY_RANK[max] ? a.severity : max),
@@ -577,6 +535,5 @@ export async function fetchPendingActions(
     requests: countKind('request'),
     revisions: countKind('revision'),
     cancellations: countKind('cancellation'),
-    membership_requests: countKind('membership'),
   }
 }

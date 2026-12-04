@@ -89,7 +89,6 @@ const LOST_BOOKINGS = `
 interface Person {
   id: string
   email: string
-  is_active: boolean | null
   senate_type_preferences: Record<string, boolean> | null
   spaces_email_destination: string
   spaces_sga_email: string | null
@@ -212,7 +211,7 @@ function summaryOf(booking: LostBooking): string {
  * inbox someone else still routes this booking's invites to.
  */
 async function addressesFor(person: Person, booking: LostBooking): Promise<string[]> {
-  if (!person.email || person.is_active === false) return []
+  if (!person.email) return []
   const destination = person.spaces_email_destination
   const addresses = destination === 'sga' ? [] : [person.email]
 
@@ -286,7 +285,7 @@ export async function notifyRemovedSeats(
     if (!lost.length) return
 
     const { rows: people } = await pool.query<Person>(
-      `select id, email, is_active, senate_type_preferences, spaces_email_destination, spaces_sga_email
+      `select id, email, senate_type_preferences, spaces_email_destination, spaces_sga_email
          from public.users where id = any($1::uuid[])`,
       [[...new Set(lost.map(l => l.user_id))]]
     )

@@ -8,31 +8,22 @@ import { syncPositions } from './position-sync'
 import { notifyRemovedSeats } from './seat-removal'
 
 /**
- * Chambers' sign-in through SGAuth (issues #149, #150), behind SGAUTH_ENABLED.
+ * Chambers' sign-in through SGAuth (issues #149, #150). Server-only.
  *
- * Server-only. While the flag is off nothing here runs and Better Auth
- * (lib/better-auth.ts) is the login, exactly as before. With it on, the session
- * comes from SGAuth's cookie on northeasternsga.com and Chambers' own login,
- * signup, reset and invite-password flows step aside. The flag is the rollback:
- * turning it off puts Better Auth back without a deploy of different code.
+ * The session comes from SGAuth's cookie on northeasternsga.com; Chambers has
+ * no login, signup, reset or password flow of its own any more.
  *
- * users.id stays the key every row in Chambers points at, with or without the
- * flag. With it on, everything about the person comes from SGAuth: who they
- * are, whether they may sign in at all (a deactivated SGAuth account has no
- * session, so it is signed out of every SGA tool at once -- Chambers keeps no
- * flag of its own), and what they may do, from their positions (#151,
- * lib/permissions.ts and lib/position-sync.ts).
+ * users.id stays the key every row in Chambers points at. Everything about the
+ * person comes from SGAuth: who they are, whether they may sign in at all (a
+ * deactivated SGAuth account has no session, so it is signed out of every SGA
+ * tool at once -- Chambers keeps no flag of its own), and what they may do,
+ * from their positions (#151, lib/permissions.ts and lib/position-sync.ts).
  */
 
-/** True when Chambers signs people in through SGAuth. Read per call so a test can flip it. */
-export function sgauthEnabled(): boolean {
-  return process.env.SGAUTH_ENABLED === 'true'
-}
-
 /**
- * The SDK client. Built on first use, not at import, because SGAUTH_URL is only
- * required once the flag is on -- building it eagerly would throw
- * SgauthConfigError on every deployment that has not been cut over.
+ * The SDK client. Built on first use, not at import, so that importing this
+ * module during `next build` -- where SGAUTH_URL may be unset on a Preview --
+ * does not throw SgauthConfigError.
  *
  * onError is the SDK's report of an SGAuth outage or timeout. It never carries
  * the cookie or the token, and neither does this log line.
@@ -51,11 +42,9 @@ function sgauthClient() {
  * many callers ask (React's cache), and the SDK caches across requests for 60 s.
  */
 export const getSgauthSession = cache(async (): Promise<SgaSession | null> => {
-  if (!sgauthEnabled()) return null
   // headers() first. During `next build` it is what tells Next this page is
   // per-request and stops the prerender; building the client first would throw
-  // SgauthConfigError instead wherever the flag is on and SGAUTH_URL is not
-  // (a Preview build with only the flag set), failing the whole build.
+  // SgauthConfigError instead wherever SGAUTH_URL is unset, failing the build.
   const requestHeaders = await headers()
   return sgauthClient().getSession({ headers: requestHeaders })
 })
@@ -85,8 +74,8 @@ const ROW = 'id, email'
  *   3. a new row, for someone SGAuth knows and Chambers does not yet. They
  *      have whatever their positions give them, and go through onboarding.
  *
- * users.is_active is not read. Deactivation is SGAuth's: a deactivated account
- * gets no session, so it never reaches here (#152).
+ * Deactivation is SGAuth's: a deactivated account gets no session, so it never
+ * reaches here (#152).
  *
  * `none` when there is no valid session, or in the one case that needs a person:
  * the email belongs to a row already linked to a *different* SGAuth account.
@@ -155,20 +144,6 @@ async function findOrLinkUser(session: SgaSession): Promise<SgauthUserRow | null
   return null
 }
 
-/**
- * Whether this session may be used for a Chambers row. Any session SGAuth
- * vouches for may: deactivation and revocation are SGAuth's (#152), and a
- * deactivated or revoked account simply has no session.
- *
- * users.is_active and users.sessions_revoked_at are deliberately not consulted.
- * Both are Chambers' own switches from before SGAuth; under the flag the only
- * switch is SGAuth's, so a person is either signed in everywhere or nowhere.
- * They stay in the table for the rollback, and go with #250.
- */
-export function sgauthSessionUsable(result: SgauthUserResult): result is Extract<SgauthUserResult, { status: 'ok' }> {
-  return result.status === 'ok'
-}
-
 /** This deployment's public origin, for SGAuth to send people back to. */
 export function chambersOrigin(requestHeaders: Headers): string {
   const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? 'chambers.northeasternsga.com'
@@ -188,23 +163,4 @@ export async function sgauthLoginHref(path = '/'): Promise<string> {
  */
 export async function sgauthLogoutHref(): Promise<string> {
   return logoutUrl(chambersOrigin(await headers()) + '/')
-}
-
-/** Why a membership route answers 410 under SGAuth (#151). */
-export const MEMBERSHIPS_FROM_POSITIONS =
-  'Body memberships come from SGA positions now. Positions are managed in SGA accounts, and Management maps them to bodies on the Bodies tab.'
-
-/**
- * The answer from a Chambers account route that SGAuth replaces under the flag
- * -- signup, invite passwords, resending an invite, user management (#152), and
- * joining or assigning bodies (#151). 410 rather than 404: the route exists, it
- * is just no longer how this is done.
- */
-export function replacedBySgauth(
-  message = 'Accounts and passwords are managed in your SGA account now.'
-): Response {
-  return Response.json(
-    { error: message },
-    { status: 410 }
-  )
 }

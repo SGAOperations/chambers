@@ -92,8 +92,6 @@ await check('write, then restore', async () => {
   return { error: up.error ?? back.error, data: { wrote: up.data?.min_days_advance_room === v + 1, restored: back.data?.min_days_advance_room === v } }
 }, r => (r.error ? `error ${r.error.code}: ${r.error.message}` : (r.data.wrote && r.data.restored) || JSON.stringify(r.data)))
 
-await check('login tables stay closed', () => server.from('auth_accounts').select('id').limit(1),
-  r => (r.error ? true : `returned ${r.data?.length} rows`))
 
 console.log('Refusals:')
 await check('no token', () => client({}).from('users').select('id').limit(1),

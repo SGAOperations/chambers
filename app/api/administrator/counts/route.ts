@@ -24,8 +24,6 @@ export async function GET() {
   if (rateLimitRes) return rateLimitRes
 
   return NextResponse.json(
-    await fetchPendingActions(adminSupabase, {
-      adminRole: user.app_metadata?.admin_role ?? null,
-    })
+    await fetchPendingActions(adminSupabase)
   )
 }
