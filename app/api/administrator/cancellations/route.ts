@@ -12,6 +12,13 @@ import {
   collectPending,
 } from '@/lib/pending-cancellations'
 import { PENDING_CANCELLATION } from '@/lib/booking-status'
+import {
+  requestTargets,
+  restoredColumns,
+  statusAfter,
+  type CancellationKind,
+  type PreviousSplit,
+} from '@/lib/cancellation-split'
 
 const adminSupabase = db
 
@@ -143,7 +150,7 @@ export async function PATCH(request: Request) {
 
   const { data: req } = await adminSupabase
     .from('cancellation_requests')
-    .select('id, status, booking_id, scope, occurrence_date, bookings(type)')
+    .select('id, status, booking_id, scope, occurrence_id, occurrence_date, cancellation_type, previous_meeting_status, previous_is_virtual, previous_ops_status, bookings(type)')
     .eq('id', id)
     .maybeSingle()
 
@@ -154,11 +161,15 @@ export async function PATCH(request: Request) {
     // cannot be carried out as asked, most often because it came in too late
     // for CSC to release the room.
     //
-    // The booking is deliberately left exactly as it is, still Pending
-    // Cancellation. What should happen to it instead -- back to Reserved,
-    // Missed, something else -- depends on why the request could not go ahead,
-    // and that is the admin's call to make in the booking editor, not something
-    // this can infer.
+    // The reservations it moved go back to what they were before it (#282):
+    // the meeting (or the virtual flag) and the room, from what the request
+    // recorded when it was filed. Only rows still Pending Cancellation -- one an
+    // admin has since set to something else in the booking editor keeps that.
+    //
+    // A request that does not know what they were -- filed before #282, or a
+    // series request over sessions that disagreed -- leaves them at Pending
+    // Cancellation, as dismissing always did, for the admin to settle in the
+    // booking editor; the response says so.
     //
     // Only an open request: a Done one has already cancelled its booking and
     // been acted on, and relabelling it would misstate what happened.
@@ -166,27 +177,68 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Only a pending cancellation request can be dismissed.' }, { status: 409 })
     }
 
+    const bookingType = (Array.isArray(req.bookings) ? req.bookings[0] : req.bookings)?.type
+    const kind: CancellationKind = req.cancellation_type === 'Virtual' ? 'Virtual' : 'Cancellation'
+    const previous: PreviousSplit = {
+      previous_meeting_status: req.previous_meeting_status,
+      previous_is_virtual: req.previous_is_virtual,
+      previous_ops_status: req.previous_ops_status,
+    }
+
+    const restored: { date: string | null; to: string | null }[] = []
+    let unrestored = 0
+    if (req.booking_id) {
+      let targets
+      try {
+        targets = await requestTargets(adminSupabase, {
+          bookingId: req.booking_id,
+          bookingType,
+          scope: req.scope,
+          occurrenceId: req.occurrence_id,
+          occurrenceDate: req.occurrence_date,
+        })
+      } catch (e) {
+        return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
+      }
+      for (const t of targets.filter(t => t.resolved.ops_status === PENDING_CANCELLATION)) {
+        const write = restoredColumns(kind, previous, t.series)
+        if (!write) {
+          unrestored++
+          continue
+        }
+        const { error } = await adminSupabase
+          .from(t.table)
+          .update(write)
+          .eq('id', t.id)
+          .eq('status', PENDING_CANCELLATION)
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+        const resolvedWrite = t.series
+          ? Object.fromEntries(Object.entries(write).map(([k, v]) => [k, v ?? t.series![k as keyof typeof t.series]]))
+          : write
+        restored.push({ date: t.date, to: statusAfter(t.resolved, resolvedWrite) })
+      }
+    }
+
     // Logged against what the request covered, in the Audit tab's own terms
     // (issue #120): one week or session by its date, or the series or booking
-    // as a whole. The status is the booking's real one afterwards -- still
-    // Pending Cancellation -- and there are no changes, because nothing on the
-    // booking moved.
+    // as a whole. The status is the booking's real one afterwards, and the
+    // change is recorded where one was made.
     if (req.booking_id) {
-      const bookingType = (Array.isArray(req.bookings) ? req.bookings[0] : req.bookings)?.type
       const oneDate = req.scope === 'occurrence'
+      const landed = new Set(restored.map(r => r.to))
+      const to = restored.length && !unrestored && landed.size === 1 ? [...landed][0] : null
       await insertAuditRows(adminSupabase, [{
         booking_id: req.booking_id,
         admin_id: user.id,
-        new_status: PENDING_CANCELLATION,
+        new_status: to ?? PENDING_CANCELLATION,
         // The same words the 'requested' entry used for this request, so the
         // pair reads as a pair (issue #211).
         target: cancellationRequestTarget(bookingType, req.scope),
         target_date: oneDate ? req.occurrence_date ?? null : null,
         action: 'dismissed',
-        changes: null,
+        changes: to ? [{ label: 'Status', from: PENDING_CANCELLATION, to }] : null,
       }])
     }
-
     const { error } = await adminSupabase
       .from('cancellation_requests')
       .update({ status: 'Dismissed' })
@@ -195,7 +247,13 @@ export async function PATCH(request: Request) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-    return NextResponse.json({ success: true, dismissed: true })
+    return NextResponse.json({
+      success: true,
+      dismissed: true,
+      restored: restored.length,
+      // Left at Pending Cancellation for the admin to settle by hand.
+      ...(unrestored ? { unrestored } : {}),
+    })
   }
 
   // Which dated reservations this request covers, and what each is due. Read

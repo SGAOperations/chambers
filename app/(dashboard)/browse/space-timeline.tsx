@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * The day-at-a-glance grid the Browse/Book page draws for every room, whichever
+ * The day-at-a-glance grid the Browse page draws for every room, whichever
  * system the room's bookings come from. Rows are grouped by building; each row
  * is one room with its booked blocks shaded along a 7am-11pm track.
  *

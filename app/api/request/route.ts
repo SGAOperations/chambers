@@ -95,7 +95,8 @@ interface OneTimeSessionInput {
   room_ref?: unknown
 }
 
-const ROOM_SOURCES = new Set(['nusso', 'registrar'])
+// 'nusso' picks exist in older requests (db/neon/0019); new ones are Registrar only.
+const ROOM_SOURCES = new Set(['registrar'])
 
 /**
  * A session's picked room, or null when it was typed by hand. Only meaningful

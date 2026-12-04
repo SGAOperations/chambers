@@ -19,6 +19,8 @@ import {
   type ScopedRow,
 } from '@/lib/booking-scope'
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
+import { readSplits, splitRow, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
+import type { SplitColumns } from '@/lib/booking-status'
 import { diffFields, insertAuditRows, type AuditField, type AuditRow } from '@/lib/audit'
 
 const adminSupabase = db
@@ -32,7 +34,11 @@ interface OneTimeSession {
   end_time: string
   /** Blank means the session meets when its reservation starts (issue #126). */
   meeting_time: string
-  status: string
+  /** Sent by a tab opened before #282; the three below replace it. */
+  status?: string
+  meeting_status?: string | null
+  is_virtual?: boolean | null
+  ops_status?: string | null
   reservation_code: string
 }
 
@@ -68,6 +74,11 @@ export async function POST(request: Request) {
   const selection = validateScopeSelection(ctx, { scope, body_id, division, body_ids })
   if (!selection.ok) return NextResponse.json({ error: selection.error }, { status: 400 })
 
+  // Each session's meeting and room status (issue #282), validated before
+  // anything is written.
+  const read = readSplits(sessions as OneTimeSession[])
+  if (!read.ok) return NextResponse.json({ error: read.error }, { status: 400 })
+
   // admin_role is already a claim on the verified JWT, so this no longer needs
   // a round trip to the users table.
   const creatorRole = user.app_metadata?.admin_role ?? null
@@ -96,7 +107,7 @@ export async function POST(request: Request) {
   if (bodiesError) return NextResponse.json({ error: bodiesError }, { status: 500 })
 
   // Create one-time room booking rows
-  const sessionRows = sessions.map((s: OneTimeSession) => ({
+  const sessionRows = sessions.map((s: OneTimeSession, i: number) => ({
     booking_id: booking.id,
     room_name: s.room_name || null,
     booking_date: s.booking_date,
@@ -104,7 +115,7 @@ export async function POST(request: Request) {
     end_time: s.end_time,
     meeting_time: meetingTimeForStorage(s.meeting_time, s.start_time),
     reservation_code: s.reservation_code || null,
-    status: s.status,
+    ...splitRow(read.splits[i]),
   }))
 
   // Selected back for their ids, which the calendar invite uses as its event
@@ -198,6 +209,11 @@ export async function PATCH(request: Request) {
   const selection = validateScopeSelection(ctx, { scope, body_id, division, body_ids })
   if (!selection.ok) return NextResponse.json({ error: selection.error }, { status: 400 })
 
+  // Each session's meeting and room status (issue #282), validated before
+  // anything is written.
+  const read = readSplits(sessions as OneTimeSession[])
+  if (!read.ok) return NextResponse.json({ error: read.error }, { status: 400 })
+
   // Read before writing so the email can say what moved (issue #79). The session
   // rows are deleted and reinserted below, so the previous values have to be
   // taken now or not at all.
@@ -205,7 +221,7 @@ export async function PATCH(request: Request) {
     adminSupabase.from('bookings').select('purpose').eq('id', booking_id).single(),
     adminSupabase
       .from('one_time_room_bookings')
-      .select('id, room_name, booking_date, start_time, end_time, meeting_time, status, reservation_code')
+      .select('id, room_name, booking_date, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code')
       .eq('booking_id', booking_id)
       .order('booking_date', { ascending: true }),
   ])
@@ -228,7 +244,7 @@ export async function PATCH(request: Request) {
   )
   if (bodiesError) return NextResponse.json({ error: bodiesError }, { status: 500 })
 
-  const sessionRows = sessions.map((s: OneTimeSession) => ({
+  const sessionRows = sessions.map((s: OneTimeSession, i: number) => ({
     booking_id,
     room_name: s.room_name || null,
     booking_date: s.booking_date,
@@ -236,7 +252,7 @@ export async function PATCH(request: Request) {
     end_time: s.end_time,
     meeting_time: meetingTimeForStorage(s.meeting_time, s.start_time),
     reservation_code: s.reservation_code || null,
-    status: s.status,
+    ...splitRow(read.splits[i]),
   }))
 
   // Written in place, keyed on the session's own id -- the treatment issue #113
@@ -280,23 +296,23 @@ export async function PATCH(request: Request) {
   const { error: deleteError } = await staleQuery
   if (deleteError) return NextResponse.json({ error: deleteError.message }, { status: 500 })
 
-  const firstSession = sessions[0] as OneTimeSession
+  const firstSession = sessionRows[0]
 
   // Audit entries (issue #120): one per session this save changed, added or
   // removed, plus one for the booking if its purpose moved. Sessions are matched
   // on id, which they now keep across saves (issue #69), so a session is
   // compared with itself rather than with whichever one happened to sort first.
   type SessionValues = {
-    room: string | null; date: string; start: string; end: string; meeting: string; status: string; code: string | null
+    room: string | null; date: string; start: string; end: string; meeting: string; split: Partial<SplitColumns>; code: string | null
   }
-  const sessionValues = (r: { room_name: string | null; booking_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null }): SessionValues => ({
+  const sessionValues = (r: { room_name: string | null; booking_date: string; start_time: string; end_time: string; meeting_time: string | null; reservation_code: string | null } & Partial<SplitColumns>): SessionValues => ({
     room: r.room_name || null,
     date: r.booking_date,
     start: r.start_time,
     end: r.end_time,
     // Resolved, so a blank meeting time reads as the start time it means (#126).
     meeting: resolveMeetingTime(r.meeting_time, r.start_time),
-    status: r.status,
+    split: { meeting_status: r.meeting_status, is_virtual: r.is_virtual, ops_status: r.ops_status },
     code: r.reservation_code || null,
   })
   const SESSION_FIELDS: AuditField<SessionValues>[] = [
@@ -305,11 +321,14 @@ export async function PATCH(request: Request) {
     { label: 'Start time', get: v => v.start, format: formatTime },
     { label: 'End time', get: v => v.end, format: formatTime },
     { label: 'Meeting time', get: v => v.meeting, format: formatTime },
-    { label: 'Status', get: v => v.status },
+    // The meeting and the room, rather than the one status they show as: a
+    // change between two pairs that show the same (an Alternate Room going
+    // online and a Scheduled one doing so are both Virtual) is still a change.
+    ...SPLIT_AUDIT_FIELDS.map(f => ({ label: f.label, get: (v: SessionValues) => f.get(v.split) })),
     { label: 'Reservation code', get: v => v.code },
   ]
 
-  type PrevSession = { id: string; room_name: string | null; booking_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null }
+  type PrevSession = { id: string; room_name: string | null; booking_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null } & SplitColumns
   const prevById = new Map(((prevSessions ?? []) as PrevSession[]).map(p => [p.id, p]))
   const auditRows: AuditRow[] = []
 
@@ -469,7 +488,10 @@ export async function PATCH(request: Request) {
     .eq('booking_id', booking_id)
     .in('status', OPEN_REQUEST_STATUSES)
 
-  if (firstSession.status === 'Missed') {
+  // When the room becomes Missed (issue #282): not on every later save of a
+  // booking that already was, which mailed Operational Affairs again each time.
+  const prevFirst = ((prevSessions ?? []) as PrevSession[])[0]
+  if (firstSession.ops_status === 'Missed' && prevFirst?.ops_status !== 'Missed') {
     waitUntil(
       (async () => {
         try {

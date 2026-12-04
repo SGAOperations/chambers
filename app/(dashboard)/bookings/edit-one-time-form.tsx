@@ -5,7 +5,8 @@ import TimePicker from './time-picker'
 import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
-import { BOOKING_STATUSES, DEFAULT_STATUS } from '@/lib/booking-status'
+import type { SplitColumns } from '@/lib/booking-status'
+import StatusSplitFields, { DEFAULT_SPLIT, splitOf, splitFromStatus } from './status-split-fields'
 
 
 interface Body {
@@ -27,7 +28,9 @@ interface OneTimeSession {
   end_time: string
   /** Blank means the session meets when its reservation starts (issue #126). */
   meeting_time: string
-  status: string
+  meeting_status: SplitColumns['meeting_status']
+  is_virtual: SplitColumns['is_virtual']
+  ops_status: SplitColumns['ops_status']
   reservation_code: string
 }
 
@@ -37,7 +40,7 @@ const emptySession = (): OneTimeSession => ({
   start_time: '',
   end_time: '',
   meeting_time: '',
-  status: DEFAULT_STATUS,
+  ...DEFAULT_SPLIT,
   reservation_code: '',
 })
 
@@ -57,6 +60,9 @@ interface EditOneTimeFormProps {
       end_time: string
       meeting_time: string | null
       status: string
+      meeting_status?: SplitColumns['meeting_status']
+      is_virtual?: SplitColumns['is_virtual']
+      ops_status?: SplitColumns['ops_status']
       reservation_code: string | null
     }[] | null
   }
@@ -88,7 +94,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
       start_time: d.start_time.slice(0, 5) ?? '',
       end_time: d.end_time.slice(0, 5) ?? '',
       meeting_time: d.meeting_time?.slice(0, 5) ?? '',
-      status: d.status ?? DEFAULT_STATUS,
+      ...splitOf(d, splitFromStatus(d.status)),
       reservation_code: d.reservation_code ?? '',
     })) ?? [emptySession()]
   )
@@ -226,18 +232,13 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
               </div>
             </div>
 
-            <div>
-              <label className={labelCls}>Status</label>
-              <select
-                value={s.status}
-                onChange={e => updateSession(i, 'status', e.target.value)}
-                className={inputCls}
-              >
-                {BOOKING_STATUSES.map(st => (
-                  <option key={st} value={st}>{st}</option>
-                ))}
-              </select>
-            </div>
+            <StatusSplitFields
+              value={{ meeting_status: s.meeting_status, is_virtual: s.is_virtual, ops_status: s.ops_status }}
+              onChange={split => setSessions(prev => prev.map((x, j) => j === i ? { ...x, ...split } : x))}
+              labelCls={labelCls}
+              inputCls={inputCls}
+              idPrefix={`ot-${i}`}
+            />
 
             <div>
               <label className={labelCls}>Reservation Code</label>

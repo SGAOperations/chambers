@@ -24,11 +24,14 @@ function getGreeting() {
 export default function DashboardShell({
   identity,
   signOutHref,
+  browseEnabled,
   children,
 }: {
   identity: ShellIdentity
   /** SGAuth's sign-out link. See layout.tsx. */
   signOutHref: string
+  /** Browse Rooms exists only while the Registrar rooms are on (browse/page.tsx). */
+  browseEnabled: boolean
   children: React.ReactNode
 }) {
   // Resolved on the server and shipped with the document -- see
@@ -308,7 +311,7 @@ export default function DashboardShell({
           <div className="flex flex-col gap-1 px-3 py-4 flex-1">
             {navLink('/my-rooms', 'My Rooms')}
             {navLink('/sga-spaces', 'SGA Spaces')}
-            {navLink('/browse', 'Browse/Book Rooms')}
+            {browseEnabled && navLink('/browse', 'Browse Rooms')}
             {/*
               Bookings is the one admin link a view-only admin gets (issue
               #217), so the other two drop the "is an admin" half of their

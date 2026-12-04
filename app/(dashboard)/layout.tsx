@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { resolveShellIdentity } from '@/lib/shell-identity'
 import { sgauthLogoutHref } from '@/lib/sgauth'
 import DashboardShell from './dashboard-shell'
+import { isRegistrarSpacesEnabled } from '@/lib/25live/client'
 
 /**
  * Server layout for every dashboard route.
@@ -32,7 +33,7 @@ export default async function DashboardLayout({
   if (result.status === 'onboarding') redirect('/onboarding')
 
   return (
-    <DashboardShell identity={result.identity} signOutHref={await sgauthLogoutHref()}>
+    <DashboardShell identity={result.identity} signOutHref={await sgauthLogoutHref()} browseEnabled={isRegistrarSpacesEnabled()}>
       {children}
     </DashboardShell>
   )

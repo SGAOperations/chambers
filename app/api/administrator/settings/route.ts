@@ -7,13 +7,11 @@ import { SLACK_CHANNEL_ID_PATTERN } from '@/lib/weekly-cancel-reminder'
 
 const adminSupabase = db
 
-// Legacy advance-notice knobs, plus the NUSSO tab's own booking minimums.
+// Advance-notice knobs.
 const ADVANCE_KEYS = [
   'min_days_advance_room',
   'min_days_advance_tabling',
   'min_hours_advance_spaces',
-  'nusso_min_days_advance_room',
-  'nusso_min_days_advance_tabling',
 ] as const
 
 // Pending-action thresholds (issue #38). Every value is a non-negative integer

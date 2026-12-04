@@ -2,6 +2,7 @@ import { db } from './db/data-api'
 import type { CancellationLine } from './emails/csc-cancellation-request'
 import type { AuditRow } from './audit'
 import { PENDING_CANCELLATION, resolveOccurrenceStatus } from './booking-status'
+import { settledColumns } from './cancellation-split'
 
 const adminSupabase = db
 
@@ -468,6 +469,10 @@ export type OutcomeTarget = Pick<CancellationLine, 'source' | 'id' | 'resultingS
  * whose request said it was going virtual: that meeting still happens, it just
  * does not need the room.
  *
+ * Only the room and whichever of the meeting or the virtual flag the request
+ * was about are written (lib/cancellation-split.ts settledColumns), so a moved
+ * meeting that goes online keeps where and when it moved to.
+ *
  * An occurrence whose status was inherited gets its value written onto the
  * occurrence itself, which is correct -- only the dates actually acted on stop
  * being pending, and the rest of the series is untouched.
@@ -487,7 +492,12 @@ export async function applyCancellationOutcomes(rows: OutcomeTarget[]): Promise<
 
   const failures: string[] = []
   for (const { table, status, ids } of batches.values()) {
-    const { error } = await adminSupabase.from(table).update({ status }).in('id', ids)
+    // The room is released; the meeting is Cancelled, or stays on and goes
+    // online. The database derives `status` from these (db/neon/0025).
+    const { error } = await adminSupabase
+      .from(table)
+      .update(settledColumns(status as CancellationOutcome['status']))
+      .in('id', ids)
     if (error) {
       console.error(`Could not mark ${table} as ${status}:`, error)
       failures.push(`${table} (${status})`)

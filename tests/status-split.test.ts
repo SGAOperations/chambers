@@ -198,12 +198,12 @@ describe('backfill', () => {
 })
 
 describe('trigger', () => {
-  it('derives the columns on insert, ignoring what the insert sent', async () => {
+  it('derives the columns on an insert that names only status', async () => {
     const { pg } = await createTestDb()
     const booking = await newBooking(pg)
     const { rows: [r] } = await pg.query<{ id: string }>(
-      `insert into public.one_time_room_bookings (booking_id, room_name, booking_date, start_time, end_time, status, meeting_status, ops_status)
-       values ($1, 'Curry 318', '2026-12-01', '18:00', '19:00', 'Waitlisted', 'Cancelled', 'Missed') returning id`,
+      `insert into public.one_time_room_bookings (booking_id, room_name, booking_date, start_time, end_time, status)
+       values ($1, 'Curry 318', '2026-12-01', '18:00', '19:00', 'Waitlisted') returning id`,
       [booking]
     )
     expect(await splitOf(pg, 'one_time_room_bookings', r.id))
@@ -299,7 +299,10 @@ describe('matching a Pending Cancellation to its request', () => {
     expect(await splitOf(pg, 'weekly_room_occurrences', bySeries))
       .toEqual({ meeting_status: 'Cancelled', is_virtual: false, ops_status: 'Pending Cancellation' })
 
+    // Moved off and back, since 0025 rewriting the same status re-derives
+    // nothing (a split a writer set must survive it).
     await request(pg, { booking_id: booking, scope: 'series', cancellation_type: 'Virtual' })
+    await pg.query(`update public.weekly_room_occurrences set status = 'Reserved' where id = $1`, [bySeries])
     await pg.query(`update public.weekly_room_occurrences set status = 'Pending Cancellation' where id = $1`, [bySeries])
     expect((await splitOf(pg, 'weekly_room_occurrences', bySeries)).is_virtual).toBe(true)
   })

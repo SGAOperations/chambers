@@ -1,8 +1,8 @@
 # Registrar rooms (25Live)
 
 The Registrar schedules most of Northeastern's Boston rooms in **25Live**
-(CollegeNET's Series25). Chambers shows those rooms, read-only, next to NUSSO's
-on Browse/Book Rooms and in the room picker on Request a Booking. It never books
+(CollegeNET's Series25). Chambers shows those rooms, read-only, on Browse Rooms
+and in the room picker on Request a Booking. It never books
 or requests a Registrar room itself: Operational Affairs asks the Registrar.
 
 The code is `lib/25live/client.ts`; `/api/registrar-spaces` serves it to the
@@ -58,8 +58,9 @@ Revisit this only if that direction changes.
 When a one-time request's Preferred Room is picked from the timeline, rather
 than typed, `room_request_details` records where it came from:
 
-- `room_source` is `'nusso'` or `'registrar'`.
-- `room_ref` is the EMS room id or the 25Live space id.
+- `room_source` is `'registrar'`. Requests from before NUSSO was removed can
+  also hold `'nusso'`.
+- `room_ref` is the 25Live space id (an EMS room id on those older requests).
 
 Both are NULL for a typed room (see `db/neon/0019_room_request_picked_room.sql`).
 Weekly requests do not use the picker, because a term is too many days to check

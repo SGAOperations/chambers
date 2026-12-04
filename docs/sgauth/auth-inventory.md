@@ -58,7 +58,7 @@ Replacement column key:
 | `app/(dashboard)/dashboard-shell.tsx` | 48 h idle sign-out (`IDLE_MS`), `signOutThisDevice()`, nav gated on `isManagementRole` / `canWriteAdmin` | **Session + Position**. Drop the idle timer or align it with SGAuth's 30-day sliding session (a product decision; the server no longer enforces 2 days). Nav gating uses capabilities from the identity. |
 | `app/(dashboard)/adminguard.tsx`, `managementguard.tsx`, `eventsguard.tsx` | Client gates from identity (`isAdmin`, `isManagementRole`, `canWriteAdmin`, `isIEMS`) | **Position**, through the shell identity. They only hide UI; the server-side checks in §4 are what enforce access. |
 | `app/(dashboard)/identity-context.tsx`, `my-rooms/page.tsx` | `getAuthedUser()` for the caller's id | **Session**. |
-| `app/(dashboard)/bookings/*`, `nusso/page.tsx`, `request/page.tsx`, `sga-spaces/page.tsx` | UI tier checks (`isViewOnlyRole`, `canWriteAdmin`) | **Position** (identity). |
+| `app/(dashboard)/bookings/*`, `request/page.tsx`, `sga-spaces/page.tsx` | UI tier checks (`isViewOnlyRole`, `canWriteAdmin`) | **Position** (identity). |
 | `app/(dashboard)/management/users-tab.tsx` | Invite, admin_role / iems_role selects, Leadership/Member toggles, deactivate | **Delete** the role and deactivate controls. Link to the SGAuth user page instead (#152). Body memberships become read-only views of the synced positions (#151). |
 | `app/(dashboard)/settings-modal.tsx` | Email-preference eligibility from `admin_role` / `iems_role`; shows memberships | **Position**. `getPrefsForRole()` takes capabilities (§5). |
 | `app/slack/connect/page.tsx` | Sends an unauthenticated user to `/?redirectTo=/slack/connect?token=…` | **Session**. Send them to SGAuth's sign-in with `returnTo` set to the same URL. |
@@ -68,7 +68,7 @@ Replacement column key:
 
 All of these call `getAuthedUser()` and check only `!user`. **Replacement: Session** (`requireSession()`, or `getSession()` → 401). No role logic.
 
-`api/alerts`, `api/me/login-state`, `api/me/memberships`, `api/me/requests`, `api/me/settings`, `api/my-rooms`, `api/nusso/settings`, `api/onboarding/{bodies,complete,memberships,profile,state}`, `api/slack/connect`, `api/spaces`, `api/spaces/remaining-hours`, `api/users/by-ids`, `api/users/search`.
+`api/alerts`, `api/me/login-state`, `api/me/memberships`, `api/me/requests`, `api/me/settings`, `api/my-rooms`, `api/onboarding/{bodies,complete,memberships,profile,state}`, `api/slack/connect`, `api/spaces`, `api/spaces/remaining-hours`, `api/users/by-ids`, `api/users/search`.
 
 Notes:
 
@@ -109,7 +109,6 @@ Today's pattern is `getAuthedUserWithLiveRoles()` → `!user.app_metadata?.is_ad
 | `request` (GET, POST) | signed in, then `loadScopeContext` (Leadership scope, or admin `canWriteAdmin`) | Session + Membership (Leadership) + booking write |
 | `call-for-programs` (GET, POST) | signed in; POST requires Leadership of the chosen body | Session + Membership |
 | `cancellation-requests` (POST), `revision-requests` (GET, POST) | signed in, then `requireBookingManager` (Leadership of the booking's body, or `hasLiveAdmin`) | Session + Membership, or any admin tier¹ |
-| `nusso/*` (`availability`, `book`, `bookings`, `cancel`, `rooms`, `search`) | `getNussoCaller()` (`lib/nusso/authorize.ts`): live roles + Leadership. `book` and `cancel` require Leadership or admin. | Session + Membership + booking write |
 | `spaces/bookings` (GET, POST), `spaces/bookings/[id]` (PATCH, DELETE) | signed in; writing for others needs `is_admin && canWriteAdmin`; creating needs Leadership or admin | Session + Membership + booking write |
 | `spaces/series` (POST), `spaces/series/[id]` (GET, PATCH, DELETE) | signed in; `canBookSpaces` (Leadership or `hasLiveAdmin`); manage = creator or `hasLiveAdmin` | Session + Membership, or any admin tier¹ |
 | `spaces/blackouts`, `…/[id]` | `resolveBlackoutAccess`: booking-write admin, or iems (own blackouts) | booking write, or iems |
@@ -126,7 +125,6 @@ Today's pattern is `getAuthedUserWithLiveRoles()` → `!user.app_metadata?.is_ad
 | `lib/booking-scope.ts` `resolveBookingRecipients()` | Emails Leadership and Members of a body, skipping `users.is_active = false` | **Membership**. `is_active` becomes a local mirror of SGAuth status, or is dropped once deactivated users lose their positions (and so their memberships). #150 decides which. |
 | `lib/blackout-access.ts` | Booking-write admin or iems | **Position**. |
 | `lib/space-series-data.ts` `canBookSpaces()` | Leadership, or `hasLiveAdmin` | Position + Membership. |
-| `lib/nusso/authorize.ts` `getNussoCaller()` | Live roles + `isLeadership` | Position + Membership. |
 | `lib/slack-cancel.ts` `slackUser()` | Builds an `AuthedUser` from a Slack link with **no** roles, so Slack cancellations are Leadership-only | **Keep** the design: there is no SGAuth session in a Slack request. It becomes a `{ id }`-only principal that grants no capabilities. |
 | `lib/pending-actions.ts` | `isManagementRole(adminRole)` decides which pending actions an admin sees | **Position**. |
 | `lib/email-preferences.ts` `getPrefsForRole()`, `userWantsEmail()` | Eligibility by `admin_role` (`EMAIL_PREF_ADMIN_ROLES`) or `iems_role` | **Position**. Note that `EMAIL_PREF_ADMIN_ROLES` is not `MANAGEMENT_ROLES`: it includes Comptroller and leaves out Digital Innovation Manager. Map it explicitly; do not derive it from a tier. |

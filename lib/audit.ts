@@ -32,22 +32,6 @@ export type AuditTarget = 'booking' | 'series' | 'occurrence' | 'session'
 export type AuditAction =
   | 'created' | 'updated' | 'added' | 'removed' | 'cancelled' | 'dismissed' | 'requested'
 
-/**
- * Where an action came from, when it came from somewhere other than an admin
- * working in Chambers' own UI (issue #188).
- *
- * Only the Browse/Book NUSSO integration claims one, and only the two places
- * that actually drive EMS do: recording a reservation it just made
- * (lib/nusso/record-booking.ts) and releasing one (lib/nusso/cancel-booking.ts).
- * Everything else leaves it unset, which is why 'nusso' is a positive claim and
- * an unset value is never read as "definitely not NUSSO".
- *
- * Deliberately not derived from bookings.booked_via_nusso: that flag is about
- * the booking, and the ordinary admin edits a NUSSO booking collects afterwards
- * are not NUSSO acting. See db/neon/0011_audit_log_source.sql.
- */
-export type AuditSource = 'nusso'
-
 export interface AuditRow {
   booking_id: string
   admin_id: string
@@ -68,11 +52,6 @@ export interface AuditRow {
   action: AuditAction
   /** The fields that moved. Null where there is nothing to diff, e.g. on creation. */
   changes: BookingChange[] | null
-  /**
-   * Where the action came from. Left unset by everything except the NUSSO
-   * writers, and stored as null then.
-   */
-  source?: AuditSource | null
 }
 
 /**
@@ -99,7 +78,7 @@ export function cancellationRequestTarget(
  *
  * One query however many rows are being written, since a save is nearly always
  * the work of a single person. A miss -- an author with no admin role, such as
- * body Leadership booking through Browse/Book NUSSO -- is left null rather than
+ * body Leadership filing a cancellation -- is left null rather than
  * guessed at; their name is still on the entry through admin_id.
  */
 async function currentRoles(db: Db, adminIds: string[]): Promise<Map<string, string | null>> {
@@ -125,7 +104,7 @@ async function currentRoles(db: Db, adminIds: string[]): Promise<Map<string, str
 }
 
 /**
- * The columns added to audit_logs after its baseline, newest first.
+ * The columns added to audit_logs after its baseline.
  *
  * The Data API only sees a column once its schema cache has been refreshed by
  * hand (db/neon/README.md), so code deployed ahead of that refresh has its
@@ -133,10 +112,10 @@ async function currentRoles(db: Db, adminIds: string[]): Promise<Map<string, str
  * Dropping the newest column and trying again costs an unmarked entry instead,
  * which stops mattering the moment the cache catches up.
  *
- * Newest first, and dropped one at a time, so a missing `source` does not also
- * cost the `admin_role` badge that has been landed and cached since 0008.
+ * audit_logs.source (0011) is no longer written: only the NUSSO integration
+ * set it, and it is gone. Old entries keep theirs.
  */
-const NEWER_COLUMNS = ['source', 'admin_role'] as const
+const NEWER_COLUMNS = ['admin_role'] as const
 
 /**
  * Writes `rows` in one insert and returns the first one's id, or null.
@@ -161,13 +140,11 @@ export async function insertAuditRows(
 
   const needRole = rows.filter(r => r.admin_role === undefined)
   const roles = await currentRoles(db, [...new Set(needRole.map(r => r.admin_id))])
-  // Both newer columns are set on every row, even when the caller said nothing
-  // about them: PostgREST rejects a bulk insert whose objects disagree on their
-  // keys, so a batch where only some rows named `source` would fail as a whole.
+  // Set on every row, even when the caller said nothing about it: PostgREST
+  // rejects a bulk insert whose objects disagree on their keys.
   const stamped = rows.map(r => ({
     ...r,
     admin_role: r.admin_role === undefined ? roles.get(r.admin_id) ?? null : r.admin_role,
-    source: r.source ?? null,
   }))
 
   // First attempt writes everything; each retry drops one more newer column.
