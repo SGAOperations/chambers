@@ -1,6 +1,7 @@
 import { pool } from './db/pool'
 import { appZoneParts } from './meeting-reminders'
 import { calendarStateOf, occurrenceUid, sessionUid, type RoomSession } from './room-calendar'
+import { publicStatus, splitOf, type MeetingStatus, type OpsStatus, type SplitStatus } from './booking-status'
 import { wantsSenateSession } from './senate-types'
 import { icsSequenceNow } from './emails/ics-core'
 import { buildRoomSeriesCancelIcs, roomIcsAttachments } from './emails/room-ics'
@@ -95,9 +96,11 @@ interface Person {
 }
 
 /** A session still on someone's calendar: anything not already taken off. */
-function onCalendar(status: string | null | undefined): boolean {
-  return calendarStateOf(status) !== 'off'
+function onCalendar(split: SplitStatus): boolean {
+  return calendarStateOf(split) !== 'off'
 }
+
+type SplitRow = { meeting_status: MeetingStatus | null; is_virtual: boolean | null; ops_status: OpsStatus | null }
 
 /**
  * The cancellations for one booking, for one person: every upcoming one-time
@@ -114,16 +117,16 @@ async function cancellationsFor(
 
   if (booking.type === 'One-Time Room') {
     const { rows } = await pool.query<{
-      id: string; booking_date: string; start_time: string; end_time: string; status: string | null; room_name: string
-    }>(
-      `select id, booking_date::text, start_time::text, end_time::text, status, room_name
+      id: string; booking_date: string; start_time: string; end_time: string; room_name: string
+    } & SplitRow>(
+      `select id, booking_date::text, start_time::text, end_time::text, meeting_status, is_virtual, ops_status, room_name
          from public.one_time_room_bookings
         where booking_id = $1 and booking_date >= $2::date
         order by booking_date, start_time`,
       [booking.booking_id, today]
     )
     const sessions: RoomSession[] = rows
-      .filter(r => onCalendar(r.status))
+      .filter(r => onCalendar(splitOf(r)))
       .map(r => ({
         uid: sessionUid(r.id),
         date: r.booking_date,
@@ -131,7 +134,8 @@ async function cancellationsFor(
         endTime: r.end_time,
         summary: summaryOf(booking),
         location: r.room_name,
-        status: r.status ?? 'Reserved',
+        status: publicStatus(splitOf(r)) ?? 'Reserved',
+        split: splitOf(r),
       }))
     if (!sessions.length) return null
     return { attachments: roomIcsAttachments({ request: [], cancel: sessions }, sequence), sessions }
@@ -143,22 +147,24 @@ async function cancellationsFor(
   const { rows } = await pool.query<{
     series_id: string; series_start_date: string; series_start_time: string; series_end_time: string
     occurrence_id: string; occurrence_date: string
-    start_time: string; end_time: string; room_name: string; status: string | null; senate_type: string | null
-  }>(
+    start_time: string; end_time: string; room_name: string; senate_type: string | null
+  } & SplitRow>(
     `select w.id as series_id, w.start_date::text as series_start_date,
             w.start_time::text as series_start_time, w.end_time::text as series_end_time,
             o.id as occurrence_id, o.occurrence_date::text,
             coalesce(o.start_time, w.start_time)::text as start_time,
             coalesce(o.end_time, w.end_time)::text as end_time,
             coalesce(o.room_name, w.room_name) as room_name,
-            coalesce(o.status, w.status) as status, o.senate_type
+            coalesce(o.meeting_status, w.meeting_status) as meeting_status,
+            coalesce(o.is_virtual, w.is_virtual) as is_virtual,
+            coalesce(o.ops_status, w.ops_status) as ops_status, o.senate_type
        from public.weekly_room_bookings w
        join public.weekly_room_occurrences o on o.weekly_booking_id = w.id
       where w.booking_id = $1 and o.occurrence_date >= $2::date
       order by o.occurrence_date`,
     [booking.booking_id, today]
   )
-  const weeks = rows.filter(r => onCalendar(r.status) && follows(r.senate_type))
+  const weeks = rows.filter(r => onCalendar(splitOf(r)) && follows(r.senate_type))
   if (!weeks.length) return null
 
   const series = [
@@ -178,7 +184,8 @@ async function cancellationsFor(
     endTime: w.end_time,
     summary: summaryOf(booking),
     location: w.room_name,
-    status: w.status ?? 'Reserved',
+    status: publicStatus(splitOf(w)) ?? 'Reserved',
+    split: splitOf(w),
     senateType: w.senate_type,
   }))
   return {

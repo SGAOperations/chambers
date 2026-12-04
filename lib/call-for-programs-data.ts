@@ -1,6 +1,6 @@
 import type { Db } from './db/data-api'
 import { dayOfWeek, type PriorWeeklyBooking, type ProgramCall } from './call-for-programs'
-import { isGone } from './booking-status'
+import { isGone, splitOf, type MeetingStatus, type OpsStatus } from './booking-status'
 
 /**
  * The database side of the call for programs (lib/call-for-programs.ts has the
@@ -61,7 +61,7 @@ export async function loadPriorWeeklyBookings(
 
   const { data } = await db
     .from('bookings')
-    .select('body_id, purpose, weekly_room_bookings(id, room_name, start_date, end_date, start_time, end_time, status)')
+    .select('body_id, purpose, weekly_room_bookings(id, room_name, start_date, end_date, start_time, end_time, meeting_status, is_virtual, ops_status)')
     .eq('semester_id', semester.id)
     .eq('type', 'Weekly Room')
     .eq('hidden', false)
@@ -77,11 +77,13 @@ export async function loadPriorWeeklyBookings(
       end_date: string
       start_time: string
       end_time: string
-      status: string | null
+      meeting_status: MeetingStatus | null
+      is_virtual: boolean | null
+      ops_status: OpsStatus | null
     }[] | null
   }[]) {
     for (const w of b.weekly_room_bookings ?? []) {
-      if (isGone(w.status)) continue
+      if (isGone(splitOf(w))) continue
       result[b.body_id]?.push({
         weekly_booking_id: w.id,
         semester_name: semester.name,

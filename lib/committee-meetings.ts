@@ -1,5 +1,6 @@
 import { db } from '@/lib/db/data-api'
 import type { BookingScope, Division } from '@/lib/booking-scope'
+import type { MeetingStatus, OpsStatus } from '@/lib/booking-status'
 import {
   resolveOneTime,
   resolveWeekly,
@@ -55,7 +56,9 @@ interface WeeklyRow {
   start_time: string | null
   end_time: string | null
   meeting_time: string | null
-  status: string | null
+  meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
   hidden: boolean | null
   purpose: string | null
   is_event: boolean | null
@@ -64,14 +67,18 @@ interface WeeklyRow {
     start_time: string
     end_time: string
     meeting_time: string | null
-    status: string | null
+    meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
     bookings: BookingRow | BookingRow[] | null
   } | {
     room_name: string | null
     start_time: string
     end_time: string
     meeting_time: string | null
-    status: string | null
+    meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
     bookings: BookingRow | BookingRow[] | null
   }[] | null
 }
@@ -83,22 +90,24 @@ interface OneTimeRow {
   start_time: string
   end_time: string
   meeting_time: string | null
-  status: string | null
+  meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
   bookings: BookingRow | BookingRow[] | null
 }
 
 // !inner throughout, so a filter on an embedded column narrows the occurrence
 // rows rather than just nulling out the embed.
 const WEEKLY_SELECT = `
-  id, occurrence_date, room_name, start_time, end_time, meeting_time, status, hidden, purpose, is_event,
+  id, occurrence_date, room_name, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status, hidden, purpose, is_event,
   weekly_room_bookings!inner(
-    room_name, start_time, end_time, meeting_time, status,
+    room_name, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status,
     bookings!inner(hidden, purpose, is_event, scope, division, bodies!inner(name, body_type))
   )
 `
 
 const ONE_TIME_SELECT = `
-  id, booking_date, room_name, start_time, end_time, meeting_time, status,
+  id, booking_date, room_name, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status,
   bookings!inner(hidden, purpose, is_event, scope, division, bodies!inner(name, body_type))
 `
 
@@ -173,7 +182,7 @@ export async function loadCommitteeMeetings(date: string, through: string): Prom
       start_time: row.start_time,
       end_time: row.end_time,
       meeting_time: row.meeting_time,
-      status: row.status,
+      split: row,
       hidden: row.hidden,
       purpose: row.purpose,
       series: {
@@ -181,7 +190,7 @@ export async function loadCommitteeMeetings(date: string, through: string): Prom
         start_time: series.start_time,
         end_time: series.end_time,
         meeting_time: series.meeting_time,
-        status: series.status,
+        split: series,
       },
       is_event: row.is_event,
       booking: {
@@ -213,7 +222,7 @@ export async function loadCommitteeMeetings(date: string, through: string): Prom
       start_time: row.start_time,
       end_time: row.end_time,
       meeting_time: row.meeting_time,
-      status: row.status,
+      split: row,
       booking: {
         hidden: booking.hidden,
         purpose: booking.purpose,

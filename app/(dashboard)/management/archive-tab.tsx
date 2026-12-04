@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { getJson } from '@/lib/fetch-json'
 import { Skeleton } from '@/app/_components/skeleton'
-import { statusPillClasses } from '@/lib/booking-status'
+import { splitOf, type MeetingStatus, type OpsStatus, type SplitColumns } from '@/lib/booking-status'
+import SplitPills from '../bookings/split-pills'
 
 function ArchiveTabSkeleton() {
   return (
@@ -49,7 +50,9 @@ interface OneTimeBooking {
     booking_date: string
     start_time: string
     end_time: string
-    status: string
+    meeting_status: MeetingStatus | null
+    is_virtual: boolean | null
+    ops_status: OpsStatus | null
     reservation_code: string | null
   }[] | null
 }
@@ -67,7 +70,9 @@ interface WeeklyBooking {
     end_date: string
     start_time: string
     end_time: string
-    status: string
+    meeting_status: MeetingStatus | null
+    is_virtual: boolean | null
+    ops_status: OpsStatus | null
     reservation_code: string | null
     weekly_room_occurrences: {
       id: string
@@ -75,7 +80,9 @@ interface WeeklyBooking {
       room_name: string | null
       start_time: string | null
       end_time: string | null
-      status: string | null
+      meeting_status: MeetingStatus | null
+      is_virtual: boolean | null
+      ops_status: OpsStatus | null
       reservation_code: string | null
       senate_type: string | null
     }[]
@@ -96,7 +103,9 @@ interface TablingBooking {
       session_date: string
       start_time: string
       end_time: string
-      status: string
+      meeting_status: MeetingStatus | null
+      is_virtual: boolean | null
+      ops_status: OpsStatus | null
       reservation_code: string | null
     }[]
   }[] | null
@@ -165,8 +174,20 @@ interface CsvRow {
   endDate: string
   startTime: string
   endTime: string
-  status: string
+  meetingStatus: string
+  online: string
+  roomStatus: string
   reservationCode: string
+}
+
+/** The archive's three status columns (issue #284): the meeting, online, the room. */
+function csvSplit(r: Partial<SplitColumns> | null | undefined) {
+  const s = splitOf(r)
+  return {
+    meetingStatus: s.meetingStatus ?? '',
+    online: s.isVirtual == null ? '' : s.isVirtual ? 'Yes' : 'No',
+    roomStatus: s.opsStatus ?? '',
+  }
 }
 
 function buildCsvRows(group: SemesterGroup): CsvRow[] {
@@ -185,7 +206,7 @@ function buildCsvRows(group: SemesterGroup): CsvRow[] {
         endDate: '',
         startTime: d.start_time,
         endTime: d.end_time,
-        status: d.status,
+        ...csvSplit(d),
         reservationCode: d.reservation_code || '',
       })
     }
@@ -204,7 +225,7 @@ function buildCsvRows(group: SemesterGroup): CsvRow[] {
         endDate: w.end_date,
         startTime: w.start_time,
         endTime: w.end_time,
-        status: w.status,
+        ...csvSplit(w),
         reservationCode: w.reservation_code || '',
       })
     }
@@ -224,7 +245,7 @@ function buildCsvRows(group: SemesterGroup): CsvRow[] {
           endDate: '',
           startTime: s.start_time,
           endTime: s.end_time,
-          status: s.status,
+          ...csvSplit(s),
           reservationCode: s.reservation_code || '',
         })
       }
@@ -235,10 +256,10 @@ function buildCsvRows(group: SemesterGroup): CsvRow[] {
 }
 
 function exportCSV(rows: CsvRow[], filename: string) {
-  const header = ['Semester', 'Type', 'Body', 'Purpose', 'Room/Location', 'Date', 'End Date', 'Start Time', 'End Time', 'Status', 'Reservation Code']
+  const header = ['Semester', 'Type', 'Body', 'Purpose', 'Room/Location', 'Date', 'End Date', 'Start Time', 'End Time', 'Meeting Status', 'Online', 'Room Status', 'Reservation Code']
   const dataRows = rows.map(r => [
     r.semester, r.type, r.body, r.purpose, r.roomOrLocation,
-    r.date, r.endDate, r.startTime, r.endTime, r.status, r.reservationCode,
+    r.date, r.endDate, r.startTime, r.endTime, r.meetingStatus, r.online, r.roomStatus, r.reservationCode,
   ])
   const csv = [header, ...dataRows]
     .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
@@ -319,9 +340,7 @@ export default function ArchiveTab() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
-                      <span className={`hidden md:inline text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[firstSession.status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-                        {firstSession.status}
-                      </span>
+                      <SplitPills split={splitOf(firstSession)} className="hidden md:inline-flex" />
                       <span className="text-xs text-[#6a96bb] font-medium">One-Time Room</span>
                     </div>
                   </div>
@@ -351,9 +370,7 @@ export default function ArchiveTab() {
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
-                      <span className={`hidden md:inline text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[w.status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-                        {w.status}
-                      </span>
+                      <SplitPills split={splitOf(w)} className="hidden md:inline-flex" />
                       <span className="text-xs text-[#6a96bb] font-medium">Weekly Room</span>
                     </div>
                   </div>
@@ -383,9 +400,7 @@ export default function ArchiveTab() {
                   <div className="space-y-2">
                     {t.tabling_sessions.map((s, i) => (
                       <div key={i} className="flex items-center gap-3 text-sm text-[#93b8d8] bg-[#0f2a4a] rounded-lg px-3 py-2">
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusPillClasses[s.status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-                          {s.status}
-                        </span>
+                        <SplitPills split={splitOf(s)} size="xs" />
                         <span>{s.location}</span>
                         <span>{formatDate(s.session_date)}</span>
                         <span>{formatTime(s.start_time)} – {formatTime(s.end_time)}</span>

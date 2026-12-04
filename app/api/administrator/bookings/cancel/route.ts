@@ -7,6 +7,7 @@ import { notifyCancelledReservations, type CancelledReservation } from '@/lib/ro
 import { waitUntil } from '@vercel/functions'
 import { insertAuditRows } from '@/lib/audit'
 import { settledColumns } from '@/lib/cancellation-split'
+import { joinStatus, splitOf, type SplitColumns } from '@/lib/booking-status'
 
 const adminSupabase = db
 
@@ -38,13 +39,13 @@ export async function POST(request: Request) {
   const readOneTimeSessions = async () => {
     let query = adminSupabase
       .from('one_time_room_bookings')
-      .select('id, booking_date, start_time, end_time, room_name, status')
+      .select('id, booking_date, start_time, end_time, room_name, meeting_status, is_virtual, ops_status')
       .eq('booking_id', booking_id)
     if (scope === 'occurrence' && occurrence_id) query = query.eq('id', occurrence_id)
     const { data } = await query
-    return ((data ?? []) as { id: string; booking_date: string; start_time: string; end_time: string; room_name: string | null; status: string }[])
+    return ((data ?? []) as ({ id: string; booking_date: string; start_time: string; end_time: string; room_name: string | null } & SplitColumns)[])
       // A session already cancelled needs no second notice.
-      .filter(r => r.status !== 'Cancelled')
+      .filter(r => joinStatus(splitOf(r)) !== 'Cancelled')
       .map(r => ({
         source: 'one_time' as const,
         id: r.id,
@@ -71,16 +72,16 @@ export async function POST(request: Request) {
    */
   const readForAudit = async (): Promise<{ date: string; status: string | null }[]> => {
     if (bookingType === 'One-Time Room') {
-      let q = adminSupabase.from('one_time_room_bookings').select('booking_date, status').eq('booking_id', booking_id)
+      let q = adminSupabase.from('one_time_room_bookings').select('booking_date, meeting_status, is_virtual, ops_status').eq('booking_id', booking_id)
       if (scope === 'occurrence' && occurrence_id) q = q.eq('id', occurrence_id)
       const { data } = await q
-      return ((data ?? []) as { booking_date: string; status: string | null }[]).map(r => ({ date: r.booking_date, status: r.status }))
+      return ((data ?? []) as ({ booking_date: string } & SplitColumns)[]).map(r => ({ date: r.booking_date, status: joinStatus(splitOf(r)) }))
     }
     if (bookingType === 'Tabling') {
-      let q = adminSupabase.from('tabling_sessions').select('session_date, status, tabling_bookings!inner(booking_id)').eq('tabling_bookings.booking_id', booking_id)
+      let q = adminSupabase.from('tabling_sessions').select('session_date, meeting_status, is_virtual, ops_status, tabling_bookings!inner(booking_id)').eq('tabling_bookings.booking_id', booking_id)
       if (scope === 'occurrence' && occurrence_id) q = q.eq('id', occurrence_id)
       const { data } = await q
-      return ((data ?? []) as unknown as { session_date: string; status: string | null }[]).map(r => ({ date: r.session_date, status: r.status }))
+      return ((data ?? []) as unknown as ({ session_date: string } & SplitColumns)[]).map(r => ({ date: r.session_date, status: joinStatus(splitOf(r)) }))
     }
     return []
   }

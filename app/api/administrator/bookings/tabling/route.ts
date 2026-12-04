@@ -18,7 +18,7 @@ import {
 } from '@/lib/booking-scope'
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
 import { readSplits, splitRow, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
-import type { SplitColumns } from '@/lib/booking-status'
+import { joinStatus, publicStatus, splitOf, type SplitColumns } from '@/lib/booking-status'
 import { dedupeEmails } from '@/lib/spaces-email'
 
 import { diffFields, insertAuditRows, pairByDate, type AuditField, type AuditRow } from '@/lib/audit'
@@ -154,7 +154,7 @@ export async function POST(request: Request) {
           bookingType: 'Tabling',
           purpose,
           roomOrTable: sessionRows[0]?.location || 'N/A',
-          status: sessionRows[0]?.status ?? 'Reserved',
+          status: publicStatus(splitOf(sessionRows[0])) ?? 'Reserved',
           sessions: sessionRows.map((r: { session_date: string; start_time: string; end_time: string; meeting_time: string | null; location: string }) => ({
             date: r.session_date,
             startTime: r.start_time,
@@ -220,7 +220,7 @@ export async function PATCH(request: Request) {
     adminSupabase.from('tabling_bookings').select('reservation_code').eq('id', tabling_id).single(),
     adminSupabase
       .from('tabling_sessions')
-      .select('location, session_date, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code')
+      .select('location, session_date, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status, reservation_code')
       .eq('tabling_booking_id', tabling_id)
       .order('session_date', { ascending: true }),
   ])
@@ -276,6 +276,8 @@ export async function PATCH(request: Request) {
   if (sessionError) return NextResponse.json({ error: sessionError.message }, { status: 500 })
 
   const statusSummary = [...new Set(sessionRows.map((r: { status: string }) => r.status))].join(', ')
+  // What members are told, which reads the split (issue #284).
+  const memberStatusSummary = [...new Set(sessionRows.map((r: Partial<SplitColumns>) => publicStatus(splitOf(r)) ?? 'Reserved'))].join(', ')
 
   // Audit entries (issue #120): one per session this save changed, added or
   // removed, plus one for the booking if its purpose or shared reservation code
@@ -284,7 +286,7 @@ export async function PATCH(request: Request) {
   type TablingValues = {
     location: string; date: string; start: string; end: string; meeting: string; status: string; split: Partial<SplitColumns>; code: string | null
   }
-  const tablingValues = (r: { location: string; session_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null } & Partial<SplitColumns>): TablingValues => ({
+  const tablingValues = (r: { location: string; session_date: string; start_time: string; end_time: string; meeting_time: string | null; reservation_code: string | null } & Partial<SplitColumns>): TablingValues => ({
     location: r.location,
     date: r.session_date,
     start: r.start_time,
@@ -292,7 +294,7 @@ export async function PATCH(request: Request) {
     // Resolved, so a blank meeting time reads as the start time it means (#126).
     meeting: resolveMeetingTime(r.meeting_time, r.start_time),
     // Not diffed: it follows from the split, which is (TABLING_FIELDS).
-    status: r.status,
+    status: joinStatus(splitOf(r)) ?? 'Reserved',
     split: { meeting_status: r.meeting_status, is_virtual: r.is_virtual, ops_status: r.ops_status },
     code: r.reservation_code || null,
   })
@@ -413,7 +415,7 @@ export async function PATCH(request: Request) {
           startTime: sessions[0]?.start_time ?? '',
           endTime: sessions[0]?.end_time ?? '',
           meetingTime: resolveMeetingTime(sessions[0]?.meeting_time, sessions[0]?.start_time ?? ''),
-          status: statusSummary,
+          status: memberStatusSummary,
           changes,
           recipients: emails,
         })

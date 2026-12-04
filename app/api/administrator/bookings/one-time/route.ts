@@ -20,7 +20,7 @@ import {
 } from '@/lib/booking-scope'
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
 import { readSplits, splitRow, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
-import type { SplitColumns } from '@/lib/booking-status'
+import { joinStatus, publicStatus, splitOf, type SplitColumns } from '@/lib/booking-status'
 import { diffFields, insertAuditRows, type AuditField, type AuditRow } from '@/lib/audit'
 
 const adminSupabase = db
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
   const { data: createdSessions, error: detailError } = await adminSupabase
     .from('one_time_room_bookings')
     .insert(sessionRows)
-    .select('id, booking_date, start_time, end_time, status, room_name')
+    .select('id, booking_date, start_time, end_time, meeting_status, is_virtual, ops_status, room_name')
 
   if (detailError) return NextResponse.json({ error: detailError.message }, { status: 500 })
 
@@ -166,7 +166,7 @@ export async function POST(request: Request) {
             bookingType: 'One-Time Room',
             purpose,
             roomOrTable: sessionRows[0]?.room_name || 'N/A',
-            status: sessionRows[0]?.status ?? 'Reserved',
+            status: publicStatus(splitOf(sessionRows[0])) ?? 'Reserved',
             sessions: sessionRows.map((r: { booking_date: string; start_time: string; end_time: string; meeting_time: string | null; room_name: string | null }) => ({
               date: r.booking_date,
               startTime: r.start_time,
@@ -221,7 +221,7 @@ export async function PATCH(request: Request) {
     adminSupabase.from('bookings').select('purpose').eq('id', booking_id).single(),
     adminSupabase
       .from('one_time_room_bookings')
-      .select('id, room_name, booking_date, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code')
+      .select('id, room_name, booking_date, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status, reservation_code')
       .eq('booking_id', booking_id)
       .order('booking_date', { ascending: true }),
   ])
@@ -328,7 +328,7 @@ export async function PATCH(request: Request) {
     { label: 'Reservation code', get: v => v.code },
   ]
 
-  type PrevSession = { id: string; room_name: string | null; booking_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null } & SplitColumns
+  type PrevSession = { id: string; room_name: string | null; booking_date: string; start_time: string; end_time: string; meeting_time: string | null; reservation_code: string | null } & SplitColumns
   const prevById = new Map(((prevSessions ?? []) as PrevSession[]).map(p => [p.id, p]))
   const auditRows: AuditRow[] = []
 
@@ -363,7 +363,7 @@ export async function PATCH(request: Request) {
   for (const prev of prevById.values()) {
     if (keptIds.has(prev.id)) continue
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: prev.status,
+      booking_id, admin_id: user.id, new_status: joinStatus(splitOf(prev)) ?? 'Reserved',
       target: 'session', target_date: prev.booking_date, action: 'removed', changes: null,
     })
   }
@@ -416,7 +416,7 @@ export async function PATCH(request: Request) {
         // Sessions are compared position by position against the previous list,
         // sorted the same way. A change in how many there are is reported on its
         // own line, since pairing them up past that point would invent moves.
-        const prevFirst = (prevSessions ?? [])[0]
+        const prevFirst = ((prevSessions ?? []) as PrevSession[])[0]
         const sessionCountChange = changed(
           'Sessions',
           `${(prevSessions ?? []).length}`,
@@ -438,7 +438,7 @@ export async function PATCH(request: Request) {
             resolveMeetingTime(firstSession.meeting_time, firstSession.start_time),
             formatTime
           ),
-          changed('Status', prevFirst?.status, firstSession.status),
+          changed('Status', prevFirst && publicStatus(splitOf(prevFirst)), publicStatus(splitOf(firstSession))),
           changed('Reservation code', prevFirst?.reservation_code, firstSession.reservation_code),
         )
 
@@ -447,7 +447,7 @@ export async function PATCH(request: Request) {
         // removed in the editor -- come off.
         const { data: storedSessions } = await adminSupabase
           .from('one_time_room_bookings')
-          .select('id, booking_date, start_time, end_time, status, room_name')
+          .select('id, booking_date, start_time, end_time, meeting_status, is_virtual, ops_status, room_name')
           .eq('booking_id', booking_id)
 
         const plan = planInvites(
@@ -469,7 +469,7 @@ export async function PATCH(request: Request) {
             startTime: firstSession.start_time,
             endTime: firstSession.end_time,
             meetingTime: resolveMeetingTime(firstSession.meeting_time, firstSession.start_time),
-            status: firstSession.status,
+            status: publicStatus(splitOf(firstSession)) ?? 'Reserved',
             changes,
             recipients: audience.recipients,
             invite: audience.plan,

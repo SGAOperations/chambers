@@ -7,7 +7,7 @@ import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
 import type { SplitColumns } from '@/lib/booking-status'
-import StatusSplitFields, { NO_OVERRIDE, splitOf, splitFromStatus } from './status-split-fields'
+import StatusSplitFields, { NO_OVERRIDE, splitOf } from './status-split-fields'
 
 
 interface Body {
@@ -24,8 +24,6 @@ interface Occurrence {
   end_time: string | null
   /** Overrides the series meeting time for this date; null inherits (issue #126). */
   meeting_time: string | null
-  /** As the API reads it back; the three overrides below are what a save sends. */
-  status?: string | null
   meeting_status: SplitColumns['meeting_status']
   is_virtual: SplitColumns['is_virtual']
   ops_status: SplitColumns['ops_status']
@@ -57,7 +55,6 @@ interface EditWeeklyFormProps {
       start_time: string
       end_time: string
       meeting_time: string | null
-      status: string
       meeting_status?: SplitColumns['meeting_status']
       is_virtual?: SplitColumns['is_virtual']
       ops_status?: SplitColumns['ops_status']
@@ -121,15 +118,14 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
     // start_time for display, and the server collapses it back (issue #126).
     meeting_time: w?.meeting_time?.slice(0, 5) ?? '',
     reservation_code: w?.reservation_code ?? '',
-    ...splitOf(w, splitFromStatus(w?.status)),
+    ...splitOf(w),
   })
 
-  // A week's split columns are overrides where null follows the series; a row
-  // read before the API sent them is split from its status override instead.
+  // A week's split columns are overrides where null follows the series.
   const [occurrences, setOccurrences] = useState<Occurrence[]>(
     (w?.weekly_room_occurrences || []).map(o => ({
       ...o,
-      ...splitOf(o, o.status ? splitFromStatus(o.status) : NO_OVERRIDE),
+      ...splitOf(o, NO_OVERRIDE),
     }))
   )
 
@@ -167,7 +163,6 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
       start_time: null,
       end_time: null,
       meeting_time: null,
-      status: null,
       ...NO_OVERRIDE,
       reservation_code: null,
       senate_type: null,

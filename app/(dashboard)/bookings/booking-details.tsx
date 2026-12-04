@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react'
 import ScopeLabel from '@/app/_components/scope-label'
 import { resolveMeetingTime } from '@/lib/meeting-time'
 import type { BookingScope, Division } from '@/lib/booking-scope'
-import { resolveOccurrenceStatus, statusPillClasses } from '@/lib/booking-status'
+import { overridesSeries, resolveSplit, splitOf, type MeetingStatus, type OpsStatus } from '@/lib/booking-status'
+import SplitPills from './split-pills'
 
 /**
  * A booking, read only, for an admin who may look and not touch (issue #225).
@@ -52,7 +53,9 @@ export type BookingDetailsTarget =
           start_time: string
           end_time: string
           meeting_time: string | null
-          status: string
+          meeting_status: MeetingStatus | null
+          is_virtual: boolean | null
+          ops_status: OpsStatus | null
           reservation_code: string | null
         }[] | null
       }
@@ -68,7 +71,9 @@ export type BookingDetailsTarget =
           start_time: string
           end_time: string
           meeting_time: string | null
-          status: string
+          meeting_status: MeetingStatus | null
+          is_virtual: boolean | null
+          ops_status: OpsStatus | null
           reservation_code: string | null
           weekly_room_occurrences: {
             id: string
@@ -77,7 +82,9 @@ export type BookingDetailsTarget =
             start_time: string | null
             end_time: string | null
             meeting_time: string | null
-            status: string | null
+            meeting_status: MeetingStatus | null
+            is_virtual: boolean | null
+            ops_status: OpsStatus | null
             reservation_code: string | null
             senate_type: string | null
             purpose: string | null
@@ -102,7 +109,9 @@ export type BookingDetailsTarget =
             start_time: string
             end_time: string
             meeting_time: string | null
-            status: string
+            meeting_status: MeetingStatus | null
+            is_virtual: boolean | null
+            ops_status: OpsStatus | null
             reservation_code: string | null
           }[]
         }[] | null
@@ -123,13 +132,6 @@ function formatDate(date: string) {
   })
 }
 
-function StatusPill({ status }: { status: string }) {
-  return (
-    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-      {status}
-    </span>
-  )
-}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -192,7 +194,7 @@ function OneTimeDetails({ booking }: { booking: Extract<BookingDetailsTarget, { 
         <div key={s.id} className={sessionCls}>
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-[#f0f6ff]">{formatDate(s.booking_date)}</span>
-            <StatusPill status={s.status} />
+            <SplitPills split={splitOf(s)} />
           </div>
           {s.room_name && <Row label="Room">{s.room_name}</Row>}
           <TimeRows
@@ -218,7 +220,7 @@ function TablingDetails({ booking }: { booking: Extract<BookingDetailsTarget, { 
         <div key={s.id} className={sessionCls}>
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-[#f0f6ff]">{formatDate(s.session_date)}</span>
-            <StatusPill status={s.status} />
+            <SplitPills split={splitOf(s)} />
           </div>
           <Row label="Location">{s.location}</Row>
           <TimeRows
@@ -264,7 +266,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
       <div className={sessionCls}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-medium text-[#f0f6ff]">Every week</span>
-          <StatusPill status={w.status} />
+          <SplitPills split={splitOf(w)} />
         </div>
         <Row label="Room">{w.room_name}</Row>
         <Row label="Dates">{formatDate(w.start_date)} – {formatDate(w.end_date)}</Row>
@@ -280,13 +282,13 @@ function WeeklyDetails({ booking, occurrenceDate }: {
           const startTime = o.start_time ?? w.start_time
           const endTime = o.end_time ?? w.end_time
           const meetingTime = resolveMeetingTime(o.meeting_time, w.meeting_time, o.start_time, w.start_time)
-          const status = resolveOccurrenceStatus(o.status, w.status)
+          const split = resolveSplit(o, w)
           const room = o.room_name ?? w.room_name
           const code = o.reservation_code ?? w.reservation_code
           const purpose = o.purpose ?? booking.purpose
           const hidden = o.hidden ?? booking.hidden
           // `hidden != null` because false is an override, not an absence.
-          const overridden = !!(o.room_name || o.start_time || o.end_time || o.meeting_time || o.status
+          const overridden = !!(o.room_name || o.start_time || o.end_time || o.meeting_time || overridesSeries(o)
             || o.reservation_code || o.purpose || o.hidden != null)
           const clicked = o.occurrence_date === occurrenceDate
 
@@ -312,7 +314,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
                     <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#1a4d8a] text-[#f0f6ff]">{o.senate_type}</span>
                   )}
                 </div>
-                <StatusPill status={status} />
+                <SplitPills split={split} />
               </div>
               {/*
                 Only what this week changes is spelled out below the date. The

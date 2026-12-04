@@ -3,7 +3,7 @@
 import BookingModal from '../bookings/booking-modal'
 import { openRequestStatusStyles } from './shared'
 import {
-  BOOKING_STATUSES,
+  MEMBER_STATUSES,
   STATUS_DEFINITIONS,
   statusCardClasses,
   statusTextClasses,
@@ -13,7 +13,7 @@ import { OPEN_REQUEST_STATUSES, OPEN_STATUS_DESCRIPTIONS } from '@/lib/request-s
 /**
  * What each status on My Rooms means (issue #228).
  *
- * Renders straight from BOOKING_STATUSES and STATUS_DEFINITIONS, with each
+ * Renders straight from MEMBER_STATUSES and STATUS_DEFINITIONS, with each
  * status drawn in the same colours the cards and lists use, so the glossary
  * cannot list a status the page never shows or describe one in a colour it
  * isn't drawn in.
@@ -22,11 +22,11 @@ export default function StatusGlossaryModal({ onClose }: { onClose: () => void }
   return (
     <BookingModal title="What the statuses mean" onClose={onClose}>
       <p className="text-sm text-[#93b8d8] leading-relaxed">
-        Operational Affairs sets most of these as CSC confirms each booking. A few change on their own: a booking moves to Pending Cancellation when your leadership asks to cancel it, and to Cancelled or Virtual once Operational Affairs settles the request.
+        Operational Affairs sets most of these as CSC confirms each booking. A few change on their own: when your leadership asks to cancel a booking or move it online, it shows as Cancelled or Virtual straight away, while Operational Affairs releases the room.
       </p>
 
       <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {BOOKING_STATUSES.map(status => (
+        {MEMBER_STATUSES.map(status => (
           <div key={status} className="rounded-xl border border-[#1e5080] bg-[#0e2f4f] p-4 space-y-2">
             <dt>
               <span className={`inline-block rounded-md border px-2 py-0.5 text-xs font-semibold ${statusCardClasses[status]} ${statusTextClasses[status]}`}>

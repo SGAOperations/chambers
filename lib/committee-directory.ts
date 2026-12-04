@@ -1,5 +1,5 @@
 import { db } from '@/lib/db/data-api'
-import { isCancelled, isDisplayed } from '@/lib/booking-status'
+import { isCancelled, isDisplayed, publicStatus, splitOf, type MeetingStatus, type OpsStatus, type SplitStatus } from '@/lib/booking-status'
 import { resolveMeetingTime } from '@/lib/meeting-time'
 import type { CommitteeMeeting } from '@/lib/committee-display'
 
@@ -20,7 +20,9 @@ export interface StandingMeeting {
   /** 'HH:MM:SS', Boston local: when people should arrive. */
   meetingTime: string
   roomName: string | null
+  /** What a member is shown (publicStatus). */
   status: string
+  split: SplitStatus
   /** 'YYYY-MM-DD'. Set when the series has not started yet. */
   startsOn: string | null
 }
@@ -40,7 +42,9 @@ interface SeriesRow {
   start_time: string
   meeting_time: string | null
   room_name: string | null
-  status: string | null
+  meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
   bookings: {
     hidden: boolean
     scope: string
@@ -79,7 +83,7 @@ export async function loadCommitteeDirectory(
     db
       .from('weekly_room_bookings')
       .select(
-        'start_date, end_date, start_time, meeting_time, room_name, status, ' +
+        'start_date, end_date, start_time, meeting_time, room_name, meeting_status, is_virtual, ops_status, ' +
           'bookings!inner(hidden, scope, body_id, bodies!inner(body_type, is_active))'
       )
       .gte('end_date', today)
@@ -94,13 +98,16 @@ export async function loadCommitteeDirectory(
   const standingByBody = new Map<string, StandingMeeting[]>()
   for (const s of (seriesResult.data ?? []) as unknown as SeriesRow[]) {
     const booking = one(s.bookings)
-    if (!booking || !s.status || !isDisplayed(s.status) || isCancelled(s.status)) continue
+    const split = splitOf(s)
+    const status = publicStatus(split)
+    if (!booking || !status || !isDisplayed(split) || isCancelled(split)) continue
     const list = standingByBody.get(booking.body_id) ?? []
     list.push({
       weekday: weekdayOf(s.start_date),
       meetingTime: resolveMeetingTime(s.meeting_time, null, s.start_time),
       roomName: s.room_name,
-      status: s.status,
+      status,
+      split,
       startsOn: s.start_date > today ? s.start_date : null,
     })
     standingByBody.set(booking.body_id, list)

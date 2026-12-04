@@ -18,7 +18,7 @@
  * without a database or a Slack workspace.
  */
 
-import { holdsRoom, resolveOccurrenceStatus } from './booking-status'
+import { holdsRoom, resolveSplit, type SplitColumns } from './booking-status'
 
 /**
  * What a Slack channel id looks like: C for a public channel, G for an older
@@ -59,15 +59,15 @@ export function upcomingWeek(sunday: string): { start: string; end: string } {
 
 /** One week of a weekly booking, as the route reads it. */
 export interface CancelCandidate {
-  /** The occurrence's own status; null means the series'. */
-  status: string | null
-  seriesStatus: string | null
+  /** The occurrence's own split; a null column means the series'. */
+  split: Partial<SplitColumns>
+  series: Partial<SplitColumns>
 }
 
 /** Whether a week is a room held for someone, with the occurrence-over-series precedence. */
 export function isHeld(c: CancelCandidate): boolean {
   // Which statuses hold a room, and why it is an allow-list: holdsRoom.
-  return holdsRoom(resolveOccurrenceStatus(c.status, c.seriesStatus))
+  return holdsRoom(resolveSplit(c.split, c.series))
 }
 
 /**

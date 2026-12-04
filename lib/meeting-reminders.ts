@@ -2,7 +2,7 @@ import { APP_TIME_ZONE } from '@/lib/app-zone'
 import { resolveMeetingTime } from '@/lib/meeting-time'
 import { scopedBodyName, type BookingScope, type Division } from '@/lib/booking-scope'
 import { SENATE_BODY_NAME } from '@/lib/senate-types'
-import { hasAlternateRoom, hasAlternateTime, isCancelled, isReminded, isVirtual, resolveOccurrenceStatus } from '@/lib/booking-status'
+import { hasAlternateRoom, hasAlternateTime, isCancelled, isReminded, isVirtual, publicStatus, resolveSplit, type SplitColumns, type SplitStatus } from '@/lib/booking-status'
 
 /**
  * Working out which meetings the Slack bot should remind a channel about, and
@@ -107,7 +107,8 @@ export interface ReminderCandidate {
   start_time: string | null
   end_time: string | null
   meeting_time: string | null
-  status: string | null
+  /** This week's overrides; null in a column inherits the series. */
+  split: Partial<SplitColumns>
   hidden: boolean | null
   /** 'Full Body', 'Weekly' or 'Office Hours' on a Senate week; null anywhere else. */
   senate_type: string | null
@@ -117,7 +118,7 @@ export interface ReminderCandidate {
     start_time: string | null
     end_time: string | null
     meeting_time: string | null
-    status: string | null
+    split: Partial<SplitColumns>
   }
   booking: ReminderBooking
   /** The owning body: who the booking is attributed to, whatever its scope. */
@@ -154,7 +155,9 @@ export interface ResolvedMeeting {
    * reminder may want to say what the room is held for.
    */
   meetingTime: string | null
+  /** What a member is shown (publicStatus). */
   status: string
+  split: SplitStatus
   /**
    * Which kind of Senate session this is, or null for any other body (issue
    * #255). Only ever set when Senate owns the booking, the one body whose weeks
@@ -192,8 +195,9 @@ export function resolveMeeting(c: ReminderCandidate): ResolvedMeeting | null {
   if (c.hidden ?? c.booking.hidden) return null
 
   // Which statuses get a reminder, and why it is an allow-list: isReminded.
-  const status = resolveOccurrenceStatus(c.status, c.series.status)
-  if (!status || !isReminded(status)) return null
+  const split = resolveSplit(c.split, c.series.split)
+  const status = publicStatus(split)
+  if (!status || !isReminded(split)) return null
 
   const startTime = c.start_time ?? c.series.start_time
 
@@ -217,6 +221,7 @@ export function resolveMeeting(c: ReminderCandidate): ResolvedMeeting | null {
     // before the field existed (issue #126).
     meetingTime: resolveMeetingTime(c.meeting_time, c.series.meeting_time, startTime),
     status,
+    split,
     senateType: c.body.name === SENATE_BODY_NAME ? c.senate_type?.trim() || null : null,
   }
 }
@@ -305,11 +310,11 @@ export function formatReminder(m: ResolvedMeeting): string {
   const sharing = sharingLine(m)
   const lines = (...rest: string[]) => [...rest, ...(sharing ? [sharing] : [])].join('\n')
 
-  if (isCancelled(m.status)) return lines(`${body} has no meeting tomorrow.`)
+  if (isCancelled(m.split)) return lines(`${body} has no meeting tomorrow.`)
 
   const opening = `${body} meets tomorrow! Join us on ${formatDate(m.date)}.`
 
-  if (isVirtual(m.status)) {
+  if (isVirtual(m.split)) {
     return lines(opening, 'Check with your Chair/Director for virtual meeting information.')
   }
 
@@ -321,8 +326,8 @@ export function formatReminder(m: ResolvedMeeting): string {
   const when = formatTime(m.meetingTime) ?? 'to be confirmed'
   const room = m.roomName ? esc(m.roomName) : 'not yet confirmed'
 
-  const roomLabel = hasAlternateRoom(m.status) ? '*Alternate* Room' : 'Room'
-  const timeLabel = hasAlternateTime(m.status) ? '*Alternate* Time' : 'Time'
+  const roomLabel = hasAlternateRoom(m.split) ? '*Alternate* Room' : 'Room'
+  const timeLabel = hasAlternateTime(m.split) ? '*Alternate* Time' : 'Time'
 
   return lines(opening, `${roomLabel}: ${room}`, `${timeLabel}: ${when}`)
 }

@@ -52,9 +52,9 @@ const adminSupabase = db
  * memory; a day's occurrences are a few dozen rows.
  */
 const SELECT = `
-  occurrence_date, room_name, start_time, end_time, meeting_time, status, hidden, senate_type, weekly_booking_id,
+  occurrence_date, room_name, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status, hidden, senate_type, weekly_booking_id,
   weekly_room_bookings!inner(
-    room_name, start_time, end_time, meeting_time, status,
+    room_name, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status,
     bookings!inner(
       id, hidden, body_id, scope, division,
       bodies!inner(name)
@@ -134,7 +134,7 @@ export async function GET(request: Request) {
         start_time: series.start_time,
         end_time: series.end_time,
         meeting_time: series.meeting_time,
-        status: series.status,
+        split: { meeting_status: series.meeting_status, is_virtual: series.is_virtual, ops_status: series.ops_status },
       },
       bookingId: booking.id,
       bookingHidden: booking.hidden,
@@ -152,7 +152,7 @@ export async function GET(request: Request) {
         start_time: row.start_time,
         end_time: row.end_time,
         meeting_time: row.meeting_time,
-        status: row.status,
+        split: { meeting_status: row.meeting_status, is_virtual: row.is_virtual, ops_status: row.ops_status },
         hidden: row.hidden,
         senate_type: row.senate_type,
       },

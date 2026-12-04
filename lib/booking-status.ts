@@ -43,6 +43,13 @@ export const BOOKING_STATUSES = [
 ] as const
 export type BookingStatus = typeof BOOKING_STATUSES[number]
 
+/**
+ * The statuses a member can be shown (publicStatus): every one but Pending
+ * Cancellation, since a filed request reads as what the body asked for. The My
+ * Rooms glossary lists these.
+ */
+export const MEMBER_STATUSES = BOOKING_STATUSES.filter(s => s !== 'Pending Cancellation')
+
 /** What a new booking is, and what the forms and writers fall back to. */
 export const DEFAULT_STATUS = 'Reserved' satisfies BookingStatus
 
@@ -59,7 +66,8 @@ type StatusMap = Record<string, string>
 // The cancellation lifecycle (lib/cancellation-split.ts) and the admin booking
 // forms (lib/status-split-input.ts) write them (#282), and the database derives
 // `status` from them; a writer that still sets only `status` gets them derived
-// instead (db/neon/0025). Nothing reads them yet (#284).
+// instead (db/neon/0025). Every reader reads them, through the rules below
+// (#284); `status` is kept only until it is dropped.
 
 /** Whether and how the body is meeting. Matches the meeting_status CHECK constraints. */
 export const MEETING_STATUSES = [
@@ -171,28 +179,96 @@ export interface SplitColumns {
   ops_status: OpsStatus | null
 }
 
-// ─── Occurrence inheritance ──────────────────────────────────────────────────
+// ─── Reading the split ───────────────────────────────────────────────────────
+
+/** A row's three columns as the rules read them. Anything missing reads as null. */
+export function splitOf(row: Partial<SplitColumns> | null | undefined): SplitStatus {
+  return {
+    meetingStatus: row?.meeting_status ?? null,
+    isVirtual: row?.is_virtual ?? null,
+    opsStatus: row?.ops_status ?? null,
+  }
+}
 
 /**
- * The status one week of a weekly series actually has.
+ * The split one week of a weekly series actually has.
  *
- * A null on the occurrence means "inherit the series", and only null: the status
- * CHECK constraints reject an empty string, so there is no blank to tell apart
- * from it. Every reader that resolves a week -- My Rooms, the Bookings tab and
- * grid, Auto-Cancel, the Slack reminders, the committee display, the calendar
- * invites and the Sunday reminder -- goes through this one function.
+ * Each of the three columns on an occurrence is an override on its own: null
+ * means "as the series", for that column only (db/neon/0023). Every reader that
+ * resolves a week -- My Rooms, the Bookings tab and grid, Auto-Cancel, the Slack
+ * reminders, the committee display, the calendar invites and the Sunday
+ * reminder -- goes through this one function.
  */
-export function resolveOccurrenceStatus<S extends string | null | undefined>(
-  occurrenceStatus: string | null | undefined,
-  seriesStatus: S
-): string | S {
-  return occurrenceStatus ?? seriesStatus
+export function resolveSplit(
+  occurrence: Partial<SplitColumns> | null | undefined,
+  series: Partial<SplitColumns> | null | undefined
+): SplitStatus {
+  const o = splitOf(occurrence)
+  const s = splitOf(series)
+  return {
+    meetingStatus: o.meetingStatus ?? s.meetingStatus,
+    isVirtual: o.isVirtual ?? s.isVirtual,
+    opsStatus: o.opsStatus ?? s.opsStatus,
+  }
+}
+
+/** Whether an occurrence overrides anything about its series. */
+export function overridesSeries(occurrence: Partial<SplitColumns> | null | undefined): boolean {
+  const o = splitOf(occurrence)
+  return o.meetingStatus !== null || o.isVirtual !== null || o.opsStatus !== null
+}
+
+const ALTERNATES = new Set<string>(['Alternate Room', 'Alternate Time', 'Alternate Room and Time'])
+
+/**
+ * The one status a member is shown (epic #279, issue #284): My Rooms, the
+ * calendar invites and emails, the Slack reminders, the committee display.
+ *
+ * It answers the member's question -- am I meeting, where, and is there a room
+ * -- so the meeting decides it first, and the room only where it changes the
+ * answer. That is the difference from joinStatus: a request the body has filed
+ * reads as what the body asked for, Cancelled or Virtual, from the moment it is
+ * filed, not Pending Cancellation. Operational Affairs' side of the request is
+ * shown to admins (opsStatus), and to leadership on My Rooms as a note.
+ *
+ *   meeting Cancelled             Cancelled
+ *   room Missed, Repurposed       that: a settled record of what happened
+ *   online                        Virtual: the meeting needs no room
+ *   room Unavailable, Waitlisted  that: there is no room to go to
+ *   room Cancelled                Cancelled: no room, and not online
+ *   Tentative on either side      Tentative
+ *   an alternate                  that alternate
+ *   otherwise                     Reserved
+ *
+ * Null only for a row with no room status at all.
+ */
+export function publicStatus(split: SplitStatus): BookingStatus | null {
+  const { meetingStatus, isVirtual, opsStatus } = split
+  if (opsStatus === null) return null
+  if (meetingStatus === 'Cancelled') return 'Cancelled'
+  if (opsStatus === 'Missed' || opsStatus === 'Repurposed') return opsStatus
+  if (isVirtual) return 'Virtual'
+  if (opsStatus === 'Unavailable' || opsStatus === 'Waitlisted') return opsStatus
+  if (opsStatus === 'Cancelled') return 'Cancelled'
+  if (meetingStatus === 'Tentative' || opsStatus === 'Tentative') return 'Tentative'
+  if (opsStatus === PENDING_CANCELLATION) return PENDING_CANCELLATION
+  if (meetingStatus && ALTERNATES.has(meetingStatus)) return meetingStatus as BookingStatus
+  return 'Reserved'
+}
+
+/** Whether a cancellation or move online is waiting on Operational Affairs. */
+export function isReleasePending(split: SplitStatus): boolean {
+  return split.opsStatus === PENDING_CANCELLATION
 }
 
 // ─── Rules ───────────────────────────────────────────────────────────────────
 //
-// Each rule is an allow-list or a block-list on purpose, and which one matters.
-// An allow-list (the meeting-is-on rules) says nothing for a status added later,
+// Each rule reads the split (issue #284). The member-facing ones go through
+// publicStatus, so they agree with what the member is shown; the ones about the
+// room or about a request read the column that owns the answer.
+//
+// Each is an allow-list or a block-list on purpose, and which one matters. An
+// allow-list (the meeting-is-on rules) says nothing for a status added later,
 // which is the safe answer for anything that tells people where to go. A
 // block-list (the cancellable and revisable rules) keeps offering an action for
 // a status added later, which is the safe answer for anything that lets a body
@@ -210,34 +286,19 @@ const MEETING_ON = new Set<string>([
   'Virtual',
 ])
 
-/** The meeting-is-on statuses that still hold a room: everything but Virtual. */
-const HOLDS_ROOM = new Set<string>([
-  'Reserved',
-  'Alternate Room',
-  'Alternate Time',
-  'Alternate Room and Time',
-])
-
-const ALTERNATE_ROOM = new Set<string>(['Alternate Room', 'Alternate Room and Time'])
-const ALTERNATE_TIME = new Set<string>(['Alternate Time', 'Alternate Room and Time'])
-
-/** Statuses My Rooms and /chambers-cancel do not offer a cancellation for. */
-const NOT_CANCELLABLE = new Set<string>([PENDING_CANCELLATION, 'Cancelled', 'Virtual'])
-
-/** Statuses My Rooms does not offer a revision request for. */
-const NOT_REVISABLE = new Set<string>(['Cancelled', 'Missed', 'Repurposed'])
-
 /**
- * Whether a room is actually being held for the body, and so could be released:
- * the booking as made, or as moved. Read by the Sunday weekly-cancel reminder.
+ * Whether a room is actually being held for the body, and so could be released.
+ * Read by the Sunday weekly-cancel reminder.
  *
- * Cancelled and Pending Cancellation are already on their way out, Virtual and
- * Unavailable hold no room, Waitlisted and Tentative are not yet held, and
- * Missed and Repurposed are settled. None of those is something to remind
- * anyone to cancel.
+ * The room is Reserved, and the body has neither called the meeting off nor
+ * left it Tentative. A meeting that went online without a request still holds
+ * its room, so it counts: that is exactly the room worth reminding someone to
+ * give back.
  */
-export function holdsRoom(status: string | null | undefined): boolean {
-  return !!status && HOLDS_ROOM.has(status)
+export function holdsRoom(split: SplitStatus): boolean {
+  return split.opsStatus === 'Reserved'
+    && split.meetingStatus !== 'Cancelled'
+    && split.meetingStatus !== 'Tentative'
 }
 
 /** What a status says about whether a session is on a calendar. */
@@ -252,7 +313,7 @@ export type CalendarState =
   | 'leave'
 
 /**
- * What each status does to a calendar (issue #69).
+ * What a reservation does to a calendar (issue #69).
  *
  *   Reserved, the alternates, Virtual
  *                         go on as confirmed. Virtual is included: the meeting
@@ -260,82 +321,101 @@ export type CalendarState =
  *   Tentative             goes on hatched: it is a real plan, not yet settled.
  *   Waitlisted            stays off until an administrator settles it, since
  *                         there is no room to go to yet.
- *   Pending Cancellation  leaves the calendar alone. The request has not been
- *                         decided, and removing the event now would mean putting
- *                         it back if the request is denied.
+ *   a pending request     leaves the calendar alone. Operational Affairs has not
+ *                         acted, and removing the event now would mean putting
+ *                         it back if the request is dismissed.
  *   Cancelled, Unavailable, Missed, Repurposed, and anything added later
  *                         come off: none of them is a meeting in that room.
  */
-export function calendarStateOf(status: string | null | undefined): CalendarState {
-  if (!status) return 'off'
-  if (MEETING_ON.has(status)) return 'confirmed'
-  if (status === 'Tentative') return 'tentative'
-  if (status === PENDING_CANCELLATION) return 'leave'
+export function calendarStateOf(split: SplitStatus): CalendarState {
+  if (isReleasePending(split)) return 'leave'
+  const shown = publicStatus(split)
+  if (!shown) return 'off'
+  if (MEETING_ON.has(shown)) return 'confirmed'
+  if (shown === 'Tentative') return 'tentative'
   return 'off'
 }
 
 /**
- * Whether the day-before Slack reminder is written for this status (issue #104).
+ * Whether the day-before Slack reminder is written for this reservation (issue
+ * #104).
  *
- * The meeting-is-on statuses, plus Cancelled: a channel should hear that
- * tomorrow's meeting is off. Waitlisted, Tentative, Pending Cancellation,
- * Unavailable, Missed, Repurposed and anything added later post nothing, because
- * none of them says plainly whether or where the body is meeting.
+ * What the member is shown is meeting-is-on, or Cancelled: a channel should
+ * hear that tomorrow's meeting is off, and from the moment the body asks, not
+ * once Operational Affairs gets to the room. Waitlisted, Tentative,
+ * Unavailable, Missed, Repurposed and anything added later post nothing,
+ * because none of them says plainly whether or where the body is meeting.
  */
-export function isReminded(status: string | null | undefined): boolean {
-  return !!status && (MEETING_ON.has(status) || status === 'Cancelled')
+export function isReminded(split: SplitStatus): boolean {
+  const shown = publicStatus(split)
+  return !!shown && (MEETING_ON.has(shown) || shown === 'Cancelled')
 }
 
 /**
- * Whether the committee display draws this status (issue #187). The same rule as
- * the Slack reminder, and for the same reason: a screen in a corridor is the
- * wrong place to be equivocal. Cancelled is drawn deliberately -- someone
- * walking to a meeting that is not happening is exactly who the screen exists
- * to catch.
+ * Whether the committee display draws this reservation (issue #187). The same
+ * rule as the Slack reminder, and for the same reason: a screen in a corridor
+ * is the wrong place to be equivocal. Cancelled is drawn deliberately --
+ * someone walking to a meeting that is not happening is exactly who the screen
+ * exists to catch.
  */
-export function isDisplayed(status: string | null | undefined): boolean {
-  return isReminded(status)
+export function isDisplayed(split: SplitStatus): boolean {
+  return isReminded(split)
 }
 
 /** Whether the meeting moved to a different room. */
-export function hasAlternateRoom(status: string | null | undefined): boolean {
-  return !!status && ALTERNATE_ROOM.has(status)
+export function hasAlternateRoom(split: SplitStatus): boolean {
+  return split.meetingStatus === 'Alternate Room' || split.meetingStatus === 'Alternate Room and Time'
 }
 
 /** Whether the meeting moved to a different time. */
-export function hasAlternateTime(status: string | null | undefined): boolean {
-  return !!status && ALTERNATE_TIME.has(status)
+export function hasAlternateTime(split: SplitStatus): boolean {
+  return split.meetingStatus === 'Alternate Time' || split.meetingStatus === 'Alternate Room and Time'
 }
 
 /** A meeting that moved online: still happening, with no room to point at. */
-export function isVirtual(status: string | null | undefined): boolean {
-  return status === 'Virtual'
+export function isVirtual(split: SplitStatus): boolean {
+  return publicStatus(split) === 'Virtual'
 }
 
-export function isCancelled(status: string | null | undefined): boolean {
-  return status === 'Cancelled'
+/** A meeting a member is told is off. */
+export function isCancelled(split: SplitStatus): boolean {
+  return publicStatus(split) === 'Cancelled'
 }
 
 /**
  * Whether a body's leadership may ask to cancel this booking, from My Rooms or
- * /chambers-cancel. Not once a request is already open, and not once it is
- * already cancelled or online.
+ * /chambers-cancel. Not once the meeting is called off or online, and not while
+ * a request is open or once the room is given up.
  */
-export function isCancellable(status: string | null | undefined): boolean {
-  return !NOT_CANCELLABLE.has(status as string)
+export function isCancellable(split: SplitStatus): boolean {
+  return split.meetingStatus !== 'Cancelled'
+    && split.isVirtual !== true
+    && split.opsStatus !== PENDING_CANCELLATION
+    && split.opsStatus !== 'Cancelled'
 }
 
-/** Whether a body's leadership may ask for a revision to this booking. */
-export function isRevisable(status: string | null | undefined): boolean {
-  return !NOT_REVISABLE.has(status as string)
+/**
+ * Whether a body's leadership may ask for a revision to this booking. Not once
+ * the meeting is called off for good or the room went unused or to another use.
+ * A meeting the body has asked to cancel can still be revised while the request
+ * is open: the request may be dismissed.
+ */
+export function isRevisable(split: SplitStatus): boolean {
+  if (isReleasePending(split)) return true
+  if (split.opsStatus === 'Missed' || split.opsStatus === 'Repurposed') return false
+  return publicStatus(split) !== 'Cancelled'
 }
 
 /**
  * Whether a weekly series is no longer a booking the body has, so the Call for
- * Programs does not offer to renew it.
+ * Programs does not offer to renew it: the body called it off, Operational
+ * Affairs gave up the room for a meeting that is not online, or there never
+ * was a room.
  */
-export function isGone(status: string | null | undefined): boolean {
-  return status === 'Cancelled' || status === 'Unavailable'
+export function isGone(split: SplitStatus): boolean {
+  return split.meetingStatus === 'Cancelled'
+    || split.opsStatus === 'Unavailable'
+    || (split.opsStatus === 'Cancelled' && split.isVirtual !== true)
 }
 
 // ─── Colours ─────────────────────────────────────────────────────────────────
@@ -459,15 +539,15 @@ export const STATUS_DEFINITIONS = {
     action: "Ask your body's leadership whether you are meeting somewhere else.",
   },
   'Pending Cancellation': {
-    meaning: "Your body's leadership has asked to cancel this booking or move it online, and Operational Affairs hasn't settled the request yet.",
-    action: 'Nothing. It changes to Cancelled or Virtual once the request is settled.',
+    meaning: "Your body's leadership has asked to cancel this booking or move it online, and Operational Affairs hasn't released the room yet. Members already see it as Cancelled or Virtual; only admins see this status.",
+    action: 'Nothing. Operational Affairs releases the room, and leadership sees a note on the booking until then.',
   },
   'Cancelled': {
-    meaning: 'The meeting is not happening, and the room has been given up.',
+    meaning: "The meeting is not happening. If your leadership has only just asked, Operational Affairs may still be giving the room up.",
     action: "Don't go.",
   },
   'Virtual': {
-    meaning: 'The meeting is still happening, but online rather than in a room.',
+    meaning: 'The meeting is still happening, but online rather than in a room, at the time shown.',
     action: "Ask your body's leadership for the link.",
   },
   'Missed': {

@@ -3,7 +3,7 @@ import { appZoneParts } from './meeting-reminders'
 import { resolveBookingRecipients, type Recipient, type ScopedRow } from './booking-scope'
 import { calendarRecipientsFor, calendarStateOf, occurrenceUid, sessionUid, splitByAudience, type RoomSeries, type RoomSession } from './room-calendar'
 import { sendBookingCancelledEmail } from './emails/booking-cancelled'
-import { isVirtual, resolveOccurrenceStatus } from './booking-status'
+import { isVirtual, publicStatus, resolveSplit, splitOf, splitStatus, type SplitColumns, type SplitStatus } from './booking-status'
 import { noticeCancelledEventChannels } from './event-channels'
 
 /**
@@ -24,8 +24,8 @@ export function appToday(): string {
 }
 
 /** A meeting that moved online keeps its place on the calendar, without a room. */
-export function locationOf(status: string | null | undefined, roomOrTable: string | null | undefined): string {
-  if (isVirtual(status)) return 'Virtual'
+export function locationOf(split: SplitStatus, roomOrTable: string | null | undefined): string {
+  if (isVirtual(split)) return 'Virtual'
   return roomOrTable || 'Room to be confirmed'
 }
 
@@ -36,21 +36,19 @@ export function summaryOf(purpose: string | null | undefined, bodyName: string):
 }
 
 /** The series' values, for resolving an occurrence's null columns. */
-export interface WeeklyDefaults {
+export interface WeeklyDefaults extends SplitColumns {
   room_name: string | null
   start_time: string
   end_time: string
-  status: string
   purpose: string | null
 }
 
-export interface OccurrenceRow {
+export interface OccurrenceRow extends SplitColumns {
   id: string
   occurrence_date: string
   room_name: string | null
   start_time: string | null
   end_time: string | null
-  status: string | null
   senate_type: string | null
   purpose: string | null
 }
@@ -65,15 +63,16 @@ export function weeklyRoomSessions(
   bodyName: string
 ): RoomSession[] {
   return occurrences.map(o => {
-    const status = resolveOccurrenceStatus(o.status, series.status)
+    const split = resolveSplit(o, series)
     return {
       uid: occurrenceUid(o.id),
       date: o.occurrence_date,
       startTime: o.start_time ?? series.start_time,
       endTime: o.end_time ?? series.end_time,
       summary: summaryOf(o.purpose ?? series.purpose, bodyName),
-      location: locationOf(status, o.room_name ?? series.room_name),
-      status,
+      location: locationOf(split, o.room_name ?? series.room_name),
+      status: publicStatus(split) ?? '',
+      split,
       senateType: o.senate_type,
     }
   })
@@ -101,20 +100,20 @@ export function weeklyRoomSeries(
     startTime: series.start_time,
     endTime: series.end_time,
     summary: summaryOf(series.purpose, bodyName),
-    location: locationOf(series.status, series.room_name),
-    status: series.status,
+    location: locationOf(splitOf(series), series.room_name),
+    status: publicStatus(splitOf(series)) ?? '',
+    split: splitOf(series),
     meetingDates: sessions
-      .filter(s => calendarStateOf(s.status) !== 'off')
+      .filter(s => calendarStateOf(s.split) !== 'off')
       .map(s => ({ date: s.date, senateType: s.senateType, session: s })),
   }
 }
 
-export interface OneTimeRow {
+export interface OneTimeRow extends SplitColumns {
   id: string
   booking_date: string
   start_time: string
   end_time: string
-  status: string
   room_name: string | null
 }
 
@@ -124,15 +123,19 @@ export function oneTimeRoomSessions(
   purpose: string | null,
   bodyName: string
 ): RoomSession[] {
-  return rows.map(r => ({
-    uid: sessionUid(r.id),
-    date: r.booking_date,
-    startTime: r.start_time,
-    endTime: r.end_time,
-    summary: summaryOf(purpose, bodyName),
-    location: locationOf(r.status, r.room_name),
-    status: r.status,
-  }))
+  return rows.map(r => {
+    const split = splitOf(r)
+    return {
+      uid: sessionUid(r.id),
+      date: r.booking_date,
+      startTime: r.start_time,
+      endTime: r.end_time,
+      summary: summaryOf(purpose, bodyName),
+      location: locationOf(split, r.room_name),
+      status: publicStatus(split) ?? '',
+      split,
+    }
+  })
 }
 
 /**
@@ -252,17 +255,22 @@ export async function notifyCancelledReservations(rows: CancelledReservation[]):
     const recipients = await resolveBookingRecipients(adminSupabase, scopedRow)
     if (!recipients.length) continue
 
-    const sessions: RoomSession[] = reservations.map(r => ({
-      uid: r.source === 'occurrence' ? occurrenceUid(r.id) : sessionUid(r.id),
-      date: r.date,
-      startTime: r.startTime,
-      endTime: r.endTime,
-      summary: summaryOf(booking.purpose, bodyName),
-      location: locationOf(r.resultingStatus, r.roomOrTable),
-      status: r.resultingStatus,
-      senateType: r.source === 'occurrence' ? senateTypes.get(r.id) ?? null : null,
-      seriesRef: r.source === 'occurrence' ? seriesRefs.get(r.id) : undefined,
-    }))
+    const sessions: RoomSession[] = reservations.map(r => {
+      // The outcome is settled, Cancelled or Virtual, so it splits exactly.
+      const split = splitStatus(r.resultingStatus)
+      return {
+        uid: r.source === 'occurrence' ? occurrenceUid(r.id) : sessionUid(r.id),
+        date: r.date,
+        startTime: r.startTime,
+        endTime: r.endTime,
+        summary: summaryOf(booking.purpose, bodyName),
+        location: locationOf(split, r.roomOrTable),
+        status: r.resultingStatus,
+        split,
+        senateType: r.source === 'occurrence' ? senateTypes.get(r.id) ?? null : null,
+        seriesRef: r.source === 'occurrence' ? seriesRefs.get(r.id) : undefined,
+      }
+    })
 
     // Grouped over every session first, so each audience's email lists the
     // sessions that audience actually follows -- wording and invite alike.

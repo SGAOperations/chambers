@@ -1,7 +1,7 @@
 import { db } from './db/data-api'
 import type { CancellationLine } from './emails/csc-cancellation-request'
 import type { AuditRow } from './audit'
-import { PENDING_CANCELLATION, resolveOccurrenceStatus } from './booking-status'
+import { PENDING_CANCELLATION, type OpsStatus } from './booking-status'
 import { settledColumns } from './cancellation-split'
 
 const adminSupabase = db
@@ -10,7 +10,7 @@ const adminSupabase = db
  * An occurrence's effective values, after inheritance.
  *
  * Every one of these columns is an override on weekly_room_occurrences where
- * NULL means "take the series' value" -- 340 of 385 occurrence rows carry a NULL
+ * NULL means "take the series' value" -- most occurrence rows carry a NULL room
  * status alone. Pulled out as a pure function because it is the part of
  * Auto-Cancel most likely to be wrong and the hardest to observe: a series-level
  * cancellation produces occurrences that are pending without any occurrence row
@@ -18,14 +18,14 @@ const adminSupabase = db
  */
 export function resolveOccurrence(
   occ: {
-    status: string | null
+    ops_status: OpsStatus | null
     start_time: string | null
     end_time: string | null
     room_name: string | null
     reservation_code: string | null
   },
   series: {
-    status: string | null
+    ops_status: OpsStatus | null
     start_time: string | null
     end_time: string | null
     room_name: string | null
@@ -33,7 +33,7 @@ export function resolveOccurrence(
   } | null
 ) {
   return {
-    status: resolveOccurrenceStatus(occ.status, series?.status ?? null),
+    opsStatus: occ.ops_status ?? series?.ops_status ?? null,
     startTime: occ.start_time ?? series?.start_time ?? '',
     endTime: occ.end_time ?? series?.end_time ?? '',
     roomOrTable: occ.room_name ?? series?.room_name ?? 'Not recorded',
@@ -336,7 +336,7 @@ export async function collectPending({ from }: { from?: string } = {}): Promise<
     const { data } = await adminSupabase
       .from('one_time_room_bookings')
       .select('id, booking_id, room_name, booking_date, start_time, end_time, reservation_code, bookings(id, type, purpose, bodies(name))')
-      .eq('status', PENDING)
+      .eq('ops_status', PENDING)
 
     for (const r of (data ?? []) as unknown as (Record<string, string> & { bookings: BookingRef | null })[]) {
       const [request, precise] = matchDated(r.booking_id, r.booking_date)
@@ -358,7 +358,7 @@ export async function collectPending({ from }: { from?: string } = {}): Promise<
     const { data } = await adminSupabase
       .from('tabling_sessions')
       .select('id, location, session_date, start_time, end_time, reservation_code, tabling_bookings(id, booking_id, reservation_code, bookings(id, type, purpose, bodies(name)))')
-      .eq('status', PENDING)
+      .eq('ops_status', PENDING)
 
     for (const r of (data ?? []) as unknown as (Record<string, string> & {
       tabling_bookings: { id: string; booking_id: string; reservation_code: string | null; bookings: BookingRef | null } | null
@@ -387,8 +387,8 @@ export async function collectPending({ from }: { from?: string } = {}): Promise<
     const { data } = await adminSupabase
       .from('weekly_room_occurrences')
       .select(`
-        id, occurrence_date, room_name, start_time, end_time, status, reservation_code,
-        weekly_room_bookings(id, booking_id, room_name, start_time, end_time, status, reservation_code,
+        id, occurrence_date, room_name, start_time, end_time, ops_status, reservation_code,
+        weekly_room_bookings(id, booking_id, room_name, start_time, end_time, ops_status, reservation_code,
           bookings(id, type, purpose, bodies(name)))
       `)
 
@@ -398,7 +398,7 @@ export async function collectPending({ from }: { from?: string } = {}): Promise<
       room_name: string | null
       start_time: string | null
       end_time: string | null
-      status: string | null
+      ops_status: OpsStatus | null
       reservation_code: string | null
       weekly_room_bookings: {
         id: string
@@ -406,14 +406,14 @@ export async function collectPending({ from }: { from?: string } = {}): Promise<
         room_name: string | null
         start_time: string | null
         end_time: string | null
-        status: string | null
+        ops_status: OpsStatus | null
         reservation_code: string | null
         bookings: BookingRef | null
       } | null
     }[]) {
       const series = Array.isArray(r.weekly_room_bookings) ? r.weekly_room_bookings[0] : r.weekly_room_bookings
       const eff = resolveOccurrence(r, series)
-      if (eff.status !== PENDING) continue
+      if (eff.opsStatus !== PENDING) continue
 
       add(eff.reservationCode, {
         id: r.id,

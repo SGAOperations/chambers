@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import SignInButton from '@/app/_components/SignInButton'
 import { APP_TIME_ZONE, todayInAppZone } from '@/lib/app-zone'
-import { hasAlternateRoom, hasAlternateTime, isCancelled, isVirtual } from '@/lib/booking-status'
+import { hasAlternateRoom, hasAlternateTime, isCancelled, isVirtual, type SplitStatus } from '@/lib/booking-status'
 import { selectBoard, splitByTime, type CommitteeMeeting } from '@/lib/committee-display'
 import { loadCommitteeDirectory, type DirectoryCommittee, type StandingMeeting } from '@/lib/committee-directory'
 import { addDays, loadCommitteeMeetings } from '@/lib/committee-meetings'
@@ -102,12 +102,12 @@ async function load(): Promise<Loaded | null> {
 }
 
 /** What has changed about a meeting, worded for someone deciding whether to go. */
-function statusNote(status: string): { text: string; tone: 'cancelled' | 'changed' | 'virtual' } | null {
-  if (isCancelled(status)) return { text: 'Cancelled', tone: 'cancelled' }
-  if (isVirtual(status)) return { text: 'Virtual', tone: 'virtual' }
-  if (hasAlternateRoom(status) && hasAlternateTime(status)) return { text: 'New room and time', tone: 'changed' }
-  if (hasAlternateRoom(status)) return { text: 'New room', tone: 'changed' }
-  if (hasAlternateTime(status)) return { text: 'New time', tone: 'changed' }
+function statusNote(split: SplitStatus): { text: string; tone: 'cancelled' | 'changed' | 'virtual' } | null {
+  if (isCancelled(split)) return { text: 'Cancelled', tone: 'cancelled' }
+  if (isVirtual(split)) return { text: 'Virtual', tone: 'virtual' }
+  if (hasAlternateRoom(split) && hasAlternateTime(split)) return { text: 'New room and time', tone: 'changed' }
+  if (hasAlternateRoom(split)) return { text: 'New room', tone: 'changed' }
+  if (hasAlternateTime(split)) return { text: 'New time', tone: 'changed' }
   return null
 }
 
@@ -117,8 +117,8 @@ const TONE_CLASSES = {
   virtual: 'bg-[#1e3a5f] text-[#93b8d8]',
 } as const
 
-function StatusPill({ status }: { status: string }) {
-  const note = statusNote(status)
+function StatusPill({ split }: { split: SplitStatus }) {
+  const note = statusNote(split)
   if (!note) return null
   return (
     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TONE_CLASSES[note.tone]}`}>
@@ -128,8 +128,8 @@ function StatusPill({ status }: { status: string }) {
 }
 
 function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now: boolean; showDate?: boolean }) {
-  const cancelled = isCancelled(meeting.status)
-  const virtual = isVirtual(meeting.status)
+  const cancelled = isCancelled(meeting.split)
+  const virtual = isVirtual(meeting.split)
   return (
     <li className="flex gap-4 py-3 border-b border-[#1e5080]/60 last:border-b-0">
       <div className="w-20 flex-shrink-0 text-right">
@@ -151,7 +151,7 @@ function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now
               Event
             </span>
           )}
-          <StatusPill status={meeting.status} />
+          <StatusPill split={meeting.split} />
         </div>
         {meeting.purpose && !cancelled && <p className="text-sm text-[#93b8d8] mt-0.5">{meeting.purpose}</p>}
         <p className={`text-sm mt-0.5 ${cancelled ? 'text-[#6a96bb] line-through' : 'text-[#93b8d8]'}`}>
@@ -163,7 +163,7 @@ function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now
 }
 
 function standingLine(s: StandingMeeting): string {
-  const where = isVirtual(s.status) ? 'Online' : s.roomName || 'Room to be confirmed'
+  const where = isVirtual(s.split) ? 'Online' : s.roomName || 'Room to be confirmed'
   const line = `${WEEKDAYS[s.weekday]} · ${formatTime(s.meetingTime)} · ${where}`
   return s.startsOn ? `${line} (from ${formatDay(s.startsOn, { month: 'short', day: 'numeric' })})` : line
 }
@@ -189,14 +189,14 @@ function CommitteeCard({ committee, today }: { committee: DirectoryCommittee; to
         {next ? (
           <>
             <span className="text-[#6a96bb]">Next:</span>
-            <span className={isCancelled(next.status) ? 'text-[#93b8d8] line-through' : 'text-[#f0f6ff]'}>
+            <span className={isCancelled(next.split) ? 'text-[#93b8d8] line-through' : 'text-[#f0f6ff]'}>
               {dayHeading(next.date, today)}
               {next.date !== today && next.date !== addDays(today, 1)
                 ? `, ${formatDay(next.date, { month: 'short', day: 'numeric' })}`
                 : ''}{' '}
               · {formatTime(next.meetingTime)}
             </span>
-            <StatusPill status={next.status} />
+            <StatusPill split={next.split} />
           </>
         ) : (
           <span className="text-[#6a96bb]">Nothing in the next two weeks</span>

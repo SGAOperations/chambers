@@ -2,7 +2,6 @@
 
 import {
   joinStatus,
-  splitStatus,
   MEETING_STATUSES,
   OPS_STATUSES,
   statusPillClasses,
@@ -35,13 +34,6 @@ export function splitOf(row: Partial<SplitColumns> | null | undefined, fallback:
     is_virtual: row?.is_virtual !== undefined ? row.is_virtual : fallback.is_virtual,
     ops_status: row?.ops_status !== undefined ? row.ops_status : fallback.ops_status,
   }
-}
-
-/** A split from the one status, for a row read before the API sent the columns. */
-export function splitFromStatus(status: string | null | undefined): SplitColumns {
-  if (!status) return DEFAULT_SPLIT
-  const v = splitStatus(status)
-  return { meeting_status: v.meetingStatus, is_virtual: v.isVirtual ?? false, ops_status: v.opsStatus }
 }
 
 const INHERIT = '__inherit__'

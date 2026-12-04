@@ -110,7 +110,6 @@ export interface SplitTarget {
   id: string
   /** The date it is for; null on a weekly series row. */
   date: string | null
-  status: string | null
   /** The row's own columns: on an occurrence, overrides where null inherits. */
   own: SplitColumns
   /** What the row actually has, with an occurrence's inheritance resolved. */
@@ -121,14 +120,14 @@ export interface SplitTarget {
 
 const SPLIT = 'meeting_status, is_virtual, ops_status'
 
-type Row = SplitColumns & { id: string; status: string | null }
+type Row = SplitColumns & { id: string }
 
 function columns(r: SplitColumns): SplitColumns {
   return { meeting_status: r.meeting_status, is_virtual: r.is_virtual, ops_status: r.ops_status }
 }
 
 function plain(table: SplitTable, r: Row, date: string | null): SplitTarget {
-  return { table, id: r.id, date, status: r.status, own: columns(r), resolved: columns(r), series: null }
+  return { table, id: r.id, date, own: columns(r), resolved: columns(r), series: null }
 }
 
 export interface RequestRef {
@@ -156,7 +155,7 @@ export async function requestTargets(db: Db, ref: RequestRef): Promise<SplitTarg
   if (bookingType === 'Weekly Room') {
     const { data: series, error } = await db
       .from('weekly_room_bookings')
-      .select(`id, status, ${SPLIT}`)
+      .select(`id, ${SPLIT}`)
       .eq('booking_id', bookingId)
       .maybeSingle()
     if (error) fail('the weekly series', error.message)
@@ -166,7 +165,7 @@ export async function requestTargets(db: Db, ref: RequestRef): Promise<SplitTarg
 
     let q = db
       .from('weekly_room_occurrences')
-      .select(`id, occurrence_date, status, ${SPLIT}`)
+      .select(`id, occurrence_date, ${SPLIT}`)
       .eq('weekly_booking_id', s.id)
     if (occurrenceDate) q = q.eq('occurrence_date', occurrenceDate)
     else if (occurrenceId) q = q.eq('id', occurrenceId)
@@ -180,7 +179,6 @@ export async function requestTargets(db: Db, ref: RequestRef): Promise<SplitTarg
       table: 'weekly_room_occurrences',
       id: o.id,
       date: o.occurrence_date,
-      status: o.status ?? s.status,
       own: columns(o),
       resolved: {
         meeting_status: o.meeting_status ?? seriesSplit.meeting_status,
@@ -194,7 +192,7 @@ export async function requestTargets(db: Db, ref: RequestRef): Promise<SplitTarg
   if (bookingType === 'One-Time Room') {
     let q = db
       .from('one_time_room_bookings')
-      .select(`id, booking_date, status, ${SPLIT}`)
+      .select(`id, booking_date, ${SPLIT}`)
       .eq('booking_id', bookingId)
     if (scope === 'occurrence') {
       if (occurrenceId) q = q.eq('id', occurrenceId)
@@ -214,7 +212,7 @@ export async function requestTargets(db: Db, ref: RequestRef): Promise<SplitTarg
     if (!tb) return []
     let q = db
       .from('tabling_sessions')
-      .select(`id, session_date, status, ${SPLIT}`)
+      .select(`id, session_date, ${SPLIT}`)
       .eq('tabling_booking_id', tb.id)
     if (scope === 'occurrence') {
       if (occurrenceId) q = q.eq('id', occurrenceId)

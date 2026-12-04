@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import BookingModal from '../bookings/booking-modal'
 import { type FlatBooking, senateTypeBadgeColors, DEFAULT_SENATE_BADGE, openRequestStatusStyles } from './shared'
-import { isCancellable, isRevisable, statusTextClasses } from '@/lib/booking-status'
+import { isCancellable, isReleasePending, isRevisable, statusTextClasses } from '@/lib/booking-status'
 import { OPEN_STATUS_DESCRIPTIONS, type OpenRequestStatus } from '@/lib/request-status'
 
 interface BookingDetailModalProps {
@@ -29,8 +29,11 @@ function formatDate(date: string) {
 }
 
 export default function BookingDetailModal({ booking, isLeadership, onClose, onCancelClick, onRevisionClick }: BookingDetailModalProps) {
-  const canCancel = isLeadership && isCancellable(booking.status)
-  const canRevise = isLeadership && isRevisable(booking.status)
+  const canCancel = isLeadership && isCancellable(booking.split)
+  const canRevise = isLeadership && isRevisable(booking.split)
+  // Members see what the body asked for at once; leaders also see that
+  // Operational Affairs has yet to give the room up (issue #284).
+  const releasePending = isLeadership && isReleasePending(booking.split)
 
   // A multi-body booking collapses to "Owner + N others". There is no hover on
   // touch, so the field has to be tap-to-expand to reveal the peer bodies (#28).
@@ -63,6 +66,12 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
             {booking.status}
           </span>
         </div>
+
+        {releasePending && (
+          <div className="rounded-lg border border-[#f97316]/40 bg-[#3d2200] px-3 py-2.5 text-sm text-[#fb923c]">
+            Operational Affairs hasn&apos;t released the room yet. Your request is with them.
+          </div>
+        )}
 
         <div className="flex items-center gap-2 flex-wrap">
           {hasPeerBodies ? (

@@ -76,7 +76,7 @@ export function buildRoomIcs(
     } else {
       // Tentative rides on the event itself rather than on the wording, so
       // Outlook hatches it and it counts as busy-tentative.
-      lines.push(calendarStateOf(s.status) === 'tentative' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED')
+      lines.push(calendarStateOf(s.split) === 'tentative' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED')
       lines.push(`DESCRIPTION:${escapeIcs(`${s.status} in Chambers. See My Rooms for the booking.`)}`)
     }
 
@@ -101,8 +101,8 @@ function patternDates(startDate: string, endDate: string): string[] {
 }
 
 /** STATUS for a session or series, as its booking status translates. */
-function statusLine(status: string): string {
-  return calendarStateOf(status) === 'tentative' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED'
+function statusLine(s: Pick<RoomSession, 'split'>): string {
+  return calendarStateOf(s.split) === 'tentative' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED'
 }
 
 function descriptionLine(status: string): string {
@@ -116,7 +116,7 @@ function onPattern(s: RoomSession, series: RoomSeries): boolean {
     s.endTime.slice(0, 5) === series.endTime.slice(0, 5) &&
     s.location === series.location &&
     s.summary === series.summary &&
-    calendarStateOf(s.status) === calendarStateOf(series.status)
+    calendarStateOf(s.split) === calendarStateOf(series.split)
   )
 }
 
@@ -161,7 +161,7 @@ export function buildRoomSeriesIcs(
     ...skipped.map(d => `EXDATE;TZID=America/New_York:${toIcsLocal(d, series.startTime)}`),
     `SUMMARY:${escapeIcs(series.summary)}`,
     `LOCATION:${escapeIcs(series.location)}`,
-    statusLine(series.status),
+    statusLine(series),
     descriptionLine(series.status),
     `SEQUENCE:${sequence}`,
     'END:VEVENT',
@@ -182,7 +182,7 @@ export function buildRoomSeriesIcs(
       `DTEND;TZID=America/New_York:${toIcsLocal(endDateFor(s.date, s.startTime, s.endTime), s.endTime)}`,
       `SUMMARY:${escapeIcs(s.summary)}`,
       `LOCATION:${escapeIcs(s.location)}`,
-      statusLine(s.status),
+      statusLine(s),
       descriptionLine(s.status),
       `SEQUENCE:${sequence}`,
       'END:VEVENT',

@@ -1,7 +1,7 @@
 import { formatScopeLabel, type BookingScope, type Division } from '@/lib/booking-scope'
 import { resolveMeetingTime } from '@/lib/meeting-time'
 import { AWAITING_CSC, OPS_REVIEW, type OpenRequestStatus } from '@/lib/request-status'
-import { resolveOccurrenceStatus } from '@/lib/booking-status'
+import { publicStatus, resolveSplit, type SplitColumns, type SplitStatus } from '@/lib/booking-status'
 
 export interface FlatBooking {
   id: string
@@ -20,7 +20,10 @@ export interface FlatBooking {
    * is what every surface here reported before the field existed.
    */
   meetingTime: string
+  /** What a member is shown (publicStatus): what the filter and the colours key on. */
   status: string
+  /** The split behind it, which the rules (cancellable, revisable) read. */
+  split: SplitStatus
   reservationCode: string | null
   senateType: string | null
   /** Resolved server-side across the booking's full scope (issue #19). */
@@ -177,6 +180,12 @@ export function formatDate(date: string) {
  * Both must produce byte-identical rows or React would hydrate onto a different
  * list than the server drew.
  */
+/** A loosely typed row's split, with an occurrence resolved against its series. */
+function rowSplit(row: Record<string, unknown>, series?: Record<string, unknown>): { status: string; split: SplitStatus } {
+  const split = resolveSplit(row as Partial<SplitColumns>, (series ?? null) as Partial<SplitColumns> | null)
+  return { status: publicStatus(split) ?? 'Reserved', split }
+}
+
 export function flattenMyRooms(data: MyRoomsResponse, today: string): FlatBooking[] {
     const flat: FlatBooking[] = []
 
@@ -196,7 +205,7 @@ export function flattenMyRooms(data: MyRoomsResponse, today: string): FlatBookin
           // A one-time session has no series above it, so the chain is two
           // levels: its own meeting time, or its own start time (issue #126).
           meetingTime: resolveMeetingTime(d.meeting_time, d.start_time),
-          status: d.status,
+          ...rowSplit(d),
           reservationCode: d.reservation_code,
           senateType: null,
           canManage: !!b.canManage,
@@ -235,7 +244,7 @@ export function flattenMyRooms(data: MyRoomsResponse, today: string): FlatBookin
           w.meeting_time,
           occ.start_time || w.start_time
         ),
-        status: resolveOccurrenceStatus(occ.status, w.status),
+        ...rowSplit(occ, w),
         reservationCode: occ.reservation_code || w.reservation_code,
         senateType: occ.senate_type ?? null,
         canManage: !!b.canManage,
@@ -264,7 +273,7 @@ export function flattenMyRooms(data: MyRoomsResponse, today: string): FlatBookin
         // As for one-time: each tabling session carries its own date and times,
         // so there is no parent value to inherit (issue #126).
         meetingTime: resolveMeetingTime(s.meeting_time, s.start_time),
-        status: s.status,
+        ...rowSplit(s),
         reservationCode: s.reservation_code || t.reservation_code,
         senateType: null,
         canManage: !!b.canManage,

@@ -1,6 +1,6 @@
 import { resolveMeetingTime } from '@/lib/meeting-time'
 import { scopedBodyName, type BookingScope, type Division } from '@/lib/booking-scope'
-import { isCancelled, isDisplayed, isVirtual, resolveOccurrenceStatus } from '@/lib/booking-status'
+import { isCancelled, isDisplayed, isVirtual, publicStatus, resolveSplit, splitOf, type SplitColumns, type SplitStatus } from '@/lib/booking-status'
 
 /**
  * What the committee display shows, and how it works out which way to point
@@ -254,7 +254,10 @@ export interface CommitteeMeeting {
   endTime: string
   /** When people should actually arrive, which can be later than the reservation (issue #126). */
   meetingTime: string
+  /** What a member is shown (publicStatus). */
   status: string
+  /** The split behind it, which the rules read. */
+  split: SplitStatus
 }
 
 /** A weekly occurrence with its series and body attached, as the route selects it. */
@@ -265,7 +268,8 @@ export interface WeeklyCandidate {
   start_time: string | null
   end_time: string | null
   meeting_time: string | null
-  status: string | null
+  /** This week's overrides; null in a column inherits the series. */
+  split: Partial<SplitColumns>
   hidden: boolean | null
   purpose: string | null
   /** Authoritative per occurrence, inheriting nothing from the series. */
@@ -275,7 +279,7 @@ export interface WeeklyCandidate {
     start_time: string
     end_time: string
     meeting_time: string | null
-    status: string | null
+    split: Partial<SplitColumns>
   }
   booking: {
     hidden: boolean | null
@@ -302,8 +306,9 @@ export function resolveWeekly(c: WeeklyCandidate): CommitteeMeeting | null {
   // can hide one week, and a hidden one can expose one.
   if (c.hidden ?? c.booking.hidden) return null
 
-  const status = resolveOccurrenceStatus(c.status, c.series.status)
-  if (!status || !isDisplayed(status)) return null
+  const split = resolveSplit(c.split, c.series.split)
+  const status = publicStatus(split)
+  if (!status || !isDisplayed(split)) return null
 
   const startTime = c.start_time ?? c.series.start_time
   const endTime = c.end_time ?? c.series.end_time
@@ -319,6 +324,7 @@ export function resolveWeekly(c: WeeklyCandidate): CommitteeMeeting | null {
     endTime,
     meetingTime: resolveMeetingTime(c.meeting_time, c.series.meeting_time, startTime),
     status,
+    split,
   }
 }
 
@@ -330,7 +336,7 @@ export interface OneTimeCandidate {
   start_time: string
   end_time: string
   meeting_time: string | null
-  status: string | null
+  split: Partial<SplitColumns>
   booking: {
     hidden: boolean | null
     purpose: string | null
@@ -345,7 +351,9 @@ export interface OneTimeCandidate {
 
 export function resolveOneTime(c: OneTimeCandidate): CommitteeMeeting | null {
   if (c.booking.hidden) return null
-  if (!c.status || !isDisplayed(c.status)) return null
+  const split = splitOf(c.split)
+  const status = publicStatus(split)
+  if (!status || !isDisplayed(split)) return null
 
   return {
     id: c.id,
@@ -357,7 +365,8 @@ export function resolveOneTime(c: OneTimeCandidate): CommitteeMeeting | null {
     startTime: c.start_time,
     endTime: c.end_time,
     meetingTime: resolveMeetingTime(c.meeting_time, c.start_time),
-    status: c.status,
+    status,
+    split,
   }
 }
 
@@ -403,7 +412,7 @@ export function splitByTime(
     // Past its start but nothing is happening in there, so it is not ongoing --
     // it stays listed until its slot ends, which is the whole point of drawing a
     // cancellation. Someone arriving mid-slot is exactly who needs to be told.
-    if (isCancelled(m.status) || minutesOf(m.startTime) > now) upcoming.push(m)
+    if (isCancelled(m.split) || minutesOf(m.startTime) > now) upcoming.push(m)
     else ongoing.push(m)
   }
 
@@ -440,7 +449,7 @@ export function shouldPointAt(
   nowHm: string
 ): boolean {
   if (daysAhead !== 0) return false
-  if (isCancelled(meeting.status) || isVirtual(meeting.status)) return false
+  if (isCancelled(meeting.split) || isVirtual(meeting.split)) return false
 
   const now = minutesOf(nowHm)
   if (now >= endMinutesOf(meeting)) return false
