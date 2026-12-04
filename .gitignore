@@ -59,3 +59,7 @@ supabase/.temp/
 
 # Script output with user ids (scripts/sgauth/export-slack-links.mjs). Never commit.
 /.temp/
+
+# port pipeline
+.agents/
+.claude/worktrees/
