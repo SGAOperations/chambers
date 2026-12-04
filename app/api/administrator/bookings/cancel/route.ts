@@ -6,6 +6,7 @@ import { canWriteAdmin } from '@/lib/admin-roles'
 import { notifyCancelledReservations, type CancelledReservation } from '@/lib/room-invites'
 import { waitUntil } from '@vercel/functions'
 import { insertAuditRows } from '@/lib/audit'
+import { settledColumns } from '@/lib/cancellation-split'
 
 const adminSupabase = db
 
@@ -90,13 +91,13 @@ export async function POST(request: Request) {
       cancelled = await readOneTimeSessions()
       const { error } = await adminSupabase
         .from('one_time_room_bookings')
-        .update({ status: 'Cancelled' })
+        .update(settledColumns('Cancelled'))
         .eq('id', occurrence_id)
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     } else if (bookingType === 'Tabling') {
       const { error } = await adminSupabase
         .from('tabling_sessions')
-        .update({ status: 'Cancelled' })
+        .update(settledColumns('Cancelled'))
         .eq('id', occurrence_id)
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     }
@@ -106,7 +107,7 @@ export async function POST(request: Request) {
       cancelled = await readOneTimeSessions()
       const { error } = await adminSupabase
         .from('one_time_room_bookings')
-        .update({ status: 'Cancelled' })
+        .update(settledColumns('Cancelled'))
         .eq('booking_id', booking_id)
       if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     } else if (bookingType === 'Tabling') {
@@ -119,7 +120,7 @@ export async function POST(request: Request) {
       if (tablingBooking) {
         const { error } = await adminSupabase
           .from('tabling_sessions')
-          .update({ status: 'Cancelled' })
+          .update(settledColumns('Cancelled'))
           .eq('tabling_booking_id', tablingBooking.id)
         if (error) return NextResponse.json({ error: error.message }, { status: 500 })
       }

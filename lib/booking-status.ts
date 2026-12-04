@@ -56,8 +56,10 @@ type StatusMap = Record<string, string>
 //
 // `status` is being split into a meeting status the body owns, a virtual flag,
 // and an ops status Operational Affairs owns (db/neon/0023_status_split.sql).
-// Until the writers set them (#282) the database derives all three from
-// `status`; nothing reads them yet (#284).
+// The cancellation lifecycle writes them (lib/cancellation-split.ts, #282) and
+// the database derives `status` from them; a writer that still sets only
+// `status` gets them derived instead (db/neon/0025). Nothing reads them yet
+// (#284).
 
 /** Whether and how the body is meeting. Matches the meeting_status CHECK constraints. */
 export const MEETING_STATUSES = [
@@ -130,6 +132,43 @@ export function splitStatus(status: string | null | undefined, requestType?: str
       // Not a status the CHECK constraint allows; the database would refuse it.
       return { meetingStatus: null, isVirtual: false, opsStatus: null }
   }
+}
+
+/**
+ * The one old status a split maps back to: public.status_join_of() in
+ * db/neon/0025_status_split_writers.sql, in TypeScript, which the database
+ * uses to keep `status` in step for the readers not yet moved (#284).
+ * Splitting any old status and joining it again gives the same status back.
+ *
+ * The pairs `status` has no word for land on the nearest one a reader would act
+ * on: an Alternate Room gone online reads Virtual, a meeting the body called
+ * off while the room is still held reads Cancelled.
+ */
+export function joinStatus(split: SplitStatus): BookingStatus | null {
+  const { meetingStatus, isVirtual, opsStatus } = split
+  switch (opsStatus) {
+    case null:
+      return null
+    case 'Cancelled':
+      return isVirtual && meetingStatus !== 'Cancelled' ? 'Virtual' : 'Cancelled'
+    case 'Reserved':
+      if (meetingStatus === 'Cancelled') return 'Cancelled'
+      if (meetingStatus === 'Tentative') return 'Tentative'
+      if (isVirtual) return 'Virtual'
+      if (meetingStatus === 'Alternate Room' || meetingStatus === 'Alternate Time' || meetingStatus === 'Alternate Room and Time') {
+        return meetingStatus
+      }
+      return 'Reserved'
+    default:
+      return opsStatus
+  }
+}
+
+/** A split as the row's columns, for a write through the Data API. */
+export interface SplitColumns {
+  meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
 }
 
 // ─── Occurrence inheritance ──────────────────────────────────────────────────

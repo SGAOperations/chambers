@@ -2,6 +2,7 @@ import type { Db } from './db/data-api'
 import { cancellationRequestTarget, insertAuditRows } from './audit'
 import { queueBookingRequestAlert } from './admin-slack-alerts'
 import { PENDING_CANCELLATION } from './booking-status'
+import { filedColumns, requestTargets, sharedSplit, writeTargets, type SplitTarget } from './cancellation-split'
 
 /**
  * Filing a cancellation request, factored out of app/api/cancellation-requests
@@ -35,8 +36,8 @@ export interface CancellationRequestInput {
  * records only where they landed rather than inventing a value that was true of
  * some of them. A blank is treated as no answer for the same reason.
  */
-function sharedStatus(rows: { status: string | null }[] | null | undefined): string | null {
-  const values = new Set((rows ?? []).map(r => r.status ?? ''))
+function sharedStatus(rows: { status: string | null }[]): string | null {
+  const values = new Set(rows.map(r => r.status ?? ''))
   if (values.size !== 1) return null
   return [...values][0] || null
 }
@@ -54,6 +55,24 @@ export async function fileCancellationRequest(
     requestedBy,
   } = input
 
+  // The reservations this request moves, read before they are moved: so the
+  // request can record what they were (dismissing it puts them back, #282), and
+  // the audit entry can say what it changed rather than only where it left
+  // things (issue #211). Series scope reads whichever rows the write below
+  // touches; a weekly series' weeks inherit from its one row.
+  let targets: SplitTarget[]
+  try {
+    targets = await requestTargets(adminSupabase, {
+      bookingId: booking_id,
+      bookingType,
+      scope,
+      occurrenceId: scope === 'occurrence' ? occurrence_id : null,
+      occurrenceDate: null,
+    })
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) }
+  }
+
   // The date this request is about, resolved now while occurrence_id still
   // names a live row (issue #96).
   //
@@ -64,59 +83,13 @@ export async function fileCancellationRequest(
   // date is what lets the request still be matched to its reservation -- without
   // it, marking the request Done finds nothing to do, and Auto-Cancel cannot
   // tell which request asked for what.
-  let occurrenceDate: string | null = null
+  const occurrenceDate = scope === 'occurrence' && occurrence_id ? targets[0]?.date ?? null : null
 
-  // What the reservations this request covers say right now, read before they
-  // are moved, so the audit entry below can say what the request changed rather
-  // than only where it left things (issue #211). Null where there is no single
-  // answer, which is not an error -- see sharedStatus().
-  let previousStatus: string | null = null
-
-  if (scope === 'occurrence' && occurrence_id) {
-    if (bookingType === 'One-Time Room') {
-      const { data } = await adminSupabase
-        .from('one_time_room_bookings').select('booking_date, status').eq('id', occurrence_id).maybeSingle()
-      occurrenceDate = data?.booking_date ?? null
-      previousStatus = data?.status ?? null
-    } else if (bookingType === 'Tabling') {
-      const { data } = await adminSupabase
-        .from('tabling_sessions').select('session_date, status').eq('id', occurrence_id).maybeSingle()
-      occurrenceDate = data?.session_date ?? null
-      previousStatus = data?.status ?? null
-    } else {
-      const { data } = await adminSupabase
-        .from('weekly_room_occurrences').select('occurrence_date, status').eq('id', occurrence_id).maybeSingle()
-      occurrenceDate = data?.occurrence_date ?? null
-      // An occurrence's status is an override where null means "the series'",
-      // and most carry null (lib/pending-cancellations.ts resolveOccurrence), so
-      // reading the column alone would report no prior status on the common case.
-      previousStatus = data?.status ?? null
-      if (previousStatus === null) {
-        const { data: series } = await adminSupabase
-          .from('weekly_room_bookings').select('status').eq('booking_id', booking_id).maybeSingle()
-        previousStatus = series?.status ?? null
-      }
-    }
-  } else {
-    // Series scope, read from whichever rows the updates below actually touch.
-    if (bookingType === 'One-Time Room') {
-      const { data } = await adminSupabase
-        .from('one_time_room_bookings').select('status').eq('booking_id', booking_id)
-      previousStatus = sharedStatus(data)
-    } else if (bookingType === 'Weekly Room') {
-      const { data } = await adminSupabase
-        .from('weekly_room_bookings').select('status').eq('booking_id', booking_id).maybeSingle()
-      previousStatus = data?.status ?? null
-    } else if (bookingType === 'Tabling') {
-      const { data: tb } = await adminSupabase
-        .from('tabling_bookings').select('id').eq('booking_id', booking_id).maybeSingle()
-      if (tb) {
-        const { data } = await adminSupabase
-          .from('tabling_sessions').select('status').eq('tabling_booking_id', tb.id)
-        previousStatus = sharedStatus(data)
-      }
-    }
-  }
+  // Null where there is no single answer, which is not an error -- see
+  // sharedStatus() and sharedSplit(). A week records what it resolves to, its
+  // series' values where it has none of its own.
+  const previousStatus = sharedStatus(targets)
+  const previous = sharedSplit(targets.map(t => t.resolved))
 
   // Create cancellation request
   const { error: requestError } = await adminSupabase
@@ -129,59 +102,16 @@ export async function fileCancellationRequest(
       scope,
       status: 'Pending',
       cancellation_type,
+      ...(targets.length ? previous : {}),
     })
 
   if (requestError) return { error: requestError.message }
 
-  // Update booking/occurrence status to Pending Cancellation
-  if (scope === 'occurrence' && occurrence_id) {
-    if (bookingType === 'One-Time Room') {
-      const { error } = await adminSupabase
-        .from('one_time_room_bookings')
-        .update({ status: PENDING_CANCELLATION })
-        .eq('id', occurrence_id)
-      if (error) return { error: error.message }
-    } else if (bookingType === 'Tabling') {
-      const { error } = await adminSupabase
-        .from('tabling_sessions')
-        .update({ status: PENDING_CANCELLATION })
-        .eq('id', occurrence_id)
-      if (error) return { error: error.message }
-    } else {
-      // Weekly Room — update the specific occurrence
-      const { error } = await adminSupabase
-        .from('weekly_room_occurrences')
-        .update({ status: PENDING_CANCELLATION })
-        .eq('id', occurrence_id)
-      if (error) return { error: error.message }
-    }
-  } else {
-    // Series scope — update all sessions for the booking
-    if (bookingType === 'One-Time Room') {
-      await adminSupabase
-        .from('one_time_room_bookings')
-        .update({ status: PENDING_CANCELLATION })
-        .eq('booking_id', booking_id)
-    } else if (bookingType === 'Weekly Room') {
-      await adminSupabase
-        .from('weekly_room_bookings')
-        .update({ status: PENDING_CANCELLATION })
-        .eq('booking_id', booking_id)
-    } else if (bookingType === 'Tabling') {
-      const { data: tablingBooking } = await adminSupabase
-        .from('tabling_bookings')
-        .select('id')
-        .eq('booking_id', booking_id)
-        .single()
-
-      if (tablingBooking) {
-        await adminSupabase
-          .from('tabling_sessions')
-          .update({ status: PENDING_CANCELLATION })
-          .eq('tabling_booking_id', tablingBooking.id)
-      }
-    }
-  }
+  // The meeting is off (or online) from now, and the room Pending Cancellation
+  // until Operational Affairs releases it. Each row keeps everything else it
+  // had: only the columns filing changes are written (lib/cancellation-split.ts).
+  const writeError = await writeTargets(adminSupabase, targets, filedColumns(cancellation_type))
+  if (writeError) return { error: writeError }
 
   // Filing a request *is* a change to the booking -- one week, one session or
   // the whole run is Pending Cancellation from here on -- and until issue #211
