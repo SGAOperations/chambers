@@ -21,12 +21,17 @@
  * no row for them: they still say *which* week an administrator touched, which
  * is the question this module exists to answer.
  *
+ * The status is compared as the three columns a week overrides (issue #282),
+ * not as the one status they show as: that is derived from the series too, so
+ * it moves whenever the series does, whether or not this week was touched.
+ *
  * meeting_time is in the list for the plainer reason that the email does report
  * it (issue #126), and a week whose only edit was to move when it meets has to
  * count as moved or nobody is told.
  */
 export const OCCURRENCE_FIELDS = [
-  'room_name', 'start_time', 'end_time', 'meeting_time', 'status',
+  'room_name', 'start_time', 'end_time', 'meeting_time',
+  'meeting_status', 'is_virtual', 'ops_status',
   'reservation_code', 'purpose', 'senate_type', 'hidden', 'is_event',
 ] as const
 

@@ -7,7 +7,8 @@ import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import ScopeLabel from '@/app/_components/scope-label'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
-import { BOOKING_STATUSES, DEFAULT_STATUS } from '@/lib/booking-status'
+import type { SplitColumns } from '@/lib/booking-status'
+import StatusSplitFields, { DEFAULT_SPLIT } from './status-split-fields'
 import { isOpenRequestStatus } from '@/lib/request-status'
 
 
@@ -54,7 +55,9 @@ interface OneTimeSession {
   end_time: string
   /** Blank means the session meets when its reservation starts (issue #126). */
   meeting_time: string
-  status: string
+  meeting_status: SplitColumns['meeting_status']
+  is_virtual: SplitColumns['is_virtual']
+  ops_status: SplitColumns['ops_status']
   reservation_code: string
 }
 
@@ -64,7 +67,7 @@ const emptySession = (): OneTimeSession => ({
   start_time: '',
   end_time: '',
   meeting_time: '',
-  status: DEFAULT_STATUS,
+  ...DEFAULT_SPLIT,
   reservation_code: '',
 })
 
@@ -263,18 +266,13 @@ export default function OneTimeForm({ bodies, semesters, onClose, onSuccess }: O
               </div>
             </div>
 
-            <div>
-              <label className={labelCls}>Status</label>
-              <select
-                value={s.status}
-                onChange={e => updateSession(i, 'status', e.target.value)}
-                className={inputCls}
-              >
-                {BOOKING_STATUSES.map(st => (
-                  <option key={st} value={st}>{st}</option>
-                ))}
-              </select>
-            </div>
+            <StatusSplitFields
+              value={{ meeting_status: s.meeting_status, is_virtual: s.is_virtual, ops_status: s.ops_status }}
+              onChange={split => setSessions(prev => prev.map((x, j) => j === i ? { ...x, ...split } : x))}
+              labelCls={labelCls}
+              inputCls={inputCls}
+              idPrefix={`ot-${i}`}
+            />
 
             <div>
               <label className={labelCls}>Reservation Code</label>

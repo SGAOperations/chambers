@@ -7,7 +7,7 @@ import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import ScopeLabel from '@/app/_components/scope-label'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
-import { BOOKING_STATUSES, DEFAULT_STATUS } from '@/lib/booking-status'
+import StatusSplitFields, { DEFAULT_SPLIT } from './status-split-fields'
 import { isOpenRequestStatus } from '@/lib/request-status'
 
 
@@ -76,7 +76,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
     end_time: '',
     meeting_time: '',
     reservation_code: '',
-    status: DEFAULT_STATUS,
+    ...DEFAULT_SPLIT,
   })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -245,18 +245,13 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
         />
       </div>
 
-      <div>
-        <label className={labelCls}>Status</label>
-        <select
-          value={form.status}
-          onChange={e => setForm({ ...form, status: e.target.value })}
-          className={inputCls}
-        >
-          {BOOKING_STATUSES.map(s => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
-      </div>
+      <StatusSplitFields
+        value={{ meeting_status: form.meeting_status, is_virtual: form.is_virtual, ops_status: form.ops_status }}
+        onChange={split => setForm({ ...form, ...split })}
+        labelCls={labelCls}
+        inputCls={inputCls}
+        idPrefix="nwk"
+      />
 
       {error && <p className="text-[#c8102e] text-sm">{error}</p>}
 

@@ -6,7 +6,8 @@ import { resolveMeetingTime } from '@/lib/meeting-time'
 import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
-import { BOOKING_STATUSES, DEFAULT_STATUS } from '@/lib/booking-status'
+import type { SplitColumns } from '@/lib/booking-status'
+import StatusSplitFields, { NO_OVERRIDE, splitOf, splitFromStatus } from './status-split-fields'
 
 
 interface Body {
@@ -23,7 +24,11 @@ interface Occurrence {
   end_time: string | null
   /** Overrides the series meeting time for this date; null inherits (issue #126). */
   meeting_time: string | null
-  status: string | null
+  /** As the API reads it back; the three overrides below are what a save sends. */
+  status?: string | null
+  meeting_status: SplitColumns['meeting_status']
+  is_virtual: SplitColumns['is_virtual']
+  ops_status: SplitColumns['ops_status']
   reservation_code: string | null
   senate_type: string | null
   /** Overrides bookings.purpose for this date; null inherits (issue #55). */
@@ -53,8 +58,11 @@ interface EditWeeklyFormProps {
       end_time: string
       meeting_time: string | null
       status: string
+      meeting_status?: SplitColumns['meeting_status']
+      is_virtual?: SplitColumns['is_virtual']
+      ops_status?: SplitColumns['ops_status']
       reservation_code: string | null
-      weekly_room_occurrences: Occurrence[]
+      weekly_room_occurrences: (Omit<Occurrence, 'meeting_status' | 'is_virtual' | 'ops_status'> & Partial<SplitColumns>)[]
     }[] | null
   }
   bodies: Body[]
@@ -113,11 +121,16 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
     // start_time for display, and the server collapses it back (issue #126).
     meeting_time: w?.meeting_time?.slice(0, 5) ?? '',
     reservation_code: w?.reservation_code ?? '',
-    status: w?.status ?? DEFAULT_STATUS,
+    ...splitOf(w, splitFromStatus(w?.status)),
   })
 
+  // A week's split columns are overrides where null follows the series; a row
+  // read before the API sent them is split from its status override instead.
   const [occurrences, setOccurrences] = useState<Occurrence[]>(
-    w?.weekly_room_occurrences || []
+    (w?.weekly_room_occurrences || []).map(o => ({
+      ...o,
+      ...splitOf(o, o.status ? splitFromStatus(o.status) : NO_OVERRIDE),
+    }))
   )
 
   const [expandedOcc, setExpandedOcc] = useState<string | null>(initialExpandedOcc ?? null)
@@ -155,6 +168,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
       end_time: null,
       meeting_time: null,
       status: null,
+      ...NO_OVERRIDE,
       reservation_code: null,
       senate_type: null,
       purpose: null,
@@ -263,12 +277,13 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
         <input type="text" placeholder="Optional" value={form.reservation_code} onChange={e => setForm({ ...form, reservation_code: e.target.value })} className={inputCls} />
       </div>
 
-      <div>
-        <label className={labelCls}>Status</label>
-        <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className={inputCls}>
-          {BOOKING_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </div>
+      <StatusSplitFields
+        value={{ meeting_status: form.meeting_status, is_virtual: form.is_virtual, ops_status: form.ops_status }}
+        onChange={split => setForm({ ...form, ...split })}
+        labelCls={labelCls}
+        inputCls={inputCls}
+        idPrefix="wk"
+      />
 
       {/* Occurrences */}
       <div className="space-y-2">
@@ -277,7 +292,8 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
           const occ = occurrences.find(o => o.occurrence_date === date)
           // `hidden != null` because false is an override, not an absence.
           const hasOverride = occ && (occ.room_name || occ.start_time || occ.end_time
-            || occ.meeting_time || occ.status
+            || occ.meeting_time
+            || occ.meeting_status != null || occ.is_virtual != null || occ.ops_status != null
             || occ.reservation_code || occ.purpose || occ.hidden != null)
           const isExpanded = expandedOcc === date
 
@@ -356,17 +372,14 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                     </div>
                   </div>
 
-                  <div>
-                    <label className={labelCls}>Status Override</label>
-                    <select
-                      value={occ.status ?? ''}
-                      onChange={e => updateOccurrence(occ.id, 'status', e.target.value || null)}
-                      className={inputCls}
-                    >
-                      <option value="">Default: {form.status}</option>
-                      {BOOKING_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                  </div>
+                  <StatusSplitFields
+                    value={{ meeting_status: occ.meeting_status, is_virtual: occ.is_virtual, ops_status: occ.ops_status }}
+                    inherited={{ meeting_status: form.meeting_status, is_virtual: form.is_virtual, ops_status: form.ops_status }}
+                    onChange={split => setOccurrences(prev => prev.map(o => o.id === occ.id ? { ...o, ...split } : o))}
+                    labelCls={labelCls}
+                    inputCls={inputCls}
+                    idPrefix={`wk-${date}`}
+                  />
 
                   <div>
                     <label className={labelCls}>Reservation Code Override</label>

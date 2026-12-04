@@ -17,6 +17,8 @@ import {
   type ScopedRow,
 } from '@/lib/booking-scope'
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
+import { readSplits, splitRow, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
+import type { SplitColumns } from '@/lib/booking-status'
 import { dedupeEmails } from '@/lib/spaces-email'
 
 import { diffFields, insertAuditRows, pairByDate, type AuditField, type AuditRow } from '@/lib/audit'
@@ -54,6 +56,11 @@ export async function POST(request: Request) {
   const ctx = await loadScopeContext(supabase, user)
   const selection = validateScopeSelection(ctx, { scope, body_id, division, body_ids })
   if (!selection.ok) return NextResponse.json({ error: selection.error }, { status: 400 })
+
+  // Each session's meeting and room status (issue #282), validated before
+  // anything is written.
+  const read = readSplits(sessions)
+  if (!read.ok) return NextResponse.json({ error: read.error }, { status: 400 })
 
   // admin_role is already a claim on the verified JWT, so this no longer needs
   // a round trip to the users table.
@@ -99,8 +106,7 @@ export async function POST(request: Request) {
     end_time: string
     meeting_time: string | null
     reservation_code: string
-    status: string
-  }) => ({
+  }, i: number) => ({
     tabling_booking_id: tabling.id,
     location: s.location,
     session_date: s.session_date,
@@ -108,7 +114,7 @@ export async function POST(request: Request) {
     end_time: s.end_time,
     meeting_time: meetingTimeForStorage(s.meeting_time, s.start_time),
     reservation_code: s.reservation_code || null,
-    status: s.status,
+    ...splitRow(read.splits[i]),
   }))
 
   const { error: sessionError } = await adminSupabase
@@ -178,7 +184,6 @@ interface Session {
   end_time: string
   /** Blank means the session meets when its reservation starts (issue #126). */
   meeting_time: string | null
-  status: string
   reservation_code: string | null
 }
 
@@ -204,13 +209,18 @@ export async function PATCH(request: Request) {
   const selection = validateScopeSelection(ctx, { scope, body_id, division, body_ids })
   if (!selection.ok) return NextResponse.json({ error: selection.error }, { status: 400 })
 
+  // Each session's meeting and room status (issue #282), validated before
+  // anything is written.
+  const read = readSplits(sessions)
+  if (!read.ok) return NextResponse.json({ error: read.error }, { status: 400 })
+
   // Read before writing so the email can say what moved (issue #79).
   const [{ data: prevBooking }, { data: prevTabling }, { data: prevSessions }] = await Promise.all([
     adminSupabase.from('bookings').select('purpose').eq('id', booking_id).single(),
     adminSupabase.from('tabling_bookings').select('reservation_code').eq('id', tabling_id).single(),
     adminSupabase
       .from('tabling_sessions')
-      .select('location, session_date, start_time, end_time, meeting_time, status, reservation_code')
+      .select('location, session_date, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code')
       .eq('tabling_booking_id', tabling_id)
       .order('session_date', { ascending: true }),
   ])
@@ -248,14 +258,14 @@ export async function PATCH(request: Request) {
     .delete()
     .eq('tabling_booking_id', tabling_id)
 
-  const sessionRows = sessions.map((s: Session) => ({
+  const sessionRows = sessions.map((s: Session, i: number) => ({
     tabling_booking_id: tabling_id,
     location: s.location,
     session_date: s.session_date,
     start_time: s.start_time,
     end_time: s.end_time,
     meeting_time: meetingTimeForStorage(s.meeting_time, s.start_time),
-    status: s.status,
+    ...splitRow(read.splits[i]),
     reservation_code: s.reservation_code || null,
   }))
 
@@ -265,23 +275,25 @@ export async function PATCH(request: Request) {
 
   if (sessionError) return NextResponse.json({ error: sessionError.message }, { status: 500 })
 
-  const statusSummary = [...new Set(sessions.map((s: Session) => s.status))].join(', ')
+  const statusSummary = [...new Set(sessionRows.map((r: { status: string }) => r.status))].join(', ')
 
   // Audit entries (issue #120): one per session this save changed, added or
   // removed, plus one for the booking if its purpose or shared reservation code
   // moved. Tabling still replaces every session on save, so ids cannot match
   // them up; pairByDate does it by day instead.
   type TablingValues = {
-    location: string; date: string; start: string; end: string; meeting: string; status: string; code: string | null
+    location: string; date: string; start: string; end: string; meeting: string; status: string; split: Partial<SplitColumns>; code: string | null
   }
-  const tablingValues = (r: { location: string; session_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null }): TablingValues => ({
+  const tablingValues = (r: { location: string; session_date: string; start_time: string; end_time: string; meeting_time: string | null; status: string; reservation_code: string | null } & Partial<SplitColumns>): TablingValues => ({
     location: r.location,
     date: r.session_date,
     start: r.start_time,
     end: r.end_time,
     // Resolved, so a blank meeting time reads as the start time it means (#126).
     meeting: resolveMeetingTime(r.meeting_time, r.start_time),
+    // Not diffed: it follows from the split, which is (TABLING_FIELDS).
     status: r.status,
+    split: { meeting_status: r.meeting_status, is_virtual: r.is_virtual, ops_status: r.ops_status },
     code: r.reservation_code || null,
   })
   const TABLING_FIELDS: AuditField<TablingValues>[] = [
@@ -289,7 +301,7 @@ export async function PATCH(request: Request) {
     { label: 'Start time', get: v => v.start, format: formatTime },
     { label: 'End time', get: v => v.end, format: formatTime },
     { label: 'Meeting time', get: v => v.meeting, format: formatTime },
-    { label: 'Status', get: v => v.status },
+    ...SPLIT_AUDIT_FIELDS.map(f => ({ label: f.label, get: (v: TablingValues) => f.get(v.split) })),
     { label: 'Reservation code', get: v => v.code },
   ]
 
@@ -418,7 +430,13 @@ export async function PATCH(request: Request) {
     .eq('booking_id', booking_id)
     .in('status', OPEN_REQUEST_STATUSES)
 
-  if (sessions.some((s: Session) => s.status === 'Missed')) {
+  // When a session's room becomes Missed (issue #282), not on every later save
+  // of one that already was.
+  const wasMissed = new Set(
+    ((prevSessions ?? []) as { session_date: string; ops_status: string | null }[])
+      .filter(p => p.ops_status === 'Missed').map(p => p.session_date)
+  )
+  if (sessionRows.some((r: { session_date: string; ops_status: string | null }) => r.ops_status === 'Missed' && !wasMissed.has(r.session_date))) {
     waitUntil(
       (async () => {
         try {

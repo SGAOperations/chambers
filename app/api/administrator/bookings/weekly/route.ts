@@ -23,6 +23,8 @@ import {
   type ScopedRow,
 } from '@/lib/booking-scope'
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
+import { readSplit, splitRow, statusOfSplit, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
+import type { SplitColumns } from '@/lib/booking-status'
 
 /**
  * One occurrence as the editor submits it (issue #55).
@@ -38,7 +40,11 @@ interface OccurrenceInput {
   start_time: string | null
   end_time: string | null
   meeting_time: string | null
-  status: string | null
+  /** Sent by a tab opened before #282; the three below replace it. */
+  status?: string | null
+  meeting_status?: string | null
+  is_virtual?: boolean | null
+  ops_status?: string | null
   reservation_code: string | null
   senate_type: string | null
   purpose: string | null
@@ -58,6 +64,9 @@ interface PrevOccurrenceRow {
   end_time: string | null
   meeting_time: string | null
   status: string | null
+  meeting_status: SplitColumns['meeting_status']
+  is_virtual: SplitColumns['is_virtual']
+  ops_status: SplitColumns['ops_status']
   reservation_code: string | null
   purpose: string | null
   senate_type: string | null
@@ -94,7 +103,15 @@ export async function POST(request: Request) {
   const rateLimitRes = await checkRateLimit(user.id)
   if (rateLimitRes) return rateLimitRes
 
-  const { body_id, purpose, room_name, start_date, end_date, start_time, end_time, meeting_time, reservation_code, status, semester_id, scope, division, body_ids } = await request.json()
+  const body = await request.json()
+  const { body_id, purpose, room_name, start_date, end_date, start_time, end_time, meeting_time, reservation_code, semester_id, scope, division, body_ids } = body
+
+  // The series' meeting and room status (issue #282); `status` is what they
+  // show as, still what the emails and the audit log name.
+  const seriesRead = readSplit(body)
+  if (!seriesRead.ok) return NextResponse.json({ error: seriesRead.error }, { status: 400 })
+  const seriesSplit = seriesRead.split
+  const status = splitRow(seriesSplit).status
 
   const { data: semester } = await adminSupabase
     .from('semesters')
@@ -143,7 +160,7 @@ export async function POST(request: Request) {
     // meeting_time collapses to null when it matches the start time, so the two
     // stay tied together until an administrator genuinely separates them
     // (issue #126).
-    .insert({ booking_id: booking.id, room_name, start_date, end_date, start_time, end_time, meeting_time: meetingTimeForStorage(meeting_time, start_time), reservation_code: reservation_code || null, status })
+    .insert({ booking_id: booking.id, room_name, start_date, end_date, start_time, end_time, meeting_time: meetingTimeForStorage(meeting_time, start_time), reservation_code: reservation_code || null, ...splitRow(seriesSplit) })
     .select()
     .single()
 
@@ -258,7 +275,22 @@ export async function PATCH(request: Request) {
   const rateLimitRes = await checkRateLimit(user.id)
   if (rateLimitRes) return rateLimitRes
 
-  const { booking_id, weekly_id, body_id, purpose, room_name, start_date, end_date, start_time, end_time, meeting_time, reservation_code, status, occurrences, scope, division, body_ids } = await request.json()
+  const body = await request.json()
+  const { booking_id, weekly_id, body_id, purpose, room_name, start_date, end_date, start_time, end_time, meeting_time, reservation_code, occurrences, scope, division, body_ids } = body
+
+  // The series' meeting and room status, and each week's overrides of them
+  // (issue #282), validated before anything is written. `status` is what the
+  // series shows as, still what the emails and the audit log name.
+  const seriesRead = readSplit(body)
+  if (!seriesRead.ok) return NextResponse.json({ error: seriesRead.error }, { status: 400 })
+  const seriesSplit = seriesRead.split
+  const status = splitRow(seriesSplit).status
+  const weekSplits = new Map<string, SplitColumns>()
+  for (const o of (occurrences ?? []) as OccurrenceInput[]) {
+    const r = readSplit(o, { override: true })
+    if (!r.ok) return NextResponse.json({ error: `${o.occurrence_date}: ${r.error}` }, { status: 400 })
+    weekSplits.set(o.occurrence_date, r.split)
+  }
 
   const ctx = await loadScopeContext(supabase, user)
   const selection = validateScopeSelection(ctx, { scope, body_id, division, body_ids })
@@ -272,13 +304,13 @@ export async function PATCH(request: Request) {
     adminSupabase.from('bookings').select('purpose').eq('id', booking_id).single(),
     adminSupabase
       .from('weekly_room_bookings')
-      .select('room_name, start_date, end_date, start_time, end_time, meeting_time, status, reservation_code')
+      .select('room_name, start_date, end_date, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code')
       .eq('id', weekly_id)
       .single(),
     adminSupabase
       .from('weekly_room_occurrences')
       .select(
-        'id, occurrence_date, room_name, start_time, end_time, meeting_time, status, reservation_code, purpose, senate_type, hidden, is_event'
+        'id, occurrence_date, room_name, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code, purpose, senate_type, hidden, is_event'
       )
       .eq('weekly_booking_id', weekly_id),
   ])
@@ -305,7 +337,7 @@ export async function PATCH(request: Request) {
   // Update weekly booking base fields
   const { error: weeklyError } = await adminSupabase
     .from('weekly_room_bookings')
-    .update({ room_name, start_date, end_date, start_time, end_time, meeting_time: meetingTimeForStorage(meeting_time, start_time), reservation_code: reservation_code || null, status })
+    .update({ room_name, start_date, end_date, start_time, end_time, meeting_time: meetingTimeForStorage(meeting_time, start_time), reservation_code: reservation_code || null, ...splitRow(seriesSplit) })
     .eq('id', weekly_id)
 
   if (weeklyError) return NextResponse.json({ error: weeklyError.message }, { status: 500 })
@@ -313,6 +345,7 @@ export async function PATCH(request: Request) {
   const dates = getWeeklyDates(start_date, end_date)
   const newOccurrences = dates.map(date => {
     const existing = occurrences.find((o: OccurrenceInput) => o.occurrence_date === date)
+    const split = weekSplits.get(date) ?? { meeting_status: null, is_virtual: null, ops_status: null }
     return {
       weekly_booking_id: weekly_id,
       occurrence_date: date,
@@ -323,7 +356,11 @@ export async function PATCH(request: Request) {
       // start time -- so clearing this week's override restores whatever the
       // series says rather than blanking the meeting (issue #126).
       meeting_time: existing?.meeting_time || null,
-      status: existing?.status || null,
+      // Each null follows the series. `status` is what the week shows as, the
+      // same value the database derives (db/neon/0025), and null when the week
+      // overrides none of the three.
+      ...split,
+      status: statusOfSplit(split, seriesSplit),
       reservation_code: existing?.reservation_code || null,
       senate_type: existing?.senate_type ?? null,
       // Issue #55. Both inherit from the booking when null.
@@ -449,7 +486,7 @@ export async function PATCH(request: Request) {
       resolveMeetingTime(meeting_time, start_time),
       formatTime
     ),
-    changed('Status', prevWeekly?.status, status),
+    ...SPLIT_AUDIT_FIELDS.map(f => changed(f.label, prevWeekly ? f.get(prevWeekly) : null, f.get(seriesSplit))),
     changed('Reservation code', prevWeekly?.reservation_code, reservation_code || null),
   )
 
@@ -461,7 +498,7 @@ export async function PATCH(request: Request) {
   // not repeat what the series entry already says, while a cleared override
   // still reads as "old override -> series value", which is what the admin did.
   type WeekValues = {
-    room: string | null; start: string | null; end: string | null; meeting: string | null; status: string | null
+    room: string | null; start: string | null; end: string | null; meeting: string | null; split: SplitColumns
     purpose: string | null; code: string | null; senate: string | null
     hidden: boolean | null; event: boolean
   }
@@ -472,7 +509,11 @@ export async function PATCH(request: Request) {
     // Resolved, so a week with no meeting time of its own reads as whatever it
     // actually meets at -- the series' meeting time, else its start (#126).
     meeting: resolveMeetingTime(o?.meeting_time, meeting_time, o?.start_time ?? start_time),
-    status: o?.status ?? status,
+    split: {
+      meeting_status: o?.meeting_status ?? seriesSplit.meeting_status,
+      is_virtual: o?.is_virtual ?? seriesSplit.is_virtual,
+      ops_status: o?.ops_status ?? seriesSplit.ops_status,
+    },
     purpose: o?.purpose ?? purpose,
     code: o?.reservation_code ?? (reservation_code || null),
     senate: o?.senate_type ?? null,
@@ -484,7 +525,7 @@ export async function PATCH(request: Request) {
     { label: 'Start time', get: v => v.start, format: formatTime },
     { label: 'End time', get: v => v.end, format: formatTime },
     { label: 'Meeting time', get: v => v.meeting, format: formatTime },
-    { label: 'Status', get: v => v.status },
+    ...SPLIT_AUDIT_FIELDS.map(f => ({ label: f.label, get: (v: WeekValues) => f.get(v.split) })),
     { label: 'Purpose', get: v => v.purpose },
     { label: 'Reservation code', get: v => v.code },
     { label: 'Senate session', get: v => v.senate },
@@ -674,7 +715,7 @@ export async function PATCH(request: Request) {
   // A series-level Missed applies to every week at once, so there is no single
   // week to name and the series is the story. Compared against the stored value
   // so resubmitting an already-missed series does not re-alert either.
-  const seriesNewlyMissed = status === 'Missed' && prevWeekly?.status !== 'Missed'
+  const seriesNewlyMissed = seriesSplit.ops_status === 'Missed' && prevWeekly?.ops_status !== 'Missed'
 
   if (seriesNewlyMissed || newlyMissedWeeks.length) {
     waitUntil(

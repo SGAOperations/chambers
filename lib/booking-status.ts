@@ -56,10 +56,10 @@ type StatusMap = Record<string, string>
 //
 // `status` is being split into a meeting status the body owns, a virtual flag,
 // and an ops status Operational Affairs owns (db/neon/0023_status_split.sql).
-// The cancellation lifecycle writes them (lib/cancellation-split.ts, #282) and
-// the database derives `status` from them; a writer that still sets only
-// `status` gets them derived instead (db/neon/0025). Nothing reads them yet
-// (#284).
+// The cancellation lifecycle (lib/cancellation-split.ts) and the admin booking
+// forms (lib/status-split-input.ts) write them (#282), and the database derives
+// `status` from them; a writer that still sets only `status` gets them derived
+// instead (db/neon/0025). Nothing reads them yet (#284).
 
 /** Whether and how the body is meeting. Matches the meeting_status CHECK constraints. */
 export const MEETING_STATUSES = [
