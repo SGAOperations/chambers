@@ -13,18 +13,6 @@ interface Membership {
   bodies: { id: string; name: string; division: string } | null
 }
 
-interface PendingRequest {
-  id: string
-  bodies: { id: string; name: string; division: string } | null
-}
-
-interface AvailableBody {
-  id: string
-  name: string
-  division: string
-  body_open: boolean
-}
-
 export interface Settings {
   full_name: string
   email_preferences: Record<string, boolean>
@@ -35,11 +23,8 @@ export interface Settings {
   spaces_email_destination: SpacesEmailDestination
   spaces_sga_email: string | null
   sga_email_options: SgaEmailOption[]
+  /** From the user's SGA positions; they cannot be joined or left here (#151). */
   memberships: Membership[]
-  /** True under SGAuth, where bodies come from SGA positions and cannot be joined or left here (#151). */
-  memberships_from_positions?: boolean
-  pending_requests: PendingRequest[]
-  available_bodies: AvailableBody[]
 }
 
 export { SENATE_TYPES } from '@/lib/senate-types'
@@ -59,10 +44,6 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
   const [nameValue, setNameValue] = useState(cachedSettings?.full_name ?? '')
   const [nameSaving, setNameSaving] = useState(false)
   const [nameStatus, setNameStatus] = useState<'idle' | 'saved' | 'error'>('idle')
-  const [selectedBodyId, setSelectedBodyId] = useState('')
-  const [addingBody, setAddingBody] = useState(false)
-  const [removingId, setRemovingId] = useState<string | null>(null)
-  const [cancellingId, setCancellingId] = useState<string | null>(null)
   const [spacesEmailError, setSpacesEmailError] = useState(false)
 
   const loadSettings = () => {
@@ -77,7 +58,6 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         if (!data) return
         setSettings(data)
         setNameValue(data.full_name ?? '')
-        setSelectedBodyId('')
         onSettingsLoaded?.(data)
       })
   }
@@ -95,40 +75,6 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
     })
     setNameSaving(false)
     setNameStatus(res.ok ? 'saved' : 'error')
-  }
-
-  const addBody = async () => {
-    if (!selectedBodyId) return
-    setAddingBody(true)
-    await fetch('/api/me/memberships', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body_id: selectedBodyId }),
-    })
-    setAddingBody(false)
-    loadSettings()
-  }
-
-  const removeMembership = async (id: string) => {
-    setRemovingId(id)
-    await fetch('/api/me/memberships', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id }),
-    })
-    setRemovingId(null)
-    loadSettings()
-  }
-
-  const cancelRequest = async (requestId: string) => {
-    setCancellingId(requestId)
-    await fetch('/api/me/memberships', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ request_id: requestId }),
-    })
-    setCancellingId(null)
-    loadSettings()
   }
 
   const toggleEmailPref = async (key: EmailPrefKey, value: boolean) => {
@@ -194,7 +140,6 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
   const spacesDestination: SpacesEmailDestination = spacesChoiceLapsed
     ? 'personal'
     : settings?.spaces_email_destination ?? 'personal'
-  const selectedBody = settings?.available_bodies.find(b => b.id === selectedBodyId)
   const isSenateMember = settings?.memberships.some(m => m.bodies?.name === 'Senate') ?? false
 
   return (
@@ -242,7 +187,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
             </div>
           ) : (
             <>
-              {settings && (settings.memberships.length > 0 || settings.pending_requests.length > 0) ? (
+              {settings && settings.memberships.length > 0 ? (
                 <div className="space-y-2">
                   {[...settings.memberships]
                     .sort((a, b) => {
@@ -257,69 +202,17 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
                             {m.role}
                           </span>
                         </div>
-                        {!settings.memberships_from_positions && (
-                          <button
-                            onClick={() => removeMembership(m.id)}
-                            disabled={removingId === m.id}
-                            className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium disabled:opacity-50 transition-colors"
-                          >
-                            {removingId === m.id ? 'Removing…' : 'Remove'}
-                          </button>
-                        )}
                       </div>
                     ))}
-                  {settings.pending_requests.map(r => (
-                    <div key={r.id} className="flex items-center justify-between px-3 py-2 bg-[#0f2a4a] border border-[#1e5080] rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-[#f0f6ff]">{r.bodies?.name ?? '—'}</span>
-                        <span className="text-xs text-[#f59e0b] bg-[#3d2a00] px-2 py-0.5 rounded-full">
-                          Pending Approval
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => cancelRequest(r.id)}
-                        disabled={cancellingId === r.id}
-                        className="text-xs text-[#6a96bb] hover:text-[#f87171] font-medium disabled:opacity-50 transition-colors"
-                      >
-                        {cancellingId === r.id ? 'Cancelling…' : 'Cancel'}
-                      </button>
-                    </div>
-                  ))}
                 </div>
               ) : (
                 <p className="text-[#6a96bb] text-sm">No body memberships found.</p>
               )}
 
-              {settings?.memberships_from_positions && (
-                <p className="text-xs text-[#6a96bb]">
-                  Your bodies come from your positions in your SGA account. If one is missing or wrong, ask an SGA account admin to update your positions.
-                </p>
-              )}
+              <p className="text-xs text-[#6a96bb]">
+                Your bodies come from your positions in your SGA account. If one is missing or wrong, ask an SGA account admin to update your positions.
+              </p>
 
-              {/* Add body */}
-              {settings && settings.available_bodies.length > 0 && (
-                <div className="flex items-center gap-2 pt-1">
-                  <select
-                    value={selectedBodyId}
-                    onChange={e => setSelectedBodyId(e.target.value)}
-                    className="flex-1 min-w-0 bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-                  >
-                    <option value="">Add a body…</option>
-                    {settings.available_bodies.map(b => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}{b.body_open ? '' : ' (Request Required)'}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    onClick={addBody}
-                    disabled={!selectedBodyId || addingBody}
-                    className="flex-shrink-0 bg-[#0f2a4a] hover:bg-[#1a4d8a] border border-[#1e5080] text-[#f0f6ff] px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-50"
-                  >
-                    {addingBody ? '…' : selectedBody?.body_open ? 'Join' : 'Request'}
-                  </button>
-                </div>
-              )}
             </>
           )}
         </div>

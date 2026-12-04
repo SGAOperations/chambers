@@ -40,17 +40,14 @@ if (!chambersUrl || !sgauthUrl) {
   process.exit(1)
 }
 
-/** Every column in Chambers that references users.id (db/neon/0001_baseline.sql). */
+/** Every column in Chambers that references users.id (db/neon/0001_baseline.sql, less what 0024 dropped). */
 const USER_REFERENCES = [
   ['audit_logs', 'admin_id'],
   ['board_memberships', 'user_id'],
   ['bookings', 'created_by'],
   ['cancellation_requests', 'requested_by'],
-  ['membership_requests', 'resolved_by'],
-  ['membership_requests', 'user_id'],
   ['revision_requests', 'requested_by'],
   ['room_requests', 'requested_by'],
-  ['slack_connections', 'chambers_user_id'],
   ['space_blackouts', 'created_by'],
   ['space_booking_series', 'creator_id'],
   ['space_bookings', 'creator_id'],

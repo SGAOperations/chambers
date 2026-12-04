@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SgaSession } from '@nusgaops/sgauth'
 import { createTestDb, type TestDb } from './helpers/db'
 import { sessionFor } from './helpers/sgauth'
 
 /**
- * Who may do what, end to end under SGAUTH_ENABLED (issue #156): an SGAuth
+ * Who may do what, end to end (issue #156): an SGAuth
  * session with some positions goes in, and getAuthedUserWithLiveRoles() -- the
  * check every admin route makes -- and the body memberships every booking
  * route reads come out. Only the SDK's network call is faked; the session
@@ -14,23 +14,12 @@ import { sessionFor } from './helpers/sgauth'
 const state = vi.hoisted(() => ({
   db: null as TestDb | null,
   session: null as SgaSession | null,
-  betterAuthUserId: null as string | null,
 }))
 
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@nusgaops/sgauth', async original => ({
   ...(await original<typeof import('@nusgaops/sgauth')>()),
   createSgauthClient: () => ({ getSession: async () => state.session, clearCache: () => {} }),
-}))
-vi.mock('@/lib/better-auth', () => ({
-  auth: {
-    api: {
-      getSession: async () =>
-        state.betterAuthUserId
-          ? { user: { id: state.betterAuthUserId, email: 'legacy@northeastern.edu' }, session: { createdAt: new Date() } }
-          : null,
-    },
-  },
 }))
 vi.mock('@/lib/db/pool', () => ({
   pool: {
@@ -56,16 +45,11 @@ async function signIn(email: string, positions: string[]) {
   return getAuthedUserWithLiveRoles()
 }
 
-describe('under SGAUTH_ENABLED', () => {
+describe('getAuthedUserWithLiveRoles', () => {
   beforeEach(async () => {
-    process.env.SGAUTH_ENABLED = 'true'
     state.db = await createTestDb(BODIES)
     state.session = null
-    state.betterAuthUserId = null
     clearPositionSyncMemo()
-  })
-  afterEach(() => {
-    delete process.env.SGAUTH_ENABLED
   })
 
   it('a Management office runs Management', async () => {
@@ -119,25 +103,11 @@ describe('under SGAUTH_ENABLED', () => {
     expect(await state.db!.memberships(user!.id)).toEqual({})
   })
 
-  it('a Chambers admin_role left on the row grants nothing: positions are the only source', async () => {
-    await state.db!.addUser('stale@northeastern.edu', { admin_role: 'Comptroller' })
-    const user = await signIn('stale@northeastern.edu', [])
-    expect(user?.app_metadata.is_admin).toBe(false)
-  })
-
   it('someone deactivated in SGAuth has no session, so is signed out everywhere', async () => {
     state.session = null
     expect(await getAuthedUser()).toBeNull()
     expect(await getAuthedUserWithLiveRoles()).toBeNull()
     expect(await resolveShellIdentity()).toEqual({ status: 'unauthenticated' })
-  })
-
-  it('Chambers keeps no deactivation of its own: is_active false does not lock out a valid session', async () => {
-    await state.db!.addUser('old-flag@northeastern.edu', { is_active: false, has_completed_onboarding: true })
-    const user = await signIn('old-flag@northeastern.edu', ['senator'])
-    expect(user).not.toBeNull()
-    const shell = await resolveShellIdentity()
-    expect(shell.status).toBe('ok')
   })
 
   it('the dashboard shell shows the roles positions give', async () => {
@@ -154,24 +124,5 @@ describe('under SGAUTH_ENABLED', () => {
     const id = await state.db!.addUser('existing@northeastern.edu')
     const user = await signIn('Existing@Northeastern.edu', ['senator'])
     expect(user?.id).toBe(id)
-  })
-})
-
-describe('with SGAUTH_ENABLED off (the rollback)', () => {
-  beforeEach(async () => {
-    delete process.env.SGAUTH_ENABLED
-    state.db = await createTestDb(BODIES)
-    state.session = sessionFor('ignored@northeastern.edu', ['vice-president-of-operational-affairs'])
-  })
-
-  it('roles come from users.admin_role, as before, and the SGAuth session is ignored', async () => {
-    state.betterAuthUserId = await state.db!.addUser('legacy@northeastern.edu', { admin_role: 'Comptroller' })
-    const user = await getAuthedUserWithLiveRoles()
-    expect(user?.app_metadata.admin_role).toBe('Comptroller')
-  })
-
-  it('is_active false still locks the account out, as before', async () => {
-    state.betterAuthUserId = await state.db!.addUser('legacy@northeastern.edu', { admin_role: 'Comptroller', is_active: false })
-    expect(await getAuthedUserWithLiveRoles()).toBeNull()
   })
 })

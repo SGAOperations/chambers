@@ -77,10 +77,15 @@ describe('migrate', () => {
   })
 
   it('recognises each hand-applied stopping point', async () => {
-    // Every probe must be false before its file and true after it.
+    // Every probe must be false before its file and true after it. Files after
+    // the record existed have none, and only need applying.
     const { pg } = await freshDb()
     for (const [i, f] of FILES.entries()) {
       const probe = BASELINE_PROBES[f.name as keyof typeof BASELINE_PROBES]
+      if (!probe) {
+        await pg.exec(FILES[i].sql)
+        continue
+      }
       const before = await pg.query<{ ok: boolean }>(`select (${probe}) as ok`)
       expect(before.rows[0].ok, `${f.name} before`).toBe(false)
       await pg.exec(FILES[i].sql)

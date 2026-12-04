@@ -8,17 +8,8 @@ export type AuthedUser = {
   id: string
   email?: string
   /**
-   * When this session was created, in epoch seconds, or null if unknown.
-   *
-   * Compared against users.sessions_revoked_at in getAuthedUserWithLiveRoles().
-   * Revoking deletes the sessions outright now (lib/auth-admin.ts), so this is a
-   * second lock rather than the only one: a session created before the stamp is
-   * refused even if its row somehow survived.
-   */
-  issuedAt: number | null
-  /**
-   * True only when the role fields below were read from the users table by
-   * getAuthedUserWithLiveRoles(). Absent on a plain getAuthedUser(), where
+   * True only when the role fields below were filled from the caller's SGAuth
+   * positions by getAuthedUserWithLiveRoles(). Absent on a plain getAuthedUser(), where
    * app_metadata is empty.
    *
    * Shared code that grants privilege from app_metadata must require this -- see
@@ -28,9 +19,9 @@ export type AuthedUser = {
   /**
    * The caller's roles, under the name Supabase gave them.
    *
-   * Under Supabase Auth these were copied into the access token. Better Auth
-   * carries no such copy, so they are only ever filled from the users row, by
-   * getAuthedUserWithLiveRoles(). The name is kept so the thirty-odd routes that
+   * Under Supabase Auth these were copied into the access token. Now they are
+   * only ever filled from SGAuth positions, by getAuthedUserWithLiveRoles().
+   * The name is kept so the thirty-odd routes that
    * read `user.app_metadata?.is_admin` did not all have to change with the
    * migration (issue #136).
    */

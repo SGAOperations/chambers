@@ -3,7 +3,6 @@ import { NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/check-rate-limit'
 import { getAuthedUser } from '@/lib/auth'
 import { getAuthedUserWithLiveRoles } from '@/lib/authorization'
-import { sgauthEnabled } from '@/lib/sgauth'
 import { findSgaEmailOption, isSpacesEmailDestination, loadSgaEmailOptions } from '@/lib/spaces-email'
 
 const adminSupabase = db
@@ -17,81 +16,34 @@ export async function GET() {
   const rateLimitRes = await checkRateLimit(user.id)
   if (rateLimitRes) return rateLimitRes
 
-  // These three reads are independent of each other; running them serially cost
-  // two extra round trips per settings-modal open.
-  const [
-    { data: profile, error },
-    { data: pendingRequests },
-    { data: allBodies },
-    sgaEmailOptions,
-  ] = await Promise.all([
+  const [{ data: profile, error }, sgaEmailOptions, live] = await Promise.all([
     adminSupabase
       .from('users')
-      .select('full_name, email, email_preferences, senate_type_preferences, admin_role, iems_role, spaces_email_destination, spaces_sga_email, board_memberships(id, role, bodies(id, name, division))')
+      .select('full_name, email, email_preferences, senate_type_preferences, spaces_email_destination, spaces_sga_email, board_memberships(id, role, bodies(id, name, division))')
       .eq('id', user.id)
       .single(),
-    adminSupabase
-      .from('membership_requests')
-      .select('id, bodies(id, name, division)')
-      .eq('user_id', user.id)
-      .eq('status', 'pending'),
-    adminSupabase
-      .from('bodies')
-      .select('id, name, division, body_open')
-      .eq('is_active', true)
-      .neq('division', 'Non-Divisional')
-      .order('name', { ascending: true }),
     loadSgaEmailOptions(adminSupabase, [user.id]),
+    // Roles come from the user's SGA positions (#151), read off the live session.
+    getAuthedUserWithLiveRoles(),
   ])
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-
-  // Under SGAuth, roles and bodies both come from the user's SGA positions
-  // (#151): the roles are read off the live session, and there is nothing to
-  // join, leave or request here -- board_memberships is synced from positions.
-  if (sgauthEnabled()) {
-    const live = await getAuthedUserWithLiveRoles()
-    return NextResponse.json({
-      full_name: profile.full_name,
-      email_preferences: profile.email_preferences,
-      senate_type_preferences: profile.senate_type_preferences,
-      admin_role: live?.app_metadata.admin_role ?? null,
-      iems_role: live?.app_metadata.iems_role ?? null,
-      personal_email: profile.email,
-      spaces_email_destination: profile.spaces_email_destination ?? 'personal',
-      spaces_sga_email: profile.spaces_sga_email ?? null,
-      sga_email_options: sgaEmailOptions.get(user.id) ?? [],
-      memberships: profile.board_memberships ?? [],
-      memberships_from_positions: true,
-      pending_requests: [],
-      available_bodies: [],
-    })
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const activeMemberBodyIds = new Set((profile.board_memberships ?? []).map((m: any) => (m.bodies as { id: string } | null)?.id).filter(Boolean))
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const pendingBodyIds = new Set((pendingRequests ?? []).map((r: any) => (r.bodies as { id: string } | null)?.id).filter(Boolean))
-
-  const availableBodies = (allBodies ?? []).filter(
-    (b: { id: string }) => !activeMemberBodyIds.has(b.id) && !pendingBodyIds.has(b.id)
-  )
 
   return NextResponse.json({
     full_name: profile.full_name,
     email_preferences: profile.email_preferences,
     senate_type_preferences: profile.senate_type_preferences,
-    admin_role: profile.admin_role,
-    iems_role: profile.iems_role,
+    admin_role: live?.app_metadata.admin_role ?? null,
+    iems_role: live?.app_metadata.iems_role ?? null,
     personal_email: profile.email,
     spaces_email_destination: profile.spaces_email_destination ?? 'personal',
     spaces_sga_email: profile.spaces_sga_email ?? null,
     // Recomputed from live Leadership on every read, so the modal never offers
     // an inbox for a body the user has since stepped down from (issue #109).
     sga_email_options: sgaEmailOptions.get(user.id) ?? [],
+    // Synced from positions (lib/position-sync.ts); there is nothing to join,
+    // leave or request here.
     memberships: profile.board_memberships ?? [],
-    pending_requests: pendingRequests ?? [],
-    available_bodies: availableBodies,
   })
 }
 

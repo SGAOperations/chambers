@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import ManagementGuard from '../managementguard'
-import UsersTab from './users-tab'
 import BodiesTab from './bodies-tab'
 import AuditTab from './audit-tab'
 import ArchiveTab from './archive-tab'
@@ -19,17 +18,16 @@ import CallForProgramsTab from './call-for-programs-tab'
  * they became their own page with their own guard, and Administrator was renamed
  * to Bookings for what it actually is now.
  *
- * Under SGAuth there is no Users tab (#152): people, their deactivation and
- * their positions are all managed in SGAuth, and the Bodies tab is where those
- * positions are mapped to bodies (#151).
+ * There is no Users tab (#152): people, their deactivation and their positions
+ * are all managed in SGAuth, and the Bodies tab is where those positions are
+ * mapped to bodies (#151).
  */
-type Tab = 'Users' | 'Bodies' | 'Audit' | 'Archive' | 'Call for Programs' | 'Other Settings'
+type Tab = 'Bodies' | 'Audit' | 'Archive' | 'Call for Programs' | 'Other Settings'
 
-const TABS: Tab[] = ['Users', 'Bodies', 'Audit', 'Archive', 'Call for Programs', 'Other Settings']
+const TABS: Tab[] = ['Bodies', 'Audit', 'Archive', 'Call for Programs', 'Other Settings']
 
-export default function ManagementTabs({ sgauth }: { sgauth: boolean }) {
-  const tabs = sgauth ? TABS.filter(t => t !== 'Users') : TABS
-  const [activeTab, setActiveTab] = useState<Tab>(tabs[0])
+export default function ManagementTabs() {
+  const [activeTab, setActiveTab] = useState<Tab>(TABS[0])
 
   return (
     <ManagementGuard>
@@ -37,7 +35,7 @@ export default function ManagementTabs({ sgauth }: { sgauth: boolean }) {
         <h1 className="text-2xl font-bold text-[#f0f6ff]">Management</h1>
 
         <div className="flex gap-1 border-b border-[#1e5080] overflow-x-auto overflow-y-hidden">
-          {tabs.map(tab => (
+          {TABS.map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -53,8 +51,7 @@ export default function ManagementTabs({ sgauth }: { sgauth: boolean }) {
         </div>
 
         <div>
-          {activeTab === 'Users' && !sgauth && <UsersTab />}
-          {activeTab === 'Bodies' && <BodiesTab sgauth={sgauth} />}
+          {activeTab === 'Bodies' && <BodiesTab />}
           {activeTab === 'Audit' && <AuditTab />}
           {activeTab === 'Archive' && <ArchiveTab />}
           {activeTab === 'Call for Programs' && <CallForProgramsTab />}

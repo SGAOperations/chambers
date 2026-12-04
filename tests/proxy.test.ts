@@ -13,12 +13,10 @@ import { NextRequest } from 'next/server'
 let proxy: (req: NextRequest) => Response
 
 beforeAll(async () => {
-  process.env.SGAUTH_ENABLED = 'true'
   process.env.SGAUTH_URL = 'https://auth.example.test'
   ;({ proxy } = await import('@/proxy'))
 })
 afterAll(() => {
-  delete process.env.SGAUTH_ENABLED
   delete process.env.SGAUTH_URL
 })
 

@@ -358,7 +358,6 @@ export interface Recipient {
 interface RecipientUser {
   email: string
   full_name: string
-  is_active: boolean
   senate_type_preferences: Record<string, boolean> | null
   spaces_email_destination: string | null
   spaces_sga_email: string | null
@@ -424,7 +423,7 @@ export async function resolveBookingRecipients(
     adminSupabase
       .from('board_memberships')
       .select(
-        'user_id, body_id, role, users(email, full_name, is_active, senate_type_preferences, spaces_email_destination, spaces_sga_email)'
+        'user_id, body_id, role, users(email, full_name, senate_type_preferences, spaces_email_destination, spaces_sga_email)'
       )
       .in('body_id', bodyIds),
     // bodies(name) is read for the Senate session-type filter below, which keys on the owning
@@ -444,7 +443,7 @@ export async function resolveBookingRecipients(
 
   for (const m of rows) {
     const user = Array.isArray(m.users) ? m.users[0] : m.users
-    if (!user?.is_active || !user.email) continue
+    if (!user?.email) continue
 
     if (leadershipOnly && m.role !== 'Leadership') continue
 

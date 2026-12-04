@@ -1,5 +1,7 @@
 # Chambers cutover to SGAuth
 
+> **Historical.** The cutover is done, and #250 removed the switch and the legacy data: `SGAUTH_ENABLED` is no longer read, Better Auth and the Users tab are gone, and `db/neon/0024_drop_legacy_auth.sql` drops the legacy tables and columns. The rollback steps below no longer work. Kept as the record of how the cutover ran.
+
 Issue #154 (CHAMBERS-C07). This moves Chambers' sign-in, user management and body memberships to SGAuth. `SGAUTH_ENABLED` is the switch and the rollback: with it off, Better Auth, the Users tab and `users.admin_role` / `iems_role` / `is_active` work exactly as before. Nothing below deletes legacy data. That waits for #250, after the retention window.
 
 ## What changes for people

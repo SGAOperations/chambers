@@ -55,15 +55,10 @@ interface PositionMap {
   positions: Position[]
   seats: Seat[]
   office_keys: string[]
-  live: boolean
 }
 
-/**
- * `sgauth` is whether Chambers signs in through SGAuth. Under it, bodies are
- * joined only through SGA positions (#151), so there is no self-signup switch;
- * the position map is shown either way, so it can be checked before cutover.
- */
-export default function BodiesTab({ sgauth = false }: { sgauth?: boolean }) {
+/** Bodies are joined only through SGA positions (#151), mapped here. */
+export default function BodiesTab() {
   const [bodies, setBodies] = useState<Body[]>([])
   const [loading, setLoading] = useState(true)
   const [positionMap, setPositionMap] = useState<PositionMap | null>(null)
@@ -162,13 +157,6 @@ export default function BodiesTab({ sgauth = false }: { sgauth?: boolean }) {
 
   return (
     <div className="space-y-4">
-      {positionMap && !positionMap.live && (
-        <p className="text-xs text-[#93b8d8] border border-[#1e5080] rounded-lg px-3 py-2 bg-[#0f2a4a]">
-          The SGA positions under each body take effect once Chambers signs in through SGA accounts. Until then, body
-          memberships are still set on the Users tab, and this map can be checked ahead of the switch.
-        </p>
-      )}
-
       {/* Create button */}
       <div className="flex justify-end">
         <button
@@ -331,17 +319,6 @@ export default function BodiesTab({ sgauth = false }: { sgauth?: boolean }) {
                     />
                     <label htmlFor={`active-${b.id}`} className="text-sm text-[#f0f6ff]">Active</label>
                   </div>
-                  {!sgauth && (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={editValues.body_open}
-                        onChange={e => setEditValues({ ...editValues, body_open: e.target.checked })}
-                        id={`open-${b.id}`}
-                      />
-                      <label htmlFor={`open-${b.id}`} className="text-sm text-[#f0f6ff]">Open for self-signup</label>
-                    </div>
-                  )}
                   {saveError && (
                     <p className="text-sm text-[#f87171]">{saveError}</p>
                   )}
@@ -384,11 +361,6 @@ export default function BodiesTab({ sgauth = false }: { sgauth?: boolean }) {
                     <span className={`text-xs px-2 py-1 rounded-full font-medium ${b.is_active ? 'bg-[#0f3d20] text-[#4ade80]' : 'bg-[#3d0f0f] text-[#f87171]'}`}>
                       {b.is_active ? 'Active' : 'Inactive'}
                     </span>
-                    {!sgauth && (
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${b.body_open ? 'bg-[#0f3d20] text-[#4ade80]' : 'bg-[#1e3a5f] text-[#93b8d8]'}`}>
-                        {b.body_open ? 'Open' : 'Closed'}
-                      </span>
-                    )}
                     {positionMap && (
                       <button
                         onClick={() => setEditingPositionsId(editingPositionsId === b.id ? null : b.id)}

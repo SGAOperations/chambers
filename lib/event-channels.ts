@@ -1,7 +1,7 @@
 import { waitUntil } from '@vercel/functions'
 import { db } from './db/data-api'
 import { createPrivateSlackChannel, inviteToSlackChannel, postSlackMessage } from './slack'
-import { slackIdsForChambersUsers } from './slack-identity'
+import { slackAccountHref, slackIdsForSgauthUsers } from './slack-identity'
 import { officeHolders } from './office-holders'
 import { formatDate, formatTime } from './emails/changes'
 
@@ -14,8 +14,8 @@ import { formatDate, formatTime } from './emails/changes'
  * event-<purpose>, invites the people who run the event and posts who each of
  * them is there as:
  *
- *   VP of Operational Affairs and Comptroller   users.admin_role (or, under
- *   VP of External Affairs                      users.iems_role  SGAuth, position)
+ *   VP of Operational Affairs and Comptroller   SGA position, asked live
+ *   VP of External Affairs                      (lib/office-holders.ts)
  *   the body's Leadership                       board_memberships.role
  *
  * Anyone who has not linked Slack cannot be invited, so the intro message names
@@ -42,8 +42,6 @@ import { formatDate, formatTime } from './emails/changes'
  *   channel is created with PREVIEW_SLACK_RECIPIENT as its only invitee, and the
  *   intro says who would have been invited; with that unset nothing is created.
  */
-
-const CHAMBERS_URL = 'https://chambers.northeasternsga.com'
 
 /** What was marked: a one-time (or tabling) booking, or one week of a series. */
 export type EventTarget =
@@ -75,6 +73,7 @@ interface EventDetails {
 }
 
 interface Invitee {
+  /** The SGAuth user id: officers need not have a Chambers row. */
   userId: string
   name: string
   role: string
@@ -241,34 +240,35 @@ async function resolveInvitees(bodyIds: string[], bodyName: string): Promise<Inv
     invitees.push({ userId, name, role })
   }
 
-  // Under SGAuth the officers are found by position (lib/office-holders.ts).
   const officers = await officeHolders(OFFICER_SEATS.map(s => s.value))
   for (const seat of OFFICER_SEATS) {
-    for (const u of officers.filter(o => o.office === seat.value)) add(u.id, u.full_name, seat.label)
+    for (const u of officers.filter(o => o.office === seat.value)) add(u.sgauthUserId, u.full_name, seat.label)
   }
 
   const { data: leaders, error } = await db
     .from('board_memberships')
-    .select('user_id, bodies(name), users(full_name, is_active)')
+    .select('user_id, bodies(name), users(full_name, sgauth_user_id)')
     .in('body_id', [...new Set(bodyIds)])
     .eq('role', 'Leadership')
   if (error) throw new Error(`could not read Leadership: ${error.message}`)
+  type Person = { full_name: string; sgauth_user_id: string | null }
   type Row = {
     user_id: string
     bodies: { name: string } | { name: string }[] | null
-    users: { full_name: string; is_active: boolean | null } | { full_name: string; is_active: boolean | null }[] | null
+    users: Person | Person[] | null
   }
   for (const m of (leaders ?? []) as Row[]) {
     const u = one(m.users)
-    if (!u || u.is_active === false) continue
-    add(m.user_id, u.full_name, `${one(m.bodies)?.name ?? bodyName} Leadership`)
+    // Without an SGAuth id there is no Slack link to invite them by.
+    if (!u?.sgauth_user_id) continue
+    add(u.sgauth_user_id, u.full_name, `${one(m.bodies)?.name ?? bodyName} Leadership`)
   }
 
   return invitees
 }
 
-/** SGAuth's Slack links under SGAUTH_ENABLED, slack_connections otherwise (#268). */
-const slackIdsFor = slackIdsForChambersUsers
+/** Slack ids come from SGAuth's links (#268), by SGAuth id. */
+const slackIdsFor = slackIdsForSgauthUsers
 
 // ---------------------------------------------------------------------------
 // Creating the channel
@@ -309,7 +309,7 @@ function introText(
     lines.push(
       '',
       `:warning: Not on Slack yet, so not invited: ${unlinked.map(u => `${u.name} (${u.role})`).join(', ')}. ` +
-        `They can link their account at ${CHAMBERS_URL}/slack/connect; until then, add them here by hand.`
+        `They can link Slack in their SGA account at ${slackAccountHref()}; until then, add them here by hand.`
     )
   }
   if (previewNote) lines.push('', `_${previewNote}_`)

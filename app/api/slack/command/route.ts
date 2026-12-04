@@ -1,5 +1,4 @@
 import { db } from '@/lib/db/data-api'
-import { randomBytes } from 'crypto'
 import { verifySlackRequest } from '@/lib/slack-verify'
 import { checkRateLimit } from '@/lib/check-rate-limit'
 import { ephemeral, postSlackMessage } from '@/lib/slack'
@@ -326,7 +325,7 @@ export async function POST(request: Request) {
   const rateLimitRes = await checkRateLimit(`slack:${slackUserId}`)
   if (rateLimitRes) return rateLimitRes
 
-  // Through SGAuth under SGAUTH_ENABLED, slack_connections otherwise (#268).
+  // The Slack link lives in SGAuth (#268).
   const teamId = params.get('team_id')
   const resolved = await resolveSlackUser(slackUserId, teamId)
 
@@ -341,22 +340,7 @@ export async function POST(request: Request) {
   }
 
   if (resolved.status === 'unlinked') {
-    const url = await slackConnectUrl(slackUserId, teamId, async () => {
-      const token = randomBytes(32).toString('hex')
-      const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
-
-      await adminSupabase
-        .from('slack_connect_tokens')
-        .delete()
-        .eq('slack_user_id', slackUserId)
-        .lt('expires_at', new Date().toISOString())
-
-      await adminSupabase
-        .from('slack_connect_tokens')
-        .insert({ token, slack_user_id: slackUserId, expires_at: expiresAt })
-
-      return token
-    })
+    const url = await slackConnectUrl(slackUserId, teamId)
 
     if (!url) {
       return ephemeral("Chambers couldn't make a link for your account just now. Please try again in a minute.")

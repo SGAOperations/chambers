@@ -36,9 +36,8 @@ let client: Resend | null = null
  * never send anything.
  *
  * Null rather than a throw, because a send is never worth a crash: with a key
- * set for production only, `new Resend(undefined)` threw straight through
- * sendSignupOtpEmail and turned /api/signup/request into a 500 -- nobody could
- * get into a preview at all. A caller that cannot send should learn that the
+ * set for production only, `new Resend(undefined)` once threw straight through
+ * a send and turned its route into a 500. A caller that cannot send should learn that the
  * same way it learns about any other failed send. Production still fails loudly,
  * and early: see the check at the bottom of this file.
  */

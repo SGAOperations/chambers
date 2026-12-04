@@ -30,7 +30,7 @@ export async function GET() {
 
   const [counts, alerts] = await Promise.all([
     hasTasks
-      ? fetchPendingActions(adminSupabase, { adminRole: user.app_metadata?.admin_role ?? null })
+      ? fetchPendingActions(adminSupabase)
       : Promise.resolve<PendingActionsResult | null>(null),
     fetchUserAlerts(adminSupabase, user.id),
   ])

@@ -6,22 +6,16 @@ import { pool } from '@/lib/db/pool'
 import { ADMIN_POSITION_KEYS, IEMS_POSITION_KEYS, isPositionKey } from '@/lib/permissions'
 import { resyncAllMemberships } from '@/lib/position-sync'
 import { notifyRemovedSeats } from '@/lib/seat-removal'
-import { sgauthEnabled } from '@/lib/sgauth'
 
 /**
  * Which SGAuth positions make someone Leadership or a Member of each body
  * (issue #151). Management edits this on the Bodies tab; it is the only way
- * body memberships are set once Chambers signs in through SGAuth.
+ * body memberships are set.
  *
- *   GET  every known position (for the picker), every seat, and whether the
- *        map is live yet (SGAUTH_ENABLED).
+ *   GET  every known position (for the picker) and every seat.
  *   PUT  { body_id, leadership: [...keys], member: [...keys] } replaces one
- *        body's seats. A key listed under both is Leadership.
- *
- * Editable with the flag off too, so the map can be checked before cutover
- * (docs/sgauth/cutover.md). Only with it on does a save re-derive everyone's
- * memberships straight away: with it off, board_memberships still belongs to
- * the legacy Users tab and must not be touched.
+ *        body's seats. A key listed under both is Leadership. A save
+ *        re-derives everyone's memberships straight away.
  */
 
 type Seat = { body_id: string; position_key: string; role: 'Leadership' | 'Member' }
@@ -56,7 +50,6 @@ export async function GET() {
     // Positions that already mean something outside the body map, so the
     // "not on any body" list does not nag about them.
     office_keys: [...new Set([...ADMIN_POSITION_KEYS, ...IEMS_POSITION_KEYS])],
-    live: sgauthEnabled(),
   })
 }
 
@@ -122,16 +115,14 @@ export async function PUT(request: Request) {
   // Everyone whose recorded positions touch this body gets their memberships
   // now, not on their next visit. Their own next request re-checks anyway.
   let resynced: { removed: number; upserted: number } | null = null
-  if (sgauthEnabled()) {
-    try {
-      const { removed, upserted, seats } = await resyncAllMemberships()
-      resynced = { removed, upserted }
-      // After the response: anyone the change took off a body has that body's
-      // bookings taken off their calendar.
-      if (seats.length) after(() => notifyRemovedSeats(seats))
-    } catch (e) {
-      console.error('bodies/positions: resync failed', e instanceof Error ? e.message : e)
-    }
+  try {
+    const { removed, upserted, seats } = await resyncAllMemberships()
+    resynced = { removed, upserted }
+    // After the response: anyone the change took off a body has that body's
+    // bookings taken off their calendar.
+    if (seats.length) after(() => notifyRemovedSeats(seats))
+  } catch (e) {
+    console.error('bodies/positions: resync failed', e instanceof Error ? e.message : e)
   }
 
   return NextResponse.json({ success: true, resynced })

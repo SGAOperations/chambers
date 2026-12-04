@@ -3,10 +3,9 @@ import positionMap from '@/docs/sgauth/chambers-position-map.json'
 /**
  * What an SGAuth position lets someone do in Chambers (issue #151).
  *
- * Under SGAUTH_ENABLED a person's admin office and IEMS access come from the
- * positions on their SGAuth session, read on every request, instead of from
- * users.admin_role / iems_role. They are translated back into the same office
- * names those columns hold, so the thirty-odd routes that check
+ * A person's admin office and IEMS access come from the positions on their
+ * SGAuth session, read on every request. They are translated into the office
+ * names the old users.admin_role / iems_role columns held, so the thirty-odd routes that check
  * `isManagementRole(user.app_metadata.admin_role)` and friends keep their
  * control flow unchanged -- the same reasoning as getAuthedUserWithLiveRoles().
  *
@@ -55,7 +54,7 @@ export const ADMIN_POSITION_KEYS: readonly string[] = [
 export const IEMS_POSITION_KEYS: readonly string[] = positionMap.iems
 
 /**
- * The admin office a set of positions amounts to, as the users.admin_role
+ * The admin office a set of positions amounts to, as an office-name
  * string, or null when they grant none.
  */
 export function adminRoleFromPositions(keys: readonly string[]): string | null {
@@ -66,7 +65,7 @@ export function adminRoleFromPositions(keys: readonly string[]): string | null {
   return null
 }
 
-/** The IEMS role a set of positions amounts to, as the users.iems_role string, or null. */
+/** The IEMS role a set of positions amounts to, as a role-name string, or null. */
 export function iemsRoleFromPositions(keys: readonly string[]): string | null {
   const held = new Set(keys)
   for (const [key, role] of IEMS_ROLES) {
@@ -76,10 +75,9 @@ export function iemsRoleFromPositions(keys: readonly string[]): string | null {
 }
 
 /**
- * The position keys that make someone hold `office` (an admin_role or
- * iems_role string). For finding *other* people by office, through
- * users.sgauth_position_keys -- request alerts, event channels, the landing
- * page's Comptroller.
+ * The position keys that make someone hold `office` (an admin or IEMS office
+ * name). For finding *other* people by office through SGAuth
+ * (lib/office-holders.ts) -- request alerts, event channels, the landing page.
  */
 export function positionKeysForOffice(office: string): string[] {
   return [...ADMIN_OFFICES, ...IEMS_ROLES].filter(([, name]) => name === office).map(([key]) => key)
