@@ -42,12 +42,6 @@ export interface AuditRow {
    */
   admin_role?: string | null
   /**
-   * The target's status after the change. Still required by the column, and
-   * still what the entry's badge shows, but now the status of the thing the
-   * entry names rather than a stand-in for the whole booking.
-   */
-  new_status: string
-  /**
    * The target's meeting, online flag and room after the change (issue #285).
    * Null where the writer did not know or change one; set them with auditSplit().
    */

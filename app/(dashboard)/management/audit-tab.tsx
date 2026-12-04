@@ -18,7 +18,11 @@ interface AuditChange {
 
 interface AuditLogEntry {
   id: string
-  new_status: string
+  /**
+   * The one status an entry recorded before the split. Null on entries written
+   * since 0027, which carry only the three columns below.
+   */
+  new_status: string | null
   /**
    * The meeting, online flag and room the target was left at (issue #285).
    * All null on entries written before them, which show new_status instead.
@@ -294,11 +298,11 @@ export default function AuditTab() {
                               ops_status: entry.new_ops_status,
                             })}
                           />
-                        ) : (
+                        ) : entry.new_status ? (
                           <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[entry.new_status] ?? 'bg-[#0f2a4a] text-[#93b8d8]'}`}>
                             {entry.new_status}
                           </span>
-                        )}
+                        ) : null}
                       </div>
                     </div>
 

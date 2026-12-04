@@ -18,8 +18,7 @@ import {
  *              the request recorded when it was filed (previous_*).
  *
  * Each writes only the columns it means to change, so a meeting already moved
- * to an Alternate Room that goes online keeps its Alternate Room. The database
- * derives the old `status` from the result (db/neon/0025).
+ * to an Alternate Room that goes online keeps its Alternate Room.
  */
 
 export type CancellationKind = 'Cancellation' | 'Virtual'

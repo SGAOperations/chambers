@@ -77,7 +77,7 @@ const previousOf = (r: SplitColumns): PreviousSplit => sharedSplit([r])
 
 describe('status_join_of', () => {
   it('agrees with joinStatus() on every combination', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     for (const m of [...MEETING_STATUSES, null]) {
       for (const v of [true, false, null]) {
         for (const o of [...OPS_STATUSES, null]) {
@@ -100,7 +100,7 @@ describe('status_join_of', () => {
 
 describe('trigger', () => {
   it('keeps a split the writer set, and derives status from it', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, 'Alternate Room')
     await write(pg, 'one_time_room_bookings', id, { is_virtual: true })
     expect(await row(pg, 'one_time_room_bookings', id)).toEqual({
@@ -109,7 +109,7 @@ describe('trigger', () => {
   })
 
   it('still derives the split for a writer that sets only status', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, 'Reserved')
     await pg.query(`update public.one_time_room_bookings set status = 'Waitlisted' where id = $1`, [id])
     expect(await row(pg, 'one_time_room_bookings', id)).toEqual({
@@ -118,7 +118,7 @@ describe('trigger', () => {
   })
 
   it('keeps a split named on insert', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const { rows: [r] } = await pg.query<{ id: string }>(
       `insert into public.one_time_room_bookings (booking_id, room_name, booking_date, start_time, end_time, status, meeting_status, ops_status)
        values ($1, 'Curry 318', '2026-12-01', '18:00', '19:00', 'Reserved', 'Tentative', 'Tentative') returning id`,
@@ -128,7 +128,7 @@ describe('trigger', () => {
   })
 
   it("joins a week's override with what it inherits", async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const { series, week } = await weeklyWithWeek(pg, 'Alternate Time')
     await write(pg, 'weekly_room_occurrences', week, filedColumns('Virtual'))
     expect(await row(pg, 'weekly_room_occurrences', week)).toEqual({
@@ -143,7 +143,7 @@ describe('trigger', () => {
 
 describe('the cancellation lifecycle', () => {
   it('cancellation: filed, then settled', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, 'Reserved')
     await write(pg, 'one_time_room_bookings', id, filedColumns('Cancellation'))
     expect(await row(pg, 'one_time_room_bookings', id)).toEqual({
@@ -156,7 +156,7 @@ describe('the cancellation lifecycle', () => {
   })
 
   it('virtual from an Alternate Room keeps the Alternate Room through settling', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, 'Alternate Room')
     await write(pg, 'one_time_room_bookings', id, filedColumns('Virtual'))
     await write(pg, 'one_time_room_bookings', id, settledColumns('Virtual'))
@@ -166,7 +166,7 @@ describe('the cancellation lifecycle', () => {
   })
 
   it('dismissing puts back what filing moved', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, 'Alternate Time')
     const before = previousOf(await row(pg, 'one_time_room_bookings', id))
     await write(pg, 'one_time_room_bookings', id, filedColumns('Cancellation'))
@@ -177,7 +177,7 @@ describe('the cancellation lifecycle', () => {
   })
 
   it('dismissing a week goes back to inheriting the series', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const { series, week } = await weeklyWithWeek(pg, 'Reserved')
     const seriesSplit = await row(pg, 'weekly_room_bookings', series)
     const before = previousOf(seriesSplit) // a week with no overrides resolves to its series

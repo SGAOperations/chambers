@@ -73,7 +73,7 @@ describe('notifyRemovedSeats', () => {
     return id
   }
 
-  async function weekly(bookingId: string, dates: { date: string; status?: string; senateType?: string }[]): Promise<string> {
+  async function weekly(bookingId: string, dates: { date: string; cancelled?: boolean; senateType?: string }[]): Promise<string> {
     const { rows } = await db.pg.query<{ id: string }>(
       `insert into public.weekly_room_bookings (booking_id, room_name, start_date, end_date, start_time, end_time)
        values ($1, 'Curry 344', $2, $3, '18:00', '19:00') returning id`,
@@ -81,8 +81,8 @@ describe('notifyRemovedSeats', () => {
     )
     for (const d of dates) {
       await db.pg.query(
-        `insert into public.weekly_room_occurrences (weekly_booking_id, occurrence_date, status, senate_type) values ($1, $2, $3, $4)`,
-        [rows[0].id, d.date, d.status ?? null, d.senateType ?? null]
+        `insert into public.weekly_room_occurrences (weekly_booking_id, occurrence_date, meeting_status, ops_status, senate_type) values ($1, $2, $3, $4, $5)`,
+        [rows[0].id, d.date, d.cancelled ? 'Cancelled' : null, d.cancelled ? 'Cancelled' : null, d.senateType ?? null]
       )
     }
     return rows[0].id
@@ -163,7 +163,7 @@ describe('notifyRemovedSeats', () => {
     const b = await booking('Appeals Board', 'One-Time Room')
     await oneTime(b, ['2026-10-01'])
     const w = await booking('Appeals Board', 'Weekly Room')
-    await weekly(w, [{ date: '2026-10-28' }, { date: '2026-11-11', status: 'Cancelled' }])
+    await weekly(w, [{ date: '2026-10-28' }, { date: '2026-11-11', cancelled: true }])
 
     await moveFrom('ex-justice@northeastern.edu', ['appeals-board-justice'], [])
     expect(sent).toEqual([])

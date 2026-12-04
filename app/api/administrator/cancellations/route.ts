@@ -251,7 +251,6 @@ export async function PATCH(request: Request) {
       await insertAuditRows(adminSupabase, [{
         booking_id: req.booking_id,
         admin_id: user.id,
-        new_status: to ?? PENDING_CANCELLATION,
         ...sharedAuditSplit(finals),
         // The same words the 'requested' entry used for this request, so the
         // pair reads as a pair (issue #211).

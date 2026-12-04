@@ -9,8 +9,10 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
  * production, not against a hand-written fake.
  *
  * `bodies` are inserted before 0022, which seeds the position map by body name.
- * `statusSplit: false` stops before 0023 (and so 0024 to 0026), for testing its
- * backfill over rows that existed before it.
+ * `statusSplit: false` stops before 0023 (and so 0024 to 0027), for testing its
+ * backfill over rows that existed before it. `dropStatus: false` stops before
+ * 0027, for testing 0023 and 0025's mapping and sync trigger, which production
+ * runs before 0027 drops them.
  */
 
 const MIGRATIONS = ['0001_baseline.sql', '0003_data_api_server_role.sql', '0021_users_sgauth_user_id.sql']
@@ -19,6 +21,7 @@ export const STATUS_SPLIT_MIGRATION = '0023_status_split.sql'
 const LEGACY_AUTH_MIGRATION = '0024_drop_legacy_auth.sql'
 const SPLIT_WRITERS_MIGRATION = '0025_status_split_writers.sql'
 const AUDIT_SPLIT_MIGRATION = '0026_audit_log_split.sql'
+const DROP_STATUS_MIGRATION = '0027_drop_booking_status.sql'
 
 export function migration(name: string): string {
   return readFileSync(join(process.cwd(), 'db', 'neon', name), 'utf8')
@@ -28,7 +31,7 @@ export type TestDb = Awaited<ReturnType<typeof createTestDb>>
 
 export async function createTestDb(
   bodies: { name: string; division: string }[] = [],
-  { statusSplit = true }: { statusSplit?: boolean } = {}
+  { statusSplit = true, dropStatus = true }: { statusSplit?: boolean; dropStatus?: boolean } = {}
 ) {
   // The baseline creates pgcrypto, as Neon has it.
   const pg = await PGlite.create({ extensions: { pgcrypto } })
@@ -47,6 +50,7 @@ export async function createTestDb(
     await pg.exec(migration(LEGACY_AUTH_MIGRATION))
     await pg.exec(migration(SPLIT_WRITERS_MIGRATION))
     await pg.exec(migration(AUDIT_SPLIT_MIGRATION))
+    if (dropStatus) await pg.exec(migration(DROP_STATUS_MIGRATION))
   }
 
   /**

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { auditSplit, sharedAuditSplit } from '@/lib/audit'
 import { cancellationAuditRows } from '@/lib/pending-cancellations'
 import { splitChanges } from '@/lib/status-split-input'
-import { createTestDb } from './helpers/db'
+import { createTestDb, migration } from './helpers/db'
 
 /**
  * The audit log's meeting, online and room columns (issue #285, db/neon/0026).
@@ -54,11 +54,11 @@ describe('settling a request', () => {
       { source: 'occurrence', id: 'c', bookingId: 'b', resultingStatus: 'Virtual', date: '2026-12-02' },
     ], 'admin')
     expect(cancel).toMatchObject({
-      new_status: 'Cancelled', new_meeting_status: 'Cancelled', new_is_virtual: null, new_ops_status: 'Cancelled',
+      new_meeting_status: 'Cancelled', new_is_virtual: null, new_ops_status: 'Cancelled',
       changes: [{ label: 'Room', from: 'Pending Cancellation', to: 'Cancelled' }],
     })
     expect(online).toMatchObject({
-      new_status: 'Virtual', new_meeting_status: null, new_is_virtual: true, new_ops_status: 'Cancelled',
+      new_meeting_status: null, new_is_virtual: true, new_ops_status: 'Cancelled',
       target: 'occurrence',
     })
   })
@@ -80,5 +80,24 @@ describe('0026', () => {
     await insert(null, null)
     await expect(insert('Virtual', 'Reserved')).rejects.toThrow(/new_meeting_status_check/)
     await expect(insert('Scheduled', 'Released')).rejects.toThrow(/new_ops_status_check/)
+  })
+})
+
+describe('0027', () => {
+  it('takes an entry with no new_status, and keeps the ones that have one', async () => {
+    const { pg, addUser } = await createTestDb([{ name: 'B', division: 'Senate' }], { dropStatus: false })
+    const admin = await addUser('a@example.com')
+    const { rows: [body] } = await pg.query<{ id: string }>(`select id from public.bodies limit 1`)
+    const { rows: [b] } = await pg.query<{ id: string }>(
+      `insert into public.bookings (body_id, type, purpose) values ($1, 'One-Time Room', 'M') returning id`, [body.id]
+    )
+    await pg.query(`insert into public.audit_logs (booking_id, admin_id, new_status) values ($1, $2, 'Pending Cancellation')`, [b.id, admin])
+    await pg.exec(migration('0027_drop_booking_status.sql'))
+    await pg.query(
+      `insert into public.audit_logs (booking_id, admin_id, new_meeting_status, new_is_virtual, new_ops_status)
+       values ($1, $2, 'Scheduled', true, 'Cancelled')`, [b.id, admin]
+    )
+    const { rows } = await pg.query<{ new_status: string | null }>(`select new_status from public.audit_logs order by created_at, id`)
+    expect(rows.map(r => r.new_status).sort()).toEqual(['Pending Cancellation', null].sort())
   })
 })

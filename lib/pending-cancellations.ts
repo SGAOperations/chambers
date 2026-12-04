@@ -58,10 +58,10 @@ function bodyNameOf(booking: BookingRef | BookingRef[] | null): string {
  * Every dated reservation currently marked for cancellation, across all three
  * booking types.
  *
- * The weekly half is the part worth reading twice. weekly_room_occurrences.status
+ * The weekly half is the part worth reading twice. weekly_room_occurrences.ops_status
  * is an override where NULL means "inherit from the series", so a series marked
  * Pending Cancellation has occurrences that are pending without saying so
- * themselves -- 340 of the 385 occurrence rows carry a NULL status. Matching only
+ * themselves -- most occurrence rows carry a NULL ops_status. Matching only
  * on the occurrence's own column would silently skip every series-level
  * cancellation, which is the case that matters most: it is the one with the most
  * dates behind it.
@@ -493,7 +493,7 @@ export async function applyCancellationOutcomes(rows: OutcomeTarget[]): Promise<
   const failures: string[] = []
   for (const { table, status, ids } of batches.values()) {
     // The room is released; the meeting is Cancelled, or stays on and goes
-    // online. The database derives `status` from these (db/neon/0025).
+    // online.
     const { error } = await adminSupabase
       .from(table)
       .update(settledColumns(status as CancellationOutcome['status']))
@@ -526,7 +526,6 @@ export function cancellationAuditRows(
     .map(l => ({
       booking_id: l.bookingId,
       admin_id: adminId,
-      new_status: l.resultingStatus,
       ...auditSplit(settledColumns(l.resultingStatus)),
       target: l.source === 'occurrence' ? 'occurrence' as const : 'session' as const,
       target_date: l.date,
