@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Skeleton } from '@/app/_components/skeleton'
 import SpaceTimeline, { DAY_END, DAY_START, formatMinute } from './space-timeline'
-import { groupRooms, isBusy, useDayRooms, type DayRoom, type RoomSource } from './day-rooms'
+import { groupRooms, isBusy, useDayRooms, type DayRoom } from './day-rooms'
 
 function toMinute(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number)
@@ -18,7 +18,7 @@ const field =
   'bg-[#0a1628] border border-[#1e5080] rounded-lg px-3 py-2 text-[#f0f6ff] text-sm focus:outline-none focus:border-[#c8102e] transition-colors'
 
 /**
- * "Find a room" for one session of a one-time request: the Browse/Book Rooms
+ * "Find a room" for one session of a one-time request: the Browse Rooms
  * timeline for that day, with the session's window highlighted, where picking a
  * room fills the session's Preferred Room.
  *
@@ -38,11 +38,11 @@ export default function RoomPicker({
   onPick: (room: DayRoom) => void
   onClose: () => void
 }) {
-  // Always asks for the Registrar rooms; while they are switched off the hook
-  // reads the API's 404 as "not available" and the picker is NUSSO only.
+  // The Registrar's rooms are the only ones there are to pick from. While they
+  // are switched off the API 404s, which the hook reads as "not available", and
+  // the picker says so rather than showing an empty grid as if nothing were free.
   const day = useDayRooms(date, true)
   const [query, setQuery] = useState('')
-  const [source, setSource] = useState<'all' | RoomSource>('all')
   const [freeOnly, setFreeOnly] = useState(true)
 
   const startMinute = toMinute(start)
@@ -51,7 +51,6 @@ export default function RoomPicker({
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase()
     const rooms = day.rooms.filter(r =>
-      (source === 'all' || r.source === source) &&
       (!q || r.name.toLowerCase().includes(q) || r.building.toLowerCase().includes(q)) &&
       (!freeOnly || !isBusy(r, startMinute, endMinute))
     )
@@ -67,7 +66,7 @@ export default function RoomPicker({
           </button>
         ),
     }))
-  }, [day.rooms, query, source, freeOnly, startMinute, endMinute, onPick])
+  }, [day.rooms, query, freeOnly, startMinute, endMinute, onPick])
 
   const shown = groups.reduce((n, g) => n + g.rows.length, 0)
 
@@ -93,21 +92,6 @@ export default function RoomPicker({
 
         <div className="px-6 py-3 border-b border-[#1e5080] flex flex-wrap items-center gap-3">
           <input className={`${field} w-44`} placeholder="Room or building" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search rooms" />
-          {day.registrarAvailable && (
-            <div className="inline-flex rounded-lg border border-[#1e5080] p-0.5">
-              {([['all', 'All'], ['nusso', 'NUSSO'], ['registrar', 'Registrar']] as ['all' | RoomSource, string][]).map(([s, label]) => (
-                <button
-                  key={s}
-                  onClick={() => setSource(s)}
-                  className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
-                    source === s ? 'bg-[#c8102e] text-white' : 'text-[#93b8d8] hover:text-[#f0f6ff]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
           <label className="flex items-center gap-2 text-sm text-[#93b8d8] cursor-pointer select-none">
             <input type="checkbox" checked={freeOnly} onChange={e => setFreeOnly(e.target.checked)} className="accent-[#c8102e]" />
             Free for my session only
@@ -119,7 +103,7 @@ export default function RoomPicker({
             <div className="rounded-lg border border-[#1e5080] bg-[#184073] px-4 py-3 flex flex-wrap items-center gap-3">
               <div className="flex-1 min-w-0 space-y-0.5">
                 {day.errors.map(e => (
-                  <p key={e.source} className="text-sm text-[#f0f6ff]">{e.source === 'nusso' ? 'NUSSO' : 'Registrar (25Live)'}: {e.message}</p>
+                  <p key={e.source} className="text-sm text-[#f0f6ff]">Registrar (25Live): {e.message}</p>
                 ))}
               </div>
               <button onClick={day.reload} className="py-1.5 px-3 bg-[#c8102e] hover:bg-[#a50d26] text-white text-sm font-medium rounded-lg transition-colors">Try again</button>
@@ -131,7 +115,9 @@ export default function RoomPicker({
             </div>
           ) : shown === 0 ? (
             <p className="text-sm text-[#93b8d8] text-center py-8">
-              {freeOnly ? 'No room matching that is free for your whole session. Untick "Free for my session only" to see booked rooms too.' : 'No rooms match.'}
+              {!day.registrarAvailable
+                ? 'Room search is switched off. Type the room you would like instead.'
+                : freeOnly ? 'No room matching that is free for your whole session. Untick "Free for my session only" to see booked rooms too.' : 'No rooms match.'}
             </p>
           ) : (
             <SpaceTimeline

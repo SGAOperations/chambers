@@ -91,7 +91,7 @@ interface OneTimeSession {
   end_time: string
   room_name: string
   /**
-   * Set when room_name came from the room picker or from Browse/Book Rooms, so
+   * Set when room_name came from the room picker or from Browse Rooms, so
    * Operational Affairs gets the exact room and not only its name. Typing in
    * the field clears both: the text no longer names the room they identify.
    */
@@ -304,7 +304,7 @@ export default function RequestPage() {
       setAllBodies(data.allBodies || resolved)
       setLeadershipDivisions(data.leadershipDivisions || [])
       setBodiesLoading(false)
-      // Reached from "Request" on Browse/Book Rooms: start a one-time request
+      // Reached from "Request" on Browse Rooms: start a one-time request
       // for that room on that day. The time is still the requester's to set.
       const prefill = readRequestRoomPrefill(window.location.search)
       if (prefill) {

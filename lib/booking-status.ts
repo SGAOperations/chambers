@@ -331,14 +331,6 @@ export function isRevisable(status: string | null | undefined): boolean {
 }
 
 /**
- * Whether a NUSSO release has nothing left to do for this session: it already
- * landed on what a release lands on (lib/nusso/cancel-booking.ts).
- */
-export function isNussoSettled(status: string | null | undefined): boolean {
-  return status === 'Cancelled' || status === 'Virtual'
-}
-
-/**
  * Whether a weekly series is no longer a booking the body has, so the Call for
  * Programs does not offer to renew it.
  */
@@ -437,7 +429,7 @@ export const statusCellHex: StatusMap = {
  * Written from what Chambers does with each status rather than from the label,
  * and so from the rules above: which ones still get a Slack reminder and a spot
  * on the calendar (isReminded, calendarStateOf), which are set by a cancellation
- * request or a NUSSO release, and which alert Operational Affairs (Missed). When
+ * request, and which alert Operational Affairs (Missed). When
  * one of those rules changes, the sentence here describing it should change with
  * it; tests/booking-status.test.ts pins the ones that name a rule.
  */

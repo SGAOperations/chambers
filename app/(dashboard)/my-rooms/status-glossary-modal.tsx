@@ -22,7 +22,7 @@ export default function StatusGlossaryModal({ onClose }: { onClose: () => void }
   return (
     <BookingModal title="What the statuses mean" onClose={onClose}>
       <p className="text-sm text-[#93b8d8] leading-relaxed">
-        Operational Affairs sets most of these as CSC confirms each booking. A few change on their own: a booking moves to Pending Cancellation when your leadership asks to cancel it, and to Cancelled or Virtual when its reservation is released through NUSSO.
+        Operational Affairs sets most of these as CSC confirms each booking. A few change on their own: a booking moves to Pending Cancellation when your leadership asks to cancel it, and to Cancelled or Virtual once Operational Affairs settles the request.
       </p>
 
       <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">

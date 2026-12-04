@@ -39,7 +39,6 @@ interface BookingBase {
   scope: BookingScope
   division: Division | null
   booking_bodies: { body_id: string; bodies: { name: string } | null }[] | null
-  booked_via_nusso?: boolean
 }
 
 export type BookingDetailsTarget =

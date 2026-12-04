@@ -5,12 +5,7 @@ import { useEffect, useState } from 'react'
 
 interface BookingModalProps {
   title: string
-  /**
-   * Shown beside the title. For provenance an admin needs before they start
-   * editing -- the NUSSO pill (issue #188) -- rather than anything the form
-   * itself can say, since the forms below are shared by created-here and
-   * came-from-NUSSO bookings alike.
-   */
+  /** Shown beside the title. */
   badge?: React.ReactNode
   onClose: () => void
   children: React.ReactNode

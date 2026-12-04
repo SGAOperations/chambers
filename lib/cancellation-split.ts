@@ -13,7 +13,7 @@ import {
  *
  *   filed      the meeting is Cancelled (or goes online) right away, and the
  *              room is Pending Cancellation until Operational Affairs acts;
- *   settled    Done, Auto-Cancel or a NUSSO release: the room is Cancelled;
+ *   settled    Done or Auto-Cancel: the room is Cancelled;
  *   dismissed  all of it goes back to what it was before the request, which
  *              the request recorded when it was filed (previous_*).
  *

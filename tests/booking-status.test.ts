@@ -14,7 +14,6 @@ import {
   isCancelled,
   isDisplayed,
   isGone,
-  isNussoSettled,
   isReminded,
   isRevisable,
   isVirtual,
@@ -143,11 +142,6 @@ describe('rules', () => {
     expect(isRevisable(null)).toBe(true)
   })
 
-  it('isNussoSettled: what a NUSSO release lands on', () => {
-    expect(accepted(isNussoSettled)).toEqual(['Cancelled', 'Virtual'])
-    expect(isNussoSettled(null)).toBe(false)
-  })
-
   it('isGone: not a booking the Call for Programs offers to renew', () => {
     expect(accepted(isGone)).toEqual(['Unavailable', 'Cancelled'])
     expect(isGone(null)).toBe(false)
@@ -170,6 +164,6 @@ describe('colours and glossary', () => {
 
   it('describes Pending Cancellation as settling to what a release lands on', () => {
     const { action } = STATUS_DEFINITIONS[PENDING_CANCELLATION]
-    for (const s of accepted(isNussoSettled)) expect(action).toContain(s)
+    for (const s of ['Cancelled', 'Virtual']) expect(action).toContain(s)
   })
 })
