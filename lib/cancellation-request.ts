@@ -1,7 +1,8 @@
 import type { Db } from './db/data-api'
-import { cancellationRequestTarget, insertAuditRows } from './audit'
+import { cancellationRequestTarget, insertAuditRows, sharedAuditSplit } from './audit'
+import { splitChanges } from './status-split-input'
 import { queueBookingRequestAlert } from './admin-slack-alerts'
-import { joinStatus, PENDING_CANCELLATION, splitOf } from './booking-status'
+import { PENDING_CANCELLATION } from './booking-status'
 import { filedColumns, requestTargets, sharedSplit, writeTargets, type SplitTarget } from './cancellation-split'
 
 /**
@@ -25,21 +26,6 @@ export interface CancellationRequestInput {
   scope: CancellationScope
   cancellationType: CancellationType
   requestedBy: string
-}
-
-/**
- * The one status a set of rows all hold, or null where they disagree.
- *
- * A series-scoped request moves every session on the booking at once, and those
- * can legitimately start out differently -- one week Reserved, another already
- * Waitlisted. There is no honest single "from" for that, so the audit entry
- * records only where they landed rather than inventing a value that was true of
- * some of them. A blank is treated as no answer for the same reason.
- */
-function sharedStatus(rows: SplitTarget[]): string | null {
-  const values = new Set(rows.map(r => joinStatus(splitOf(r.resolved)) ?? ''))
-  if (values.size !== 1) return null
-  return [...values][0] || null
 }
 
 export async function fileCancellationRequest(
@@ -86,9 +72,8 @@ export async function fileCancellationRequest(
   const occurrenceDate = scope === 'occurrence' && occurrence_id ? targets[0]?.date ?? null : null
 
   // Null where there is no single answer, which is not an error -- see
-  // sharedStatus() and sharedSplit(). A week records what it resolves to, its
-  // series' values where it has none of its own.
-  const previousStatus = sharedStatus(targets)
+  // sharedSplit(). A week records what it resolves to, its series' values
+  // where it has none of its own.
   const previous = sharedSplit(targets.map(t => t.resolved))
 
   // Create cancellation request
@@ -125,19 +110,31 @@ export async function fileCancellationRequest(
   // claim about a change that did not happen, and best effort like every other
   // audit write (lib/audit.ts): the request is already filed, and failing the
   // response over the log would only invite a second, duplicate request.
+  // The meeting, online flag and room after filing (issue #285), and the lines
+  // that moved. "From" is what the rows shared before; a column they disagreed
+  // on has no honest single value, and is left out of the changes.
+  const filed = filedColumns(cancellation_type)
+  const after = targets.map(t => ({ ...t.resolved, ...filed }))
+  const known = {
+    meeting_status: previous.previous_meeting_status,
+    is_virtual: previous.previous_is_virtual,
+    ops_status: previous.previous_ops_status,
+  }
+  const moved = Object.fromEntries(
+    Object.entries(filed).filter(([k]) => known[k as keyof typeof known] !== null)
+  ) as Partial<typeof known>
+  const changes = splitChanges(known, moved)
   await insertAuditRows(adminSupabase, [{
     booking_id,
     admin_id: requestedBy,
     new_status: PENDING_CANCELLATION,
+    ...sharedAuditSplit(after.length ? after : [filed]),
     target: cancellationRequestTarget(bookingType, scope),
     target_date: scope === 'occurrence' ? occurrenceDate : null,
     action: 'requested',
-    // Omitted where the rows disagreed, and where they were already pending --
-    // a second request over an unresolved one moves nothing, and "Pending
-    // Cancellation -> Pending Cancellation" would read as though it had.
-    changes: previousStatus && previousStatus !== PENDING_CANCELLATION
-      ? [{ label: 'Status', from: previousStatus, to: PENDING_CANCELLATION }]
-      : null,
+    // Null where nothing moved: a second request over an unresolved one, or
+    // rows that disagreed on everything it changes.
+    changes: changes.length ? changes : null,
   }])
 
   // The alert this whole feature exists for (issue #219). A cancellation filed

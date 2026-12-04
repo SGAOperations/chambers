@@ -6,6 +6,7 @@ import {
   splitStatus,
   type SplitColumns,
 } from './booking-status'
+import { changed, collectChanges, type BookingChange } from './emails/changes'
 
 /**
  * A reservation's split status as an admin form sends it (issue #282): the
@@ -94,8 +95,26 @@ export function readSplits(sessions: SplitInput[]): { ok: true; splits: SplitCol
 }
 
 /** The audit fields for a split, labelled as the forms label them. */
-export const SPLIT_AUDIT_FIELDS: { label: string; get: (v: Partial<SplitColumns>) => string | null }[] = [
-  { label: 'Meeting', get: v => v.meeting_status ?? null },
-  { label: 'Online', get: v => (v.is_virtual == null ? null : v.is_virtual ? 'Virtual' : 'In person') },
-  { label: 'Room', get: v => v.ops_status ?? null },
+export const SPLIT_AUDIT_FIELDS: { label: string; key: keyof SplitColumns; get: (v: Partial<SplitColumns>) => string | null }[] = [
+  { label: 'Meeting', key: 'meeting_status', get: v => v.meeting_status ?? null },
+  { label: 'Online', key: 'is_virtual', get: v => (v.is_virtual == null ? null : v.is_virtual ? 'Virtual' : 'In person') },
+  { label: 'Room', key: 'ops_status', get: v => v.ops_status ?? null },
 ]
+
+/**
+ * The audit changes between two splits, one line per column that moved, in the
+ * forms' own labels. A column the `next` side leaves undefined is one the write
+ * did not touch, so it is not reported.
+ */
+export function splitChanges(
+  prev: Partial<SplitColumns> | null | undefined,
+  next: Partial<SplitColumns>
+): BookingChange[] {
+  return collectChanges(
+    ...SPLIT_AUDIT_FIELDS.map(f => {
+      const key = f.key
+      if (next[key] === undefined) return null
+      return changed(f.label, prev ? f.get(prev) : null, f.get(next))
+    })
+  )
+}

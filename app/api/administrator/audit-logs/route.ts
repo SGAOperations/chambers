@@ -30,7 +30,9 @@ export async function GET(request: Request) {
   // null on entries written before it, which the tab shows as they always were.
   // admin_role is the author's office frozen at write time. Entries written
   // before that column were backfilled from the old users.admin_role (0024).
-  const COLUMNS = 'id, new_status, created_at, target, target_date, action, changes, admin_role, users!admin_id(full_name)'
+  // new_meeting_status, new_is_virtual and new_ops_status are issue #285's
+  // split, null on entries written before it (0026).
+  const COLUMNS = 'id, new_status, new_meeting_status, new_is_virtual, new_ops_status, created_at, target, target_date, action, changes, admin_role, users!admin_id(full_name)'
 
   // The purpose comes back alongside the entries because it leads every one of
   // them on screen: an entry then names its booking on its own line, rather

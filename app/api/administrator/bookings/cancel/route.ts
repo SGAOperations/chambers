@@ -5,7 +5,8 @@ import { getAuthedUserWithLiveRoles } from '@/lib/authorization'
 import { canWriteAdmin } from '@/lib/admin-roles'
 import { notifyCancelledReservations, type CancelledReservation } from '@/lib/room-invites'
 import { waitUntil } from '@vercel/functions'
-import { insertAuditRows } from '@/lib/audit'
+import { auditSplit, insertAuditRows } from '@/lib/audit'
+import { splitChanges } from '@/lib/status-split-input'
 import { settledColumns } from '@/lib/cancellation-split'
 import { joinStatus, splitOf, type SplitColumns } from '@/lib/booking-status'
 
@@ -70,18 +71,18 @@ export async function POST(request: Request) {
    * Audit tab (issue #120). This button used to change statuses without
    * recording anything, so a cancelled session had no trail at all.
    */
-  const readForAudit = async (): Promise<{ date: string; status: string | null }[]> => {
+  const readForAudit = async (): Promise<{ date: string; status: string | null; split: SplitColumns }[]> => {
     if (bookingType === 'One-Time Room') {
       let q = adminSupabase.from('one_time_room_bookings').select('booking_date, meeting_status, is_virtual, ops_status').eq('booking_id', booking_id)
       if (scope === 'occurrence' && occurrence_id) q = q.eq('id', occurrence_id)
       const { data } = await q
-      return ((data ?? []) as ({ booking_date: string } & SplitColumns)[]).map(r => ({ date: r.booking_date, status: joinStatus(splitOf(r)) }))
+      return ((data ?? []) as ({ booking_date: string } & SplitColumns)[]).map(r => ({ date: r.booking_date, status: joinStatus(splitOf(r)), split: r }))
     }
     if (bookingType === 'Tabling') {
       let q = adminSupabase.from('tabling_sessions').select('session_date, meeting_status, is_virtual, ops_status, tabling_bookings!inner(booking_id)').eq('tabling_bookings.booking_id', booking_id)
       if (scope === 'occurrence' && occurrence_id) q = q.eq('id', occurrence_id)
       const { data } = await q
-      return ((data ?? []) as unknown as ({ session_date: string } & SplitColumns)[]).map(r => ({ date: r.session_date, status: joinStatus(splitOf(r)) }))
+      return ((data ?? []) as unknown as ({ session_date: string } & SplitColumns)[]).map(r => ({ date: r.session_date, status: joinStatus(splitOf(r)), split: r }))
     }
     return []
   }
@@ -132,10 +133,11 @@ export async function POST(request: Request) {
     booking_id,
     admin_id: user.id,
     new_status: 'Cancelled',
+    ...auditSplit({ ...r.split, ...settledColumns('Cancelled') }),
     target: 'session' as const,
     target_date: r.date,
     action: 'cancelled' as const,
-    changes: [{ label: 'Status', from: r.status ?? '—', to: 'Cancelled' }],
+    changes: splitChanges(r.split, settledColumns('Cancelled')),
   })))
 
   if (cancelled.length) {

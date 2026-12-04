@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { Skeleton } from '@/app/_components/skeleton'
-import { statusPillClasses } from '@/lib/booking-status'
+import { splitOf, statusPillClasses, type MeetingStatus, type OpsStatus } from '@/lib/booking-status'
+import SplitPills from '../bookings/split-pills'
 
 interface BookingOption {
   id: string
@@ -18,6 +19,13 @@ interface AuditChange {
 interface AuditLogEntry {
   id: string
   new_status: string
+  /**
+   * The meeting, online flag and room the target was left at (issue #285).
+   * All null on entries written before them, which show new_status instead.
+   */
+  new_meeting_status: MeetingStatus | null
+  new_is_virtual: boolean | null
+  new_ops_status: OpsStatus | null
   created_at: string
   /** Null on entries from before issue #120, which recorded a status and nothing else. */
   target: 'booking' | 'series' | 'occurrence' | 'session' | null
@@ -278,9 +286,19 @@ export default function AuditTab() {
                         </span>
                       </p>
                       <div className="flex items-center gap-2">
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[entry.new_status] ?? 'bg-[#0f2a4a] text-[#93b8d8]'}`}>
-                          {entry.new_status}
-                        </span>
+                        {entry.new_meeting_status || entry.new_ops_status ? (
+                          <SplitPills
+                            split={splitOf({
+                              meeting_status: entry.new_meeting_status,
+                              is_virtual: entry.new_is_virtual,
+                              ops_status: entry.new_ops_status,
+                            })}
+                          />
+                        ) : (
+                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[entry.new_status] ?? 'bg-[#0f2a4a] text-[#93b8d8]'}`}>
+                            {entry.new_status}
+                          </span>
+                        )}
                       </div>
                     </div>
 

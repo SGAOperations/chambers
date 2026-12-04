@@ -1,6 +1,7 @@
 import type { Db } from './db/data-api'
 import { changed, collectChanges, type BookingChange } from '@/lib/emails/changes'
 import { adminRoleFromPositions } from './permissions'
+import type { MeetingStatus, OpsStatus, SplitColumns } from './booking-status'
 
 /**
  * Building the Audit tab's entries (issue #120).
@@ -46,12 +47,40 @@ export interface AuditRow {
    * entry names rather than a stand-in for the whole booking.
    */
   new_status: string
+  /**
+   * The target's meeting, online flag and room after the change (issue #285).
+   * Null where the writer did not know or change one; set them with auditSplit().
+   */
+  new_meeting_status?: MeetingStatus | null
+  new_is_virtual?: boolean | null
+  new_ops_status?: OpsStatus | null
   target: AuditTarget
   /** The week's or session's date; null for the booking or series as a whole. */
   target_date: string | null
   action: AuditAction
   /** The fields that moved. Null where there is nothing to diff, e.g. on creation. */
   changes: BookingChange[] | null
+}
+
+/** An entry's three split columns, from a row's (or a write's) split. */
+export function auditSplit(split: Partial<SplitColumns> | null | undefined): Pick<AuditRow, 'new_meeting_status' | 'new_is_virtual' | 'new_ops_status'> {
+  return {
+    new_meeting_status: split?.meeting_status ?? null,
+    new_is_virtual: split?.is_virtual ?? null,
+    new_ops_status: split?.ops_status ?? null,
+  }
+}
+
+/**
+ * The split columns every row in a set shares, null where they differ: one
+ * entry about a whole booking whose sessions do not agree has no single answer.
+ */
+export function sharedAuditSplit(splits: Partial<SplitColumns>[]): Pick<AuditRow, 'new_meeting_status' | 'new_is_virtual' | 'new_ops_status'> {
+  const one = <K extends keyof SplitColumns>(k: K): SplitColumns[K] | null => {
+    const values = new Set(splits.map(s => s[k] ?? null))
+    return values.size === 1 ? [...values][0] : null
+  }
+  return auditSplit({ meeting_status: one('meeting_status'), is_virtual: one('is_virtual'), ops_status: one('ops_status') })
 }
 
 /**
@@ -115,7 +144,11 @@ async function currentRoles(db: Db, adminIds: string[]): Promise<Map<string, str
  * audit_logs.source (0011) is no longer written: only the NUSSO integration
  * set it, and it is gone. Old entries keep theirs.
  */
-const NEWER_COLUMNS = ['admin_role'] as const
+const NEWER_COLUMNS: readonly (readonly string[])[] = [
+  // 0026, issue #285: written and dropped together.
+  ['new_meeting_status', 'new_is_virtual', 'new_ops_status'],
+  ['admin_role'],
+]
 
 /**
  * Writes `rows` in one insert and returns the first one's id, or null.
@@ -145,11 +178,14 @@ export async function insertAuditRows(
   const stamped = rows.map(r => ({
     ...r,
     admin_role: r.admin_role === undefined ? roles.get(r.admin_id) ?? null : r.admin_role,
+    new_meeting_status: r.new_meeting_status ?? null,
+    new_is_virtual: r.new_is_virtual ?? null,
+    new_ops_status: r.new_ops_status ?? null,
   }))
 
-  // First attempt writes everything; each retry drops one more newer column.
+  // First attempt writes everything; each retry drops one more group of newer columns.
   for (let drop = 0; drop <= NEWER_COLUMNS.length; drop++) {
-    const omitted = NEWER_COLUMNS.slice(0, drop)
+    const omitted = NEWER_COLUMNS.slice(0, drop).flat()
     const payload = stamped.map(r => {
       const row: Record<string, unknown> = { ...r }
       for (const column of omitted) delete row[column]
