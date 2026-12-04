@@ -1,12 +1,12 @@
 /**
  * Every rule about a booking's status, in one place (issue #280).
  *
- * A room booking, weekly occurrence or tabling session carries one `status`, and
- * it answers two questions at once: whether the body is meeting, and what
- * happened to the room. Epic #279 splits it in two. Before the schema moves,
- * every list of statuses and every rule that reads one lives here, so the split
- * is a change to this file rather than to the fifteen places that used to keep
- * their own copy.
+ * A room booking, weekly occurrence or tabling session used to carry one
+ * `status`, which answered two questions at once: whether the body is meeting,
+ * and what happened to the room. Epic #279 split it into a meeting status, a
+ * virtual flag and a room (ops) status. Every list of statuses and every rule
+ * that reads one lives here, so the split was a change to this file rather than
+ * to the fifteen places that used to keep their own copy.
  *
  * Pure and dependency-free: it is imported by client components (the booking
  * forms, My Rooms, the glossary) as well as by server code, so nothing here may
@@ -61,13 +61,14 @@ type StatusMap = Record<string, string>
 
 // ─── The split (epic #279) ───────────────────────────────────────────────────
 //
-// `status` is being split into a meeting status the body owns, a virtual flag,
-// and an ops status Operational Affairs owns (db/neon/0023_status_split.sql).
-// The cancellation lifecycle (lib/cancellation-split.ts) and the admin booking
-// forms (lib/status-split-input.ts) write them (#282), and the database derives
-// `status` from them; a writer that still sets only `status` gets them derived
-// instead (db/neon/0025). Every reader reads them, through the rules below
-// (#284); `status` is kept only until it is dropped.
+// A reservation's old single `status` was split into a meeting status the body
+// owns, a virtual flag, and an ops status Operational Affairs owns
+// (db/neon/0023_status_split.sql). The cancellation lifecycle
+// (lib/cancellation-split.ts) and the admin booking forms
+// (lib/status-split-input.ts) write them (#282), every reader reads them through
+// the rules below (#284), and `status` itself is gone (db/neon/0027). The old
+// word survives as a label: joinStatus() below, what the weekly grid colours by
+// and what audit_logs.new_status records.
 
 /** Whether and how the body is meeting. Matches the meeting_status CHECK constraints. */
 export const MEETING_STATUSES = [
@@ -103,8 +104,9 @@ export interface SplitStatus {
 
 /**
  * The three new values one old status maps to: public.status_split_of() in
- * db/neon/0023_status_split.sql, in TypeScript. tests/status-split.test.ts
- * checks the two agree on every status.
+ * db/neon/0023_status_split.sql, in TypeScript (0027 drops the SQL one once the
+ * backfill has run). tests/status-split.test.ts checks the two agree on every
+ * status. Still what an API caller sending an old `status` is read as.
  *
  * `requestType` is the cancellation_type of the request behind a Pending
  * Cancellation row; with none, it reads as a cancellation, the same default
@@ -144,9 +146,10 @@ export function splitStatus(status: string | null | undefined, requestType?: str
 
 /**
  * The one old status a split maps back to: public.status_join_of() in
- * db/neon/0025_status_split_writers.sql, in TypeScript, which the database
- * uses to keep `status` in step for the readers not yet moved (#284).
- * Splitting any old status and joining it again gives the same status back.
+ * db/neon/0025_status_split_writers.sql, in TypeScript. The database used it to
+ * keep `status` in step until 0027 dropped both; it is now only the label a
+ * split shows as. Splitting any old status and joining it again gives the same
+ * status back.
  *
  * The pairs `status` has no word for land on the nearest one a reader would act
  * on: an Alternate Room gone online reads Virtual, a meeting the body called

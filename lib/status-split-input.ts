@@ -11,7 +11,7 @@ import { changed, collectChanges, type BookingChange } from './emails/changes'
 /**
  * A reservation's split status as an admin form sends it (issue #282): the
  * three columns, validated. A client still sending only `status` -- a tab
- * opened before this release -- gets it split the way the database would.
+ * opened before the split -- gets it split the way 0023's backfill did.
  *
  * `override` is for one week of a weekly series, where null means "as the
  * series" for each column on its own.
@@ -76,11 +76,6 @@ export function statusOfSplit(split: SplitColumns, series?: SplitColumns | null)
     : split
   if (series && split.meeting_status === null && split.is_virtual === null && split.ops_status === null) return null
   return joinStatus({ meetingStatus: r.meeting_status, isVirtual: r.is_virtual, opsStatus: r.ops_status })
-}
-
-/** A base row's three columns plus the status they show as, for an insert or update. */
-export function splitRow(split: SplitColumns): SplitColumns & { status: string } {
-  return { ...split, status: statusOfSplit(split) ?? 'Reserved' }
 }
 
 /** Every session's split, or the first error. */

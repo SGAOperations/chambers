@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readSplit, readSplits, splitRow, statusOfSplit } from '@/lib/status-split-input'
+import { readSplit, readSplits, statusOfSplit } from '@/lib/status-split-input'
 import { MEETING_STATUSES, OPS_STATUSES, type SplitColumns } from '@/lib/booking-status'
 import { createTestDb } from './helpers/db'
 
@@ -49,11 +49,11 @@ describe('readSplit', () => {
 
 describe('statusOfSplit', () => {
   it('names a base row by its own split', () => {
-    expect(splitRow({ meeting_status: 'Alternate Time', is_virtual: true, ops_status: 'Reserved' }).status).toBe('Virtual')
+    expect(statusOfSplit({ meeting_status: 'Alternate Time', is_virtual: true, ops_status: 'Reserved' })).toBe('Virtual')
   })
 
   it("agrees with the database on what a week shows, for every override against a series", async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const { rows: [body] } = await pg.query<{ id: string }>(
       `insert into public.bodies (name, division) values ('B', 'Senate') returning id`
     )

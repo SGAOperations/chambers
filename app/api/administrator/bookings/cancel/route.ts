@@ -132,7 +132,6 @@ export async function POST(request: Request) {
   await insertAuditRows(adminSupabase, beforeCancel.map(r => ({
     booking_id,
     admin_id: user.id,
-    new_status: 'Cancelled',
     ...auditSplit({ ...r.split, ...settledColumns('Cancelled') }),
     target: 'session' as const,
     target_date: r.date,

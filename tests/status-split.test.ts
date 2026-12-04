@@ -91,7 +91,7 @@ const asRow = (s: ReturnType<typeof splitStatus>): Split =>
 
 describe('status_split_of', () => {
   it('agrees with splitStatus() on every status, with and without a Virtual request', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     for (const status of [...BOOKING_STATUSES, null]) {
       for (const type of [null, 'Cancellation', 'Virtual']) {
         const { rows: [r] } = await pg.query<Split>(
@@ -125,7 +125,7 @@ describe('status_split_of', () => {
 
 describe('CHECK constraints', () => {
   it('match MEETING_STATUSES and OPS_STATUSES on all four tables', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const { rows } = await pg.query<{ conname: string; def: string }>(
       `select conname, pg_get_constraintdef(oid) as def from pg_constraint
         where conname like '%\\_meeting\\_status\\_check' or conname like '%\\_ops\\_status\\_check'`
@@ -189,7 +189,7 @@ describe('backfill', () => {
   })
 
   it('is safe to run twice', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, await newBooking(pg), 'Waitlisted')
     await pg.exec(migration(STATUS_SPLIT_MIGRATION))
     expect(await splitOf(pg, 'one_time_room_bookings', id))
@@ -199,7 +199,7 @@ describe('backfill', () => {
 
 describe('trigger', () => {
   it('derives the columns on an insert that names only status', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg)
     const { rows: [r] } = await pg.query<{ id: string }>(
       `insert into public.one_time_room_bookings (booking_id, room_name, booking_date, start_time, end_time, status)
@@ -211,7 +211,7 @@ describe('trigger', () => {
   })
 
   it('follows every write to status, and only those', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const id = await oneTime(pg, await newBooking(pg), 'Reserved')
 
     await pg.query(`update public.one_time_room_bookings set status = 'Virtual' where id = $1`, [id])
@@ -225,7 +225,7 @@ describe('trigger', () => {
   })
 
   it('covers the series row, its weeks and tabling sessions', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const series = await weekly(pg, await newBooking(pg, 'Weekly Room'), 'Reserved')
     const week = await occurrence(pg, series, '2026-10-06', null)
     expect(await splitOf(pg, 'weekly_room_bookings', series))
@@ -251,7 +251,7 @@ describe('matching a Pending Cancellation to its request', () => {
   // The order lib/pending-cancellations.ts collectPending() uses, case by case.
 
   it('one-time: a request naming the date beats one elsewhere on the booking', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg)
     const id = await oneTime(pg, booking, 'Reserved', '2026-12-01')
     await request(pg, { booking_id: booking, scope: 'series', cancellation_type: 'Cancellation', created_at: '2026-11-02' })
@@ -261,7 +261,7 @@ describe('matching a Pending Cancellation to its request', () => {
   })
 
   it('one-time: falls back to any request on the booking', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg)
     const id = await oneTime(pg, booking, 'Reserved', '2026-12-01')
     await request(pg, { booking_id: booking, scope: 'series', cancellation_type: 'Virtual' })
@@ -270,7 +270,7 @@ describe('matching a Pending Cancellation to its request', () => {
   })
 
   it('a Pending request beats a newer resolved one', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg)
     const id = await oneTime(pg, booking, 'Reserved', '2026-12-01')
     await request(pg, { booking_id: booking, scope: 'occurrence', cancellation_type: 'Virtual', occurrence_date: '2026-12-01', created_at: '2026-11-01' })
@@ -280,7 +280,7 @@ describe('matching a Pending Cancellation to its request', () => {
   })
 
   it('a week: its own row, then its date, then a series request; never another week', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg, 'Weekly Room')
     const series = await weekly(pg, booking, 'Reserved')
     const byId = await occurrence(pg, series, '2026-10-06', null)
@@ -308,7 +308,7 @@ describe('matching a Pending Cancellation to its request', () => {
   })
 
   it('a series row reads a series request', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg, 'Weekly Room')
     const series = await weekly(pg, booking, 'Reserved')
     await request(pg, { booking_id: booking, scope: 'series', cancellation_type: 'Virtual' })
@@ -318,7 +318,7 @@ describe('matching a Pending Cancellation to its request', () => {
   })
 
   it('a tabling session reads its booking through tabling_bookings', async () => {
-    const { pg } = await createTestDb()
+    const { pg } = await createTestDb([], { dropStatus: false })
     const booking = await newBooking(pg, 'Tabling')
     await request(pg, { booking_id: booking, scope: 'occurrence', cancellation_type: 'Virtual', occurrence_date: '2026-12-01' })
     const session = await tablingSession(pg, booking, 'Pending Cancellation', '2026-12-01')

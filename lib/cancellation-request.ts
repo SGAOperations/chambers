@@ -2,7 +2,6 @@ import type { Db } from './db/data-api'
 import { cancellationRequestTarget, insertAuditRows, sharedAuditSplit } from './audit'
 import { splitChanges } from './status-split-input'
 import { queueBookingRequestAlert } from './admin-slack-alerts'
-import { PENDING_CANCELLATION } from './booking-status'
 import { filedColumns, requestTargets, sharedSplit, writeTargets, type SplitTarget } from './cancellation-split'
 
 /**
@@ -127,7 +126,6 @@ export async function fileCancellationRequest(
   await insertAuditRows(adminSupabase, [{
     booking_id,
     admin_id: requestedBy,
-    new_status: PENDING_CANCELLATION,
     ...sharedAuditSplit(after.length ? after : [filed]),
     target: cancellationRequestTarget(bookingType, scope),
     target_date: scope === 'occurrence' ? occurrenceDate : null,
