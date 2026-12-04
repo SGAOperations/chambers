@@ -1,6 +1,6 @@
 import { db } from './db/data-api'
 import type { CancellationLine } from './emails/csc-cancellation-request'
-import type { AuditRow } from './audit'
+import { auditSplit, type AuditRow } from './audit'
 import { PENDING_CANCELLATION, type OpsStatus } from './booking-status'
 import { settledColumns } from './cancellation-split'
 
@@ -513,7 +513,9 @@ export async function applyCancellationOutcomes(rows: OutcomeTarget[]): Promise<
  * This used to be one row per booking and status, which recorded that
  * *something* on the booking was cancelled without saying which week. Every
  * row here was Pending Cancellation before -- that is what made it a line --
- * so that is the "from".
+ * so that is the "from". Settling moves only the room: the meeting was already
+ * called off (or moved online) when the request was filed, so the other two
+ * columns are recorded as what settling writes, and left out of the changes.
  */
 export function cancellationAuditRows(
   rows: (OutcomeTarget & { date: string })[],
@@ -525,9 +527,10 @@ export function cancellationAuditRows(
       booking_id: l.bookingId,
       admin_id: adminId,
       new_status: l.resultingStatus,
+      ...auditSplit(settledColumns(l.resultingStatus)),
       target: l.source === 'occurrence' ? 'occurrence' as const : 'session' as const,
       target_date: l.date,
       action: 'cancelled' as const,
-      changes: [{ label: 'Status', from: PENDING, to: l.resultingStatus }],
+      changes: [{ label: 'Room', from: PENDING, to: 'Cancelled' }],
     }))
 }

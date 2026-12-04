@@ -6,7 +6,7 @@ import { sendBookingCreatedEmail } from '@/lib/emails/booking-created'
 import { changed, collectChanges, formatDate, formatTime } from '@/lib/emails/changes'
 import { occurrenceMoved } from '@/lib/weekly-occurrences'
 import { meetingTimeForStorage, resolveMeetingTime } from '@/lib/meeting-time'
-import { diffFields, formatEvent, formatVisibility, insertAuditRows, type AuditField, type AuditRow } from '@/lib/audit'
+import { auditSplit, diffFields, formatEvent, formatVisibility, insertAuditRows, type AuditField, type AuditRow } from '@/lib/audit'
 import { checkRateLimit } from '@/lib/check-rate-limit'
 import { planInvites } from '@/lib/room-calendar'
 import { appToday, sendPerAudience, weeklyRoomSeries, weeklyRoomSessions, type OccurrenceRow } from '@/lib/room-invites'
@@ -190,7 +190,7 @@ export async function POST(request: Request) {
   // Opens the booking's history in the Audit tab (issue #120). Creating one was
   // never logged, so a booking's trail used to start at its first edit.
   await insertAuditRows(adminSupabase, [{
-    booking_id: booking.id, admin_id: user.id, new_status: status,
+    booking_id: booking.id, admin_id: user.id, new_status: status, ...auditSplit(seriesSplit),
     target: 'booking', target_date: null, action: 'created', changes: null,
   }])
 
@@ -540,7 +540,7 @@ export async function PATCH(request: Request) {
   const auditRows: AuditRow[] = []
   if (seriesChanges.length) {
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: status,
+      booking_id, admin_id: user.id, new_status: status, ...auditSplit(seriesSplit),
       target: 'series', target_date: null, action: 'updated', changes: seriesChanges,
     })
   }
@@ -548,7 +548,8 @@ export async function PATCH(request: Request) {
     const changes = diffFields(weekValues(prevByDate.get(occ.occurrence_date)), weekValues(occ), WEEK_FIELDS)
     if (!changes.length) continue
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: occ.status ?? status,
+      // What the week resolves to, as its status does.
+      booking_id, admin_id: user.id, new_status: occ.status ?? status, ...auditSplit(weekValues(occ).split),
       target: 'occurrence', target_date: occ.occurrence_date, action: 'updated', changes,
     })
   }
@@ -556,7 +557,7 @@ export async function PATCH(request: Request) {
   // point at, so it is recorded -- as the series, with an empty change list.
   if (!auditRows.length) {
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: status,
+      booking_id, admin_id: user.id, new_status: status, ...auditSplit(seriesSplit),
       target: 'series', target_date: null, action: 'updated', changes: [],
     })
   }

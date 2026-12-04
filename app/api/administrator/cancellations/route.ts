@@ -5,7 +5,9 @@ import { getAuthedUserWithLiveRoles } from '@/lib/authorization'
 import { canWriteAdmin } from '@/lib/admin-roles'
 import { notifyCancelledReservations } from '@/lib/room-invites'
 import { waitUntil } from '@vercel/functions'
-import { cancellationRequestTarget, insertAuditRows } from '@/lib/audit'
+import { cancellationRequestTarget, insertAuditRows, sharedAuditSplit } from '@/lib/audit'
+import { splitChanges } from '@/lib/status-split-input'
+import type { SplitColumns } from '@/lib/booking-status'
 import {
   applyCancellationOutcomes,
   cancellationAuditRows,
@@ -185,7 +187,9 @@ export async function PATCH(request: Request) {
       previous_ops_status: req.previous_ops_status,
     }
 
-    const restored: { date: string | null; to: string | null }[] = []
+    const restored: { date: string | null; to: string | null; before: SplitColumns; after: SplitColumns }[] = []
+    // Every row the request still holds, as it is left: restored or not.
+    const finals: SplitColumns[] = []
     let unrestored = 0
     if (req.booking_id) {
       let targets
@@ -204,6 +208,7 @@ export async function PATCH(request: Request) {
         const write = restoredColumns(kind, previous, t.series)
         if (!write) {
           unrestored++
+          finals.push(t.resolved)
           continue
         }
         const { error } = await adminSupabase
@@ -215,7 +220,9 @@ export async function PATCH(request: Request) {
         const resolvedWrite = t.series
           ? Object.fromEntries(Object.entries(write).map(([k, v]) => [k, v ?? t.series![k as keyof typeof t.series]]))
           : write
-        restored.push({ date: t.date, to: statusAfter(t.resolved, resolvedWrite) })
+        const after = { ...t.resolved, ...resolvedWrite } as SplitColumns
+        restored.push({ date: t.date, to: statusAfter(t.resolved, resolvedWrite), before: t.resolved, after })
+        finals.push(after)
       }
     }
 
@@ -227,16 +234,31 @@ export async function PATCH(request: Request) {
       const oneDate = req.scope === 'occurrence'
       const landed = new Set(restored.map(r => r.to))
       const to = restored.length && !unrestored && landed.size === 1 ? [...landed][0] : null
+      // The lines that moved, where every restored row moved the same way: the
+      // shared value before, to the shared value after, per column.
+      const shared = (rows: SplitColumns[]) => {
+        const s = sharedAuditSplit(rows)
+        return { meeting_status: s.new_meeting_status ?? null, is_virtual: s.new_is_virtual ?? null, ops_status: s.new_ops_status ?? null }
+      }
+      const before = shared(restored.map(r => r.before))
+      const after = shared(restored.map(r => r.after))
+      const moved = Object.fromEntries(
+        (Object.keys(after) as (keyof SplitColumns)[])
+          .filter(k => before[k] !== null && after[k] !== null)
+          .map(k => [k, after[k]])
+      ) as Partial<SplitColumns>
+      const changes = to ? splitChanges(before, moved) : []
       await insertAuditRows(adminSupabase, [{
         booking_id: req.booking_id,
         admin_id: user.id,
         new_status: to ?? PENDING_CANCELLATION,
+        ...sharedAuditSplit(finals),
         // The same words the 'requested' entry used for this request, so the
         // pair reads as a pair (issue #211).
         target: cancellationRequestTarget(bookingType, req.scope),
         target_date: oneDate ? req.occurrence_date ?? null : null,
         action: 'dismissed',
-        changes: to ? [{ label: 'Status', from: PENDING_CANCELLATION, to }] : null,
+        changes: changes.length ? changes : null,
       }])
     }
     const { error } = await adminSupabase

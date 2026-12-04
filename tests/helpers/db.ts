@@ -9,7 +9,7 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
  * production, not against a hand-written fake.
  *
  * `bodies` are inserted before 0022, which seeds the position map by body name.
- * `statusSplit: false` stops before 0023 (and so 0024 and 0025), for testing its
+ * `statusSplit: false` stops before 0023 (and so 0024 to 0026), for testing its
  * backfill over rows that existed before it.
  */
 
@@ -18,6 +18,7 @@ const POSITIONS_MIGRATION = '0022_sgauth_positions.sql'
 export const STATUS_SPLIT_MIGRATION = '0023_status_split.sql'
 const LEGACY_AUTH_MIGRATION = '0024_drop_legacy_auth.sql'
 const SPLIT_WRITERS_MIGRATION = '0025_status_split_writers.sql'
+const AUDIT_SPLIT_MIGRATION = '0026_audit_log_split.sql'
 
 export function migration(name: string): string {
   return readFileSync(join(process.cwd(), 'db', 'neon', name), 'utf8')
@@ -45,6 +46,7 @@ export async function createTestDb(
     await pg.exec(migration(STATUS_SPLIT_MIGRATION))
     await pg.exec(migration(LEGACY_AUTH_MIGRATION))
     await pg.exec(migration(SPLIT_WRITERS_MIGRATION))
+    await pg.exec(migration(AUDIT_SPLIT_MIGRATION))
   }
 
   /**

@@ -21,7 +21,7 @@ import {
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
 import { readSplits, splitRow, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
 import { joinStatus, publicStatus, splitOf, type SplitColumns } from '@/lib/booking-status'
-import { diffFields, insertAuditRows, type AuditField, type AuditRow } from '@/lib/audit'
+import { auditSplit, diffFields, insertAuditRows, sharedAuditSplit, type AuditField, type AuditRow } from '@/lib/audit'
 
 const adminSupabase = db
 
@@ -131,6 +131,7 @@ export async function POST(request: Request) {
   // never logged, so a booking's trail used to start at its first edit.
   await insertAuditRows(adminSupabase, [{
     booking_id: booking.id, admin_id: user.id, new_status: sessionRows[0]?.status ?? 'Reserved',
+    ...sharedAuditSplit(sessionRows),
     target: 'booking', target_date: null, action: 'created', changes: null,
   }])
 
@@ -335,7 +336,7 @@ export async function PATCH(request: Request) {
   const purposeChange = changed('Purpose', prevBooking?.purpose, purpose)
   if (purposeChange) {
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: firstSession.status,
+      booking_id, admin_id: user.id, new_status: firstSession.status, ...sharedAuditSplit(sessionRows),
       target: 'booking', target_date: null, action: 'updated', changes: [purposeChange],
     })
   }
@@ -345,7 +346,7 @@ export async function PATCH(request: Request) {
     const next = sessionRows[i]
     if (!prev) {
       auditRows.push({
-        booking_id, admin_id: user.id, new_status: next.status,
+        booking_id, admin_id: user.id, new_status: next.status, ...auditSplit(next),
         target: 'session', target_date: next.booking_date, action: 'added', changes: null,
       })
       continue
@@ -353,7 +354,7 @@ export async function PATCH(request: Request) {
     const changes = diffFields(sessionValues(prev), sessionValues(next), SESSION_FIELDS)
     if (changes.length) {
       auditRows.push({
-        booking_id, admin_id: user.id, new_status: next.status,
+        booking_id, admin_id: user.id, new_status: next.status, ...auditSplit(next),
         target: 'session', target_date: next.booking_date, action: 'updated', changes,
       })
     }
@@ -363,7 +364,7 @@ export async function PATCH(request: Request) {
   for (const prev of prevById.values()) {
     if (keptIds.has(prev.id)) continue
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: joinStatus(splitOf(prev)) ?? 'Reserved',
+      booking_id, admin_id: user.id, new_status: joinStatus(splitOf(prev)) ?? 'Reserved', ...auditSplit(prev),
       target: 'session', target_date: prev.booking_date, action: 'removed', changes: null,
     })
   }
@@ -372,7 +373,7 @@ export async function PATCH(request: Request) {
   // to point at.
   if (!auditRows.length) {
     auditRows.push({
-      booking_id, admin_id: user.id, new_status: firstSession.status,
+      booking_id, admin_id: user.id, new_status: firstSession.status, ...sharedAuditSplit(sessionRows),
       target: 'booking', target_date: null, action: 'updated', changes: [],
     })
   }
