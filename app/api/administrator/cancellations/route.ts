@@ -210,7 +210,7 @@ export async function PATCH(request: Request) {
           .from(t.table)
           .update(write)
           .eq('id', t.id)
-          .eq('status', PENDING_CANCELLATION)
+          .eq('ops_status', PENDING_CANCELLATION)
         if (error) return NextResponse.json({ error: error.message }, { status: 500 })
         const resolvedWrite = t.series
           ? Object.fromEntries(Object.entries(write).map(([k, v]) => [k, v ?? t.series![k as keyof typeof t.series]]))

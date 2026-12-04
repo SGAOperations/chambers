@@ -59,7 +59,7 @@ export async function loadCancellableSessions(
   for (const b of flat) counts.set(b.bookingId, (counts.get(b.bookingId) ?? 0) + 1)
 
   return flat
-    .filter(b => b.canManage && isCancellable(b.status))
+    .filter(b => b.canManage && isCancellable(b.split))
     .map(b => ({ ...b, sessionCount: counts.get(b.bookingId) ?? 1 }))
 }
 

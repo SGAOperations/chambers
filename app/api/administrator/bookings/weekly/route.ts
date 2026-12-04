@@ -24,7 +24,7 @@ import {
 } from '@/lib/booking-scope'
 import { OPEN_REQUEST_STATUSES } from '@/lib/request-status'
 import { readSplit, splitRow, statusOfSplit, SPLIT_AUDIT_FIELDS } from '@/lib/status-split-input'
-import type { SplitColumns } from '@/lib/booking-status'
+import { publicStatus, resolveSplit, splitOf, type SplitColumns } from '@/lib/booking-status'
 
 /**
  * One occurrence as the editor submits it (issue #55).
@@ -54,6 +54,11 @@ interface OccurrenceInput {
 
 const adminSupabase = db
 
+/** Just the three split columns of a row that has more. */
+function splitColumnsOf(r: SplitColumns): SplitColumns {
+  return { meeting_status: r.meeting_status, is_virtual: r.is_virtual, ops_status: r.ops_status }
+}
+
 /** One stored occurrence as read back before the write below. */
 interface PrevOccurrenceRow {
   /** Read for the calendar invite: the event id a recipient already holds (issue #69). */
@@ -63,7 +68,6 @@ interface PrevOccurrenceRow {
   start_time: string | null
   end_time: string | null
   meeting_time: string | null
-  status: string | null
   meeting_status: SplitColumns['meeting_status']
   is_virtual: SplitColumns['is_virtual']
   ops_status: SplitColumns['ops_status']
@@ -179,7 +183,7 @@ export async function POST(request: Request) {
   const { data: createdOccurrences, error: occurrenceError } = await adminSupabase
     .from('weekly_room_occurrences')
     .insert(occurrences)
-    .select('id, occurrence_date, room_name, start_time, end_time, status, senate_type, purpose')
+    .select('id, occurrence_date, room_name, start_time, end_time, meeting_status, is_virtual, ops_status, senate_type, purpose')
 
   if (occurrenceError) return NextResponse.json({ error: occurrenceError.message }, { status: 500 })
 
@@ -215,7 +219,7 @@ export async function POST(request: Request) {
 
         // Everything upcoming goes on calendars; nothing comes off, since this
         // booking has never been sent to anybody.
-        const defaults = { room_name, start_time, end_time, status, purpose }
+        const defaults = { room_name, start_time, end_time, purpose, ...seriesSplit }
         const sessions = weeklyRoomSessions(
           (createdOccurrences ?? []) as OccurrenceRow[],
           defaults,
@@ -236,7 +240,7 @@ export async function POST(request: Request) {
             bookingType: 'Weekly Room',
             purpose,
             roomOrTable: room_name || 'N/A',
-            status,
+            status: publicStatus(splitOf(seriesSplit)) ?? 'Reserved',
             dateRange: { start: start_date, end: end_date },
             // Freshly generated, so every occurrence carries the series' room and
             // time -- there are no per-week overrides to report yet.
@@ -304,13 +308,13 @@ export async function PATCH(request: Request) {
     adminSupabase.from('bookings').select('purpose').eq('id', booking_id).single(),
     adminSupabase
       .from('weekly_room_bookings')
-      .select('room_name, start_date, end_date, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code')
+      .select('room_name, start_date, end_date, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status, reservation_code')
       .eq('id', weekly_id)
       .single(),
     adminSupabase
       .from('weekly_room_occurrences')
       .select(
-        'id, occurrence_date, room_name, start_time, end_time, meeting_time, status, meeting_status, is_virtual, ops_status, reservation_code, purpose, senate_type, hidden, is_event'
+        'id, occurrence_date, room_name, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status, reservation_code, purpose, senate_type, hidden, is_event'
       )
       .eq('weekly_booking_id', weekly_id),
   ])
@@ -410,7 +414,7 @@ export async function PATCH(request: Request) {
   // recipient's event is moved rather than duplicated.
   const { data: storedOccurrences } = await adminSupabase
     .from('weekly_room_occurrences')
-    .select('id, occurrence_date, room_name, start_time, end_time, status, senate_type, purpose, is_event')
+    .select('id, occurrence_date, room_name, start_time, end_time, meeting_status, is_virtual, ops_status, senate_type, purpose, is_event')
     .eq('weekly_booking_id', weekly_id)
 
   // A weekly event is marked week by week, and each week that became one gets
@@ -612,7 +616,7 @@ export async function PATCH(request: Request) {
               resolveMeetingTime(occ.meeting_time, meeting_time, occ.start_time ?? start_time),
               formatTime
             ),
-            changed('Status', prev?.status ?? prevWeekly?.status, occ.status ?? status),
+            changed('Status', publicStatus(resolveSplit(prev, prevWeekly)), publicStatus(resolveSplit(occ, seriesSplit))),
             changed('Purpose', prev?.purpose ?? prevBooking?.purpose, occ.purpose ?? purpose),
             changed('Reservation code', prev?.reservation_code ?? prevWeekly?.reservation_code, occ.reservation_code ?? (reservation_code || null)),
           )
@@ -625,7 +629,7 @@ export async function PATCH(request: Request) {
             endTime: occ.end_time || end_time,
             meetingTime: resolveMeetingTime(occ.meeting_time, meeting_time, occ.start_time || start_time),
             roomOrTable: occ.room_name || room_name || 'N/A',
-            status: occ.status || status,
+            status: publicStatus(resolveSplit(occ, seriesSplit)) ?? 'Reserved',
             purpose: occ.purpose ?? purpose,
             position: index >= 0 ? `week ${index + 1} of ${newOccurrences.length}` : null,
             changes,
@@ -638,7 +642,7 @@ export async function PATCH(request: Request) {
         // reach a calendar through the one recurring event the series is sent as:
         // a week that is no longer a meeting is EXDATEd out of the pattern, and a
         // trimmed tail falls outside its COUNT (issue #184).
-        const nextDefaults = { room_name, start_time, end_time, status, purpose }
+        const nextDefaults = { room_name, start_time, end_time, purpose, ...seriesSplit }
         const nextSessions = weeklyRoomSessions(
           (storedOccurrences ?? []) as OccurrenceRow[],
           nextDefaults,
@@ -652,7 +656,9 @@ export async function PATCH(request: Request) {
               room_name: o.room_name,
               start_time: o.start_time,
               end_time: o.end_time,
-              status: o.status,
+              meeting_status: o.meeting_status,
+              is_virtual: o.is_virtual,
+              ops_status: o.ops_status,
               senate_type: o.senate_type,
               purpose: o.purpose,
             })),
@@ -660,7 +666,7 @@ export async function PATCH(request: Request) {
               room_name: prevWeekly?.room_name ?? null,
               start_time: prevWeekly?.start_time ?? start_time,
               end_time: prevWeekly?.end_time ?? end_time,
-              status: prevWeekly?.status ?? status,
+              ...(prevWeekly ? splitColumnsOf(prevWeekly) : seriesSplit),
               purpose: prevBooking?.purpose ?? null,
             },
             bodyName
@@ -679,7 +685,7 @@ export async function PATCH(request: Request) {
             startTime: start_time,
             endTime: end_time,
             meetingTime: resolveMeetingTime(meeting_time, start_time),
-            status,
+            status: publicStatus(splitOf(seriesSplit)) ?? 'Reserved',
             changes: seriesChanges,
             sessions,
             recipients: audience.recipients,
@@ -710,7 +716,9 @@ export async function PATCH(request: Request) {
   //
   // movedOccurrences is what this save changed, so a week only alerts on the
   // edit that missed it.
-  const newlyMissedWeeks = movedOccurrences.filter(o => o.status === 'Missed')
+  const newlyMissedWeeks = movedOccurrences.filter(o =>
+    o.ops_status === 'Missed' && prevByDate.get(o.occurrence_date)?.ops_status !== 'Missed'
+  )
 
   // A series-level Missed applies to every week at once, so there is no single
   // week to name and the series is the story. Compared against the stored value

@@ -6,7 +6,7 @@ import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
 import type { SplitColumns } from '@/lib/booking-status'
-import StatusSplitFields, { DEFAULT_SPLIT, splitOf, splitFromStatus } from './status-split-fields'
+import StatusSplitFields, { DEFAULT_SPLIT, splitOf } from './status-split-fields'
 
 
 interface Body {
@@ -59,7 +59,6 @@ interface EditOneTimeFormProps {
       start_time: string
       end_time: string
       meeting_time: string | null
-      status: string
       meeting_status?: SplitColumns['meeting_status']
       is_virtual?: SplitColumns['is_virtual']
       ops_status?: SplitColumns['ops_status']
@@ -94,7 +93,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
       start_time: d.start_time.slice(0, 5) ?? '',
       end_time: d.end_time.slice(0, 5) ?? '',
       meeting_time: d.meeting_time?.slice(0, 5) ?? '',
-      ...splitOf(d, splitFromStatus(d.status)),
+      ...splitOf(d),
       reservation_code: d.reservation_code ?? '',
     })) ?? [emptySession()]
   )

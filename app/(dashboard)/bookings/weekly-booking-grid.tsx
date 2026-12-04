@@ -2,7 +2,7 @@
 
 import { Fragment } from 'react'
 import { formatScopeLabel, type BookingScope, type Division } from '@/lib/booking-scope'
-import { isCancelled, resolveOccurrenceStatus, statusCellHex } from '@/lib/booking-status'
+import { joinStatus, resolveSplit, splitOf, statusCellHex, type MeetingStatus, type OpsStatus, type SplitStatus } from '@/lib/booking-status'
 
 interface WeeklyOccurrence {
   id: string
@@ -12,7 +12,9 @@ interface WeeklyOccurrence {
   end_time: string | null
   /** Overrides the series meeting time for this date; null inherits (issue #126). */
   meeting_time: string | null
-  status: string | null
+  meeting_status: MeetingStatus | null
+  is_virtual: boolean | null
+  ops_status: OpsStatus | null
   reservation_code: string | null
   senate_type: string | null
   /** Overrides the booking's purpose for this date; null inherits (issue #55). */
@@ -42,7 +44,9 @@ interface WeeklyBooking {
     start_time: string
     end_time: string
     meeting_time: string | null
-    status: string
+    meeting_status: MeetingStatus | null
+    is_virtual: boolean | null
+    ops_status: OpsStatus | null
     reservation_code: string | null
     weekly_room_occurrences: WeeklyOccurrence[]
   }[] | null
@@ -83,9 +87,21 @@ function formatTime(time: string) {
   return `${displayHour}:${m} ${ampm}`
 }
 
+/**
+ * A cell's colour is the one status the meeting and the room come to together
+ * (joinStatus): an admin reads the grid for what needs doing, so a request
+ * still waiting on Operational Affairs stays orange rather than turning into
+ * the Cancelled the body's members see.
+ */
+function cellOf(split: SplitStatus): { label: string; hex: string } {
+  const joined = joinStatus(split)
+  const parts = [split.meetingStatus, split.isVirtual ? 'Online' : null, split.opsStatus && `Room ${split.opsStatus}`].filter(Boolean)
+  return { label: parts.join(' · '), hex: (joined && statusCellHex[joined]) ?? '#1e3a5f' }
+}
+
 export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBookingGridProps) {
   const active = bookings
-    .filter(b => !isCancelled(b.weekly_room_bookings?.[0]?.status))
+    .filter(b => joinStatus(splitOf(b.weekly_room_bookings?.[0])) !== 'Cancelled')
     .sort((a, b) => {
       const wa = a.weekly_room_bookings?.[0]
       const wb = b.weekly_room_bookings?.[0]
@@ -173,13 +189,12 @@ export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBo
                   {weeks.map(wk => {
                     const occ = occMap.get(wk)
                     if (!occ) return <td key={wk} />
-                    const status = resolveOccurrenceStatus(occ.status, w.status)
-                    const hex = statusCellHex[status] ?? '#1e3a5f'
+                    const { label, hex } = cellOf(resolveSplit(occ, w))
                     return (
                       <td key={wk} className="py-0.5">
                         <button
                           onClick={() => onBookingClick(b, occ.occurrence_date)}
-                          title={`${occ.occurrence_date}: ${status}`}
+                          title={`${occ.occurrence_date}: ${label}`}
                           style={{ backgroundColor: hex }}
                           className="w-10 h-5 rounded hover:opacity-70 transition-opacity block"
                         />

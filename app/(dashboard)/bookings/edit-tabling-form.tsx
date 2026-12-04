@@ -6,7 +6,7 @@ import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
 import type { SplitColumns } from '@/lib/booking-status'
-import StatusSplitFields, { DEFAULT_SPLIT, splitOf, splitFromStatus } from './status-split-fields'
+import StatusSplitFields, { DEFAULT_SPLIT, splitOf } from './status-split-fields'
 
 
 interface Body {
@@ -23,8 +23,6 @@ interface Session {
   end_time: string
   /** Blank means the session meets when its reservation starts (issue #126). */
   meeting_time: string | null
-  /** As the API reads it back; the split below is what a save sends. */
-  status?: string
   meeting_status: SplitColumns['meeting_status']
   is_virtual: SplitColumns['is_virtual']
   ops_status: SplitColumns['ops_status']
@@ -83,7 +81,7 @@ export default function EditTablingForm({ booking, bodies, onClose, onSuccess }:
   const [sessions, setSessions] = useState<Session[]>(
     t?.tabling_sessions.map(s => ({
       ...s,
-      ...splitOf(s, splitFromStatus(s.status)),
+      ...splitOf(s),
       start_time: s.start_time.slice(0, 5),
       end_time: s.end_time.slice(0, 5),
       meeting_time: s.meeting_time?.slice(0, 5) ?? '',

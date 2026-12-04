@@ -38,9 +38,9 @@ import {
 const adminSupabase = db
 
 const SELECT = `
-  occurrence_date, status,
+  occurrence_date, meeting_status, is_virtual, ops_status,
   weekly_room_bookings!inner(
-    status,
+    meeting_status, is_virtual, ops_status,
     bookings!inner(semester_id)
   )
 `
@@ -110,7 +110,10 @@ export async function GET(request: Request) {
   for (const row of data ?? []) {
     const series = one(row.weekly_room_bookings)
     if (!series) continue
-    candidates.push({ status: row.status, seriesStatus: series.status })
+    candidates.push({
+      split: { meeting_status: row.meeting_status, is_virtual: row.is_virtual, ops_status: row.ops_status },
+      series: { meeting_status: series.meeting_status, is_virtual: series.is_virtual, ops_status: series.ops_status },
+    })
   }
 
   if (!hasHeldRooms(candidates)) {

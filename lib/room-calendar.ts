@@ -1,5 +1,5 @@
 import { mergeSenatePreferences, wantsSenateSession } from './senate-types'
-import { calendarStateOf } from './booking-status'
+import { calendarStateOf, type SplitStatus } from './booking-status'
 
 /**
  * Which room sessions belong on a calendar, and what an edit has to send to keep
@@ -31,7 +31,10 @@ export interface RoomSession {
   summary: string
   /** The room, or 'Virtual' for a meeting that moved online. */
   location: string
+  /** What a member is shown (publicStatus), for the event's description. */
   status: string
+  /** The split behind it, which decides what the calendar does. */
+  split: SplitStatus
   /** Only ever set on Senate bookings; decides who the session is sent to. */
   senateType?: string | null
   /**
@@ -120,6 +123,7 @@ export interface RoomSeries {
   location: string
   /** The series' own status, so a wholly Tentative series hatches from the master rather than week by week. */
   status: string
+  split: SplitStatus
   /**
    * Every pattern date that is a meeting, across the series' whole run rather
    * than just its future. Any pattern date missing from this list is EXDATEd
@@ -162,7 +166,7 @@ export function planInvites(
 ): InvitePlan {
   const wasOn = new Map<string, RoomSession>()
   for (const s of previous ?? []) {
-    const state = calendarStateOf(s.status)
+    const state = calendarStateOf(s.split)
     if (state === 'confirmed' || state === 'tentative') wasOn.set(s.uid, s)
   }
 
@@ -174,7 +178,7 @@ export function planInvites(
     seen.add(session.uid)
     if (session.date < today) continue
 
-    const state = calendarStateOf(session.status)
+    const state = calendarStateOf(session.split)
     if (state === 'leave') continue
     if (state === 'off') {
       if (wasOn.has(session.uid)) cancel.push(session)

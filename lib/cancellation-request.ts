@@ -1,7 +1,7 @@
 import type { Db } from './db/data-api'
 import { cancellationRequestTarget, insertAuditRows } from './audit'
 import { queueBookingRequestAlert } from './admin-slack-alerts'
-import { PENDING_CANCELLATION } from './booking-status'
+import { joinStatus, PENDING_CANCELLATION, splitOf } from './booking-status'
 import { filedColumns, requestTargets, sharedSplit, writeTargets, type SplitTarget } from './cancellation-split'
 
 /**
@@ -36,8 +36,8 @@ export interface CancellationRequestInput {
  * records only where they landed rather than inventing a value that was true of
  * some of them. A blank is treated as no answer for the same reason.
  */
-function sharedStatus(rows: { status: string | null }[]): string | null {
-  const values = new Set(rows.map(r => r.status ?? ''))
+function sharedStatus(rows: SplitTarget[]): string | null {
+  const values = new Set(rows.map(r => joinStatus(splitOf(r.resolved)) ?? ''))
   if (values.size !== 1) return null
   return [...values][0] || null
 }

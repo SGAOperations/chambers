@@ -40,7 +40,7 @@ export async function GET() {
             id, purpose, body_id,
             bodies(name),
             creator_role,
-            one_time_room_bookings(id, room_name, booking_date, start_time, end_time, status, reservation_code)
+            one_time_room_bookings(id, room_name, booking_date, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code)
           `)
           .eq('type', 'One-Time Room')
           .eq('semester_id', sem.id)
@@ -52,8 +52,8 @@ export async function GET() {
             id, purpose, body_id,
             bodies(name),
             creator_role,
-            weekly_room_bookings(id, room_name, start_date, end_date, start_time, end_time, status, reservation_code,
-              weekly_room_occurrences(id, occurrence_date, room_name, start_time, end_time, status, reservation_code, senate_type)
+            weekly_room_bookings(id, room_name, start_date, end_date, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code,
+              weekly_room_occurrences(id, occurrence_date, room_name, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code, senate_type)
             )
           `)
           .eq('type', 'Weekly Room')
@@ -67,7 +67,7 @@ export async function GET() {
             bodies(name),
             creator_role,
             tabling_bookings(id, reservation_code,
-              tabling_sessions(location, session_date, start_time, end_time, status, reservation_code)
+              tabling_sessions(location, session_date, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code)
             )
           `)
           .eq('type', 'Tabling')
@@ -92,7 +92,7 @@ export async function GET() {
         id, purpose, body_id,
         bodies(name),
         creator_role,
-        one_time_room_bookings(id, room_name, booking_date, start_time, end_time, status, reservation_code)
+        one_time_room_bookings(id, room_name, booking_date, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code)
       `)
       .eq('type', 'One-Time Room')
       .is('semester_id', null)
@@ -104,8 +104,8 @@ export async function GET() {
         id, purpose, body_id,
         bodies(name),
         creator_role,
-        weekly_room_bookings(id, room_name, start_date, end_date, start_time, end_time, status, reservation_code,
-          weekly_room_occurrences(id, occurrence_date, room_name, start_time, end_time, status, reservation_code, senate_type)
+        weekly_room_bookings(id, room_name, start_date, end_date, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code,
+          weekly_room_occurrences(id, occurrence_date, room_name, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code, senate_type)
         )
       `)
       .eq('type', 'Weekly Room')
@@ -119,7 +119,7 @@ export async function GET() {
         bodies(name),
         creator_role,
         tabling_bookings(id, reservation_code,
-          tabling_sessions(location, session_date, start_time, end_time, status, reservation_code)
+          tabling_sessions(location, session_date, start_time, end_time, meeting_status, is_virtual, ops_status, reservation_code)
         )
       `)
       .eq('type', 'Tabling')

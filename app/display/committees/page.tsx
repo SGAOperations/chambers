@@ -257,8 +257,8 @@ function MeetingCard({ meeting, label, pointTheWay }: {
   label: string
   pointTheWay: boolean
 }) {
-  const cancelled = isCancelled(meeting.status)
-  const virtual = isVirtual(meeting.status)
+  const cancelled = isCancelled(meeting.split)
+  const virtual = isVirtual(meeting.split)
 
   const room = meeting.roomName || 'Room to be confirmed'
   // The arrow and the line under it are one piece of guidance, not two: "to your
@@ -578,8 +578,8 @@ function CommitteeDisplayContent() {
   const label = !currentMeeting
     ? ''
     : dayPrefix
-      ? (isCancelled(currentMeeting.status) ? `${dayPrefix} · Cancelled` : dayPrefix)
-      : isCancelled(currentMeeting.status)
+      ? (isCancelled(currentMeeting.split) ? `${dayPrefix} · Cancelled` : dayPrefix)
+      : isCancelled(currentMeeting.split)
         ? 'Cancelled'
         : ongoingIds.has(currentMeeting.id)
           ? 'Meeting now'

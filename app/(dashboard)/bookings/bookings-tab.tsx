@@ -11,7 +11,8 @@ import EditWeeklyForm from './edit-weekly-form'
 import EditTablingForm from './edit-tabling-form'
 import WeeklyBookingGrid from './weekly-booking-grid'
 import BookingDetails, { type BookingDetailsTarget } from './booking-details'
-import { statusPillClasses } from '@/lib/booking-status'
+import { splitOf, type MeetingStatus, type OpsStatus } from '@/lib/booking-status'
+import SplitPills from './split-pills'
 import { Skeleton } from '@/app/_components/skeleton'
 import ScopeLabel from '@/app/_components/scope-label'
 import { useIdentity } from '../identity-context'
@@ -58,7 +59,9 @@ interface OneTimeBooking extends BookingBase {
     start_time: string
     end_time: string
     meeting_time: string | null
-    status: string
+    meeting_status: MeetingStatus | null
+    is_virtual: boolean | null
+    ops_status: OpsStatus | null
     reservation_code: string | null
   }[] | null
 }
@@ -72,7 +75,9 @@ interface WeeklyBooking extends BookingBase {
     start_time: string
     end_time: string
     meeting_time: string | null
-    status: string
+    meeting_status: MeetingStatus | null
+    is_virtual: boolean | null
+    ops_status: OpsStatus | null
     reservation_code: string | null
     weekly_room_occurrences: {
         id: string
@@ -82,7 +87,9 @@ interface WeeklyBooking extends BookingBase {
         end_time: string | null
         /** Overrides the series meeting time for this date; null inherits (issue #126). */
         meeting_time: string | null
-        status: string | null
+        meeting_status: MeetingStatus | null
+        is_virtual: boolean | null
+        ops_status: OpsStatus | null
         reservation_code: string | null
         senate_type: string | null
         /** Overrides the booking's purpose for this date; null inherits (issue #55). */
@@ -106,7 +113,9 @@ interface TablingBooking extends BookingBase {
       start_time: string
       end_time: string
       meeting_time: string | null
-      status: string
+      meeting_status: MeetingStatus | null
+      is_virtual: boolean | null
+      ops_status: OpsStatus | null
       reservation_code: string | null
     }[]
   }[] | null
@@ -491,9 +500,7 @@ export default function BookingsTab() {
                       {b.hidden && (
                         <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
                       )}
-                      <span className={`hidden md:inline text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[firstSession.status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-                        {firstSession.status}
-                      </span>
+                      <SplitPills split={splitOf(firstSession)} className="hidden md:inline-flex" />
                       {!viewOnly && (
                         <>
                           <button
@@ -590,9 +597,7 @@ export default function BookingsTab() {
                       {b.hidden && (
                         <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
                       )}
-                      <span className={`hidden md:inline text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[w.status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-                        {w.status}
-                      </span>
+                      <SplitPills split={splitOf(w)} className="hidden md:inline-flex" />
                       {!viewOnly && (
                         <>
                           <button
@@ -695,9 +700,7 @@ export default function BookingsTab() {
                   <div className="space-y-2">
                     {t.tabling_sessions.map((s, i) => (
                       <div key={i} className="flex items-center gap-3 text-sm text-[#93b8d8] bg-[#0f2a4a] rounded-lg px-3 py-2">
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusPillClasses[s.status] || 'bg-[#184073] text-[#93b8d8]'}`}>
-                          {s.status}
-                        </span>
+                        <SplitPills split={splitOf(s)} size="xs" />
                         <span>{s.location}</span>
                         <span>{formatDate(s.session_date)}</span>
                         <span>{formatTime(s.start_time)} – {formatTime(s.end_time)}</span>
