@@ -1,18 +1,15 @@
 'use client'
 
 import { type FlatBooking, bookingTitle, formatTime, senateTypeBadgeColors, DEFAULT_SENATE_BADGE } from './shared'
-import { STATUS_DEFINITIONS, statusPillClasses, statusTextClasses, type BookingStatus } from '@/lib/booking-status'
+import { statusPillClasses } from '@/lib/booking-status'
 
 /**
  * One meeting in the /meetings list (issue #306).
  *
  * Leads with what a member needs to get there: when to arrive (the meeting's
  * start, not the reservation window, which is for setup and lives in the
- * detail panel), what it is, and where. The form type is gone from the face.
- *
- * Any status but Reserved carries its "what to do" line under the row, so a
- * member learns what Waitlisted or Alternate Room means where they meet it
- * rather than in a separate glossary.
+ * detail panel), what it is, and where. The form type is gone from the face,
+ * and what a status means is in the detail panel, not on the row.
  */
 export default function MeetingRow({
   booking: b,
@@ -24,8 +21,6 @@ export default function MeetingRow({
   past?: boolean
 }) {
   const cancelled = b.status === 'Cancelled'
-  const definition = STATUS_DEFINITIONS[b.status as BookingStatus]
-  const explain = !past && b.status !== 'Reserved' && definition
   const strike = cancelled ? 'line-through decoration-danger' : ''
 
   return (
@@ -57,9 +52,6 @@ export default function MeetingRow({
             </span>
           )}
         </div>
-        {explain && (
-          <p className={`mt-1 text-xs ${statusTextClasses[b.status] || 'text-fg-2'}`}>{definition.action}</p>
-        )}
       </div>
     </button>
   )
