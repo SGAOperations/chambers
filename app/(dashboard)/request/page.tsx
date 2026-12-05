@@ -390,7 +390,7 @@ export default function RequestPage() {
   if (submitted) return (
     <div className="max-w-xl">
       <h1 className="text-2xl font-bold text-fg mb-2">Request Submitted</h1>
-      <p className="text-fg-2 text-sm mb-6">Operational Affairs usually replies within 48 hours. You can follow it under My requests.</p>
+      <p className="text-fg-2 text-sm mb-6">Ops usually replies within 48 hours. Track it in My requests.</p>
       <div className="flex flex-wrap gap-3">
         <button
           onClick={resetForm}
@@ -434,7 +434,7 @@ export default function RequestPage() {
       {tab === 'programs' ? (
         <div className="space-y-4">
           <p className="text-sm text-fg-2 leading-relaxed">
-            Operational Affairs books every body&apos;s weekly room for the semester at once. Tell us whether yours should stay as it was or move, so it can be requested with the rest.
+            Ops books every weekly room for the semester at once. Tell us if yours should stay or move.
           </p>
           <CallForProgramsForm state={callState} onSubmitted={() => fetchCall().then(data => { if (data) setCallState(data) })} />
         </div>
@@ -445,9 +445,9 @@ export default function RequestPage() {
           {tab === 'room' && (
             <p className="text-sm text-fg-2">
               {weekly ? (
-                <>Requesting a weekly room for the semester. Only use this if the Comptroller or the VP of Operational Affairs asked you to. <button type="button" onClick={() => { setWeekly(false); setError('') }} className="underline underline-offset-2 hover:text-fg">Back to a one-time room</button></>
+                <>Weekly room for the semester. Only use this if Ops asked you to. <button type="button" onClick={() => { setWeekly(false); setError('') }} className="underline underline-offset-2 hover:text-fg">Back to one-time</button></>
               ) : (
-                <>Need the same room every week? <button type="button" onClick={() => { setWeekly(true); setError('') }} className="underline underline-offset-2 hover:text-fg">Request a weekly room</button></>
+                <>Same room every week? <button type="button" onClick={() => { setWeekly(true); setError('') }} className="underline underline-offset-2 hover:text-fg">Request weekly</button></>
               )}
             </p>
           )}

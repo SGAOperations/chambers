@@ -35,15 +35,15 @@ export function daysBetween(from: string, to: string): number {
 }
 
 function away(days: number): string {
-  if (days === 0) return "That's today."
-  if (days === 1) return "That's tomorrow."
-  return `That's ${days} days away.`
+  if (days === 0) return 'Today.'
+  if (days === 1) return 'Tomorrow.'
+  return `${days} days away.`
 }
 
 /** Shown under an empty date field, so the policy is there before a date is. */
 export const LEAD_TIME_HINT: Record<LeadTimeKind, string> = {
-  room: "Three weeks' notice gets a room in practice. Shorter notice can still work.",
-  tabling: "Two weeks' notice for a table to be honored; three weeks for priority.",
+  room: 'Book 3 weeks ahead to be safe.',
+  tabling: 'Book 2 weeks ahead, or 3 for priority.',
 }
 
 export function leadTimeNote(
@@ -53,23 +53,23 @@ export function leadTimeNote(
 ): { tone: LeadTimeTone; text: string } | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
   const days = daysBetween(today, date)
-  if (days < 0) return { tone: 'warn', text: 'That date has already passed.' }
+  if (days < 0) return { tone: 'warn', text: 'That date has passed.' }
 
   if (kind === 'room') {
     if (days < ROOM_LIKELY_DAYS) {
-      return { tone: 'warn', text: `${away(days)} With under ${ROOM_LIKELY_DAYS} days' notice, Ops usually can't find a room, but you can still ask.` }
+      return { tone: 'warn', text: `${away(days)} Rooms are rarely available this soon.` }
     }
     if (days < ROOM_RELIABLE_DAYS) {
-      return { tone: 'caution', text: `${away(days)} Rooms aren't guaranteed under three weeks' notice, but Ops can often find one.` }
+      return { tone: 'caution', text: `${away(days)} Not guaranteed under 3 weeks.` }
     }
-    return { tone: 'ok', text: `${away(days)} Three weeks or more, so you should get a room.` }
+    return { tone: 'ok', text: `${away(days)} Should be available.` }
   }
 
   if (days < TABLING_HONOR_DAYS) {
-    return { tone: 'warn', text: `${away(days)} Tabling needs two weeks' notice to be honored, but you can still ask.` }
+    return { tone: 'warn', text: `${away(days)} Tables need 2 weeks' notice.` }
   }
   if (days < TABLING_PRIORITY_DAYS) {
-    return { tone: 'caution', text: `${away(days)} Enough to be honored. Requests made three weeks out get priority.` }
+    return { tone: 'caution', text: `${away(days)} 3 weeks gets priority.` }
   }
-  return { tone: 'ok', text: `${away(days)} Enough notice for priority.` }
+  return { tone: 'ok', text: `${away(days)} Gets priority.` }
 }

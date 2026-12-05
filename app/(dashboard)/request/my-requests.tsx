@@ -102,7 +102,7 @@ function SlotLine({ slot, compare }: { slot: Slot; compare?: Slot }) {
       <span className={`tabular-nums ${timeDiffers ? changed : 'text-fg-2'}`}>
         {formatTime12(hm(slot.start))} – {formatTime12(hm(slot.end))}
       </span>
-      <span className={roomDiffers ? changed : 'text-fg-2'}>{slot.where || 'Any room'}</span>
+      <span className={roomDiffers ? changed : 'text-fg-2'}>{slot.where || 'No preference'}</span>
       {slot.status && (
         <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${statusPillClasses[slot.status] || 'bg-field text-fg-2'}`}>{slot.status}</span>
       )}
@@ -148,7 +148,7 @@ function RequestCard({ r }: { r: MyRequest }) {
 
           <div className={granted.length ? 'grid gap-4 sm:grid-cols-2' : ''}>
             <section>
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1.5">You asked for</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1.5">Requested</h4>
               <ul className="space-y-1">
                 {asked.map((s, i) => <SlotLine key={i} slot={s} />)}
               </ul>
@@ -158,12 +158,12 @@ function RequestCard({ r }: { r: MyRequest }) {
             </section>
             {granted.length > 0 && (
               <section>
-                <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1.5">You got</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1.5">Received</h4>
                 <ul className="space-y-1">
                   {granted.map((s, i) => <SlotLine key={i} slot={s} compare={asked.find(a => a.date === s.date) ?? (asked.length === 1 ? asked[0] : undefined)} />)}
                 </ul>
                 <Link href="/meetings" className="inline-block mt-2 text-xs font-medium text-fg-2 hover:text-fg underline underline-offset-2">
-                  See it in Meetings
+                  View in Meetings
                 </Link>
               </section>
             )}
@@ -171,13 +171,13 @@ function RequestCard({ r }: { r: MyRequest }) {
 
           {r.status === 'Fulfilled' && r.notes && (
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1">Note from Operational Affairs</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1">Ops note</h4>
               <p className="text-sm text-fg">{r.notes}</p>
             </div>
           )}
           {denial && (
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1">Why it was denied</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-fg-3 mb-1">Denial reason</h4>
               <p className="text-sm text-fg">{denial}</p>
             </div>
           )}
@@ -208,7 +208,7 @@ export default function MyRequests() {
     return () => { cancelled = true }
   }, [])
 
-  if (error) return <p className="text-sm text-danger">Couldn&apos;t load your requests. Try again in a minute.</p>
+  if (error) return <p className="text-sm text-danger">Couldn&apos;t load requests. Try again soon.</p>
   if (!requests) {
     return (
       <div className="border border-line rounded-xl bg-card divide-y divide-line animate-pulse">
@@ -222,7 +222,7 @@ export default function MyRequests() {
     )
   }
   if (requests.length === 0) {
-    return <p className="text-sm text-fg-2">You haven&apos;t made any requests yet.</p>
+    return <p className="text-sm text-fg-2">No requests yet.</p>
   }
   return (
     <ul className="border border-line rounded-xl bg-card overflow-hidden">

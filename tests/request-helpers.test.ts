@@ -14,10 +14,10 @@ describe('leadTimeNote', () => {
 
   it('reads the room policy against the date', () => {
     expect(at('2026-12-04')?.tone).toBe('warn')
-    expect(at('2026-12-06')).toMatchObject({ tone: 'warn', text: expect.stringMatching(/^That's tomorrow\./) })
-    expect(at('2026-12-10')).toEqual({ tone: 'caution', text: "That's 5 days away. Rooms aren't guaranteed under three weeks' notice, but Ops can often find one." })
+    expect(at('2026-12-06')).toMatchObject({ tone: 'warn', text: expect.stringMatching(/^Tomorrow\./) })
+    expect(at('2026-12-10')).toEqual({ tone: 'caution', text: '5 days away. Not guaranteed under 3 weeks.' })
     expect(at('2026-12-25')?.tone).toBe('caution')
-    expect(at('2026-12-26')).toEqual({ tone: 'ok', text: "That's 21 days away. Three weeks or more, so you should get a room." })
+    expect(at('2026-12-26')).toEqual({ tone: 'ok', text: '21 days away. Should be available.' })
   })
 
   it('reads the tabling policy against the date', () => {
@@ -27,7 +27,7 @@ describe('leadTimeNote', () => {
   })
 
   it('counts calendar days across the DST change', () => {
-    expect(leadTimeNote('room', '2026-11-02', '2026-10-31')?.text).toMatch(/^That's 2 days away\./)
+    expect(leadTimeNote('room', '2026-11-02', '2026-10-31')?.text).toMatch(/^2 days away\./)
   })
 })
 
