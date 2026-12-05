@@ -125,9 +125,9 @@ export default function CallForProgramsForm({
   return (
     <div className="space-y-4">
       <p className="text-sm text-fg-2">
-        Tell Operational Affairs whether to keep your body&apos;s weekly booking for next semester or change it.
+        Tell Ops whether to keep your body&apos;s weekly booking next semester or change it.
         {state.call.closes_at && <> Submissions close <span className="text-fg">{formatCallTime(state.call.closes_at)}</span>.</>}
-        {' '}Each body submits once, and a submission can&apos;t be edited afterwards.
+        {' '}Each body submits once, and you can&apos;t edit it afterwards.
       </p>
 
       {sentFor && (
@@ -239,12 +239,12 @@ export default function CallForProgramsForm({
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="flex-1 min-w-0">
-                  <label className={labelCls}>{isRange ? 'Earliest start *' : 'Start Time *'}</label>
+                  <label className={labelCls}>{isRange ? 'Earliest start *' : 'Start time *'}</label>
                   {/* Weekly slots start on the hour or the half hour (issue #163). */}
                   <TimeField interval={30} value={startTime} onChange={setStartTime} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <label className={labelCls}>{isRange ? 'Latest end *' : 'End Time *'}</label>
+                  <label className={labelCls}>{isRange ? 'Latest end *' : 'End time *'}</label>
                   <TimeField interval={15} value={endTime} onChange={setEndTime} />
                 </div>
               </div>
@@ -256,7 +256,7 @@ export default function CallForProgramsForm({
           )}
 
           <div>
-            <label className={labelCls}>Additional Comments</label>
+            <label className={labelCls}>Comments</label>
             <textarea
               placeholder="Optional"
               maxLength={MAX_COMMENTS}

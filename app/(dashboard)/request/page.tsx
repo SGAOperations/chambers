@@ -30,8 +30,8 @@ type RequestType = 'One-Time Room' | 'Weekly Room' | 'Tabling'
  */
 type Tab = 'room' | 'table' | 'programs' | 'mine'
 const TAB_LABELS: Record<Tab, string> = {
-  room: 'Book a Room',
-  table: 'Book a Table',
+  room: 'Book a room',
+  table: 'Book a table',
   programs: 'Call for Programs',
   mine: 'My requests',
 }
@@ -240,7 +240,7 @@ export default function RequestPage() {
     setError('')
 
     if (!scopeValue.body_id || !form.purpose) {
-      setError('Please fill out all required fields.')
+      setError('Fill out all required fields.')
       return
     }
 
@@ -250,25 +250,25 @@ export default function RequestPage() {
     if (needsCapacity) {
       const n = Number(form.capacity)
       if (!form.capacity.trim() || !Number.isInteger(n) || n < 1 || n > 10000) {
-        setError('Please enter the expected attendance as a whole number of people.')
+        setError('Enter the expected attendance as a whole number.')
         return
       }
     }
 
     if (scopeValue.scope === 'divisional' && !scopeValue.division) {
-      setError('Please select a division.')
+      setError('Select a division.')
       return
     }
 
     if (scopeValue.scope === 'multi' && scopeValue.body_ids.filter(id => id !== scopeValue.body_id).length === 0) {
-      setError('Select at least one other body for a multi-body request.')
+      setError('Select at least one other body.')
       return
     }
 
     if (type === 'One-Time Room') {
       for (const s of oneTimeSessions) {
         if (!s.session_date || !s.start_time || !s.end_time) {
-          setError('Please fill out all session fields.')
+          setError('Fill out every session.')
           return
         }
       }
@@ -276,7 +276,7 @@ export default function RequestPage() {
         const minDate = getMinDate(minDaysRoom)
         for (const s of oneTimeSessions) {
           if (s.session_date < minDate) {
-            setError(`Room bookings require at least ${minDaysRoom} day${minDaysRoom === 1 ? '' : 's'} advance notice. Please select a date of ${minDate} or later.`)
+            setError(`Rooms need at least ${minDaysRoom} day${minDaysRoom === 1 ? '' : 's'} notice. Pick ${minDate} or later.`)
             return
           }
         }
@@ -284,7 +284,7 @@ export default function RequestPage() {
     }
 
     if (type === 'Weekly Room' && (!form.start_date || !form.end_date)) {
-      setError('Please select start and end dates.')
+      setError('Select a start and end date.')
       return
     }
 
@@ -298,7 +298,7 @@ export default function RequestPage() {
     if (type === 'Weekly Room' && minDaysRoom > 0 && form.start_date) {
       const minDate = getMinDate(minDaysRoom)
       if (form.start_date < minDate) {
-        setError(`Room bookings require at least ${minDaysRoom} day${minDaysRoom === 1 ? '' : 's'} advance notice. Please select a start date of ${minDate} or later.`)
+        setError(`Rooms need at least ${minDaysRoom} day${minDaysRoom === 1 ? '' : 's'} notice. Pick a start date of ${minDate} or later.`)
         return
       }
     }
@@ -306,7 +306,7 @@ export default function RequestPage() {
     if (type === 'Tabling') {
       for (const s of sessions) {
         if (!s.session_date || !s.start_time || !s.end_time) {
-          setError('Please fill out all session fields.')
+          setError('Fill out every session.')
           return
         }
       }
@@ -327,7 +327,7 @@ export default function RequestPage() {
         const minDate = getMinDate(minDaysTabling)
         for (const s of sessions) {
           if (s.session_date < minDate) {
-            setError(`Tabling bookings require at least ${minDaysTabling} day${minDaysTabling === 1 ? '' : 's'} advance notice. Please select a date of ${minDate} or later.`)
+            setError(`Tabling needs at least ${minDaysTabling} day${minDaysTabling === 1 ? '' : 's'} notice. Pick ${minDate} or later.`)
             return
           }
         }
@@ -390,14 +390,14 @@ export default function RequestPage() {
 
   if (submitted) return (
     <div className="max-w-xl">
-      <h1 className="text-2xl font-bold text-fg mb-2">Request Submitted</h1>
+      <h1 className="text-2xl font-bold text-fg mb-2">Request sent</h1>
       <p className="text-fg-2 text-sm mb-6">Ops usually replies within 48 hours. Track it in My requests.</p>
       <div className="flex flex-wrap gap-3">
         <button
           onClick={resetForm}
           className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors"
         >
-          Submit Another Request
+          Make another request
         </button>
         <button
           onClick={() => { resetForm(); setTab('mine') }}
@@ -413,7 +413,7 @@ export default function RequestPage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <h1 className="text-2xl font-bold text-fg">Request a Booking</h1>
+      <h1 className="text-2xl font-bold text-fg">Request a booking</h1>
 
       {/* Horizontally scrollable so every tab stays reachable on a phone (issue #24). */}
       <div role="tablist" className="flex gap-1 border-b border-line overflow-x-auto overflow-y-hidden">
@@ -487,7 +487,7 @@ export default function RequestPage() {
               */}
               {needsCapacity && (
                 <div>
-                  <label className={labelCls}>Expected Attendance *</label>
+                  <label className={labelCls}>Expected attendance *</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -509,7 +509,7 @@ export default function RequestPage() {
                     onClick={() => setOneTimeSessions(prev => [...prev, emptyOneTimeSession()])}
                     className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                   >
-                    + Add Session
+                    + Add session
                   </button>
                 </div>
 
@@ -528,7 +528,7 @@ export default function RequestPage() {
                     </div>
                     <div>
                       <div className="flex items-end justify-between gap-3 mb-1">
-                        <label className={`${labelCls} mb-0`} htmlFor={`ot-room-${i}`}>Preferred Room</label>
+                        <label className={`${labelCls} mb-0`} htmlFor={`ot-room-${i}`}>Preferred room</label>
                         <button
                           type="button"
                           onClick={() => setPickerFor(i)}
@@ -543,7 +543,7 @@ export default function RequestPage() {
                       {s.room_source && (
                         <p className="text-[11px] text-fg-3 mt-1">
                           Picked from {SOURCE_LABEL[s.room_source]}
-                          {s.room_source === 'registrar' ? ' · Operational Affairs will ask the Registrar for it' : ''}
+                          {s.room_source === 'registrar' ? ' · Ops will ask the Registrar for it' : ''}
                         </p>
                       )}
                     </div>
@@ -554,11 +554,11 @@ export default function RequestPage() {
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 min-w-0">
-                        <label className={labelCls}>Start Time *</label>
+                        <label className={labelCls}>Start time *</label>
                         <TimeField value={s.start_time} onChange={v => updateOneTimeSession(i, 'start_time', v)} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <label className={labelCls}>End Time *</label>
+                        <label className={labelCls}>End time *</label>
                         <TimeField value={s.end_time} onChange={v => updateOneTimeSession(i, 'end_time', v)} />
                       </div>
                     </div>
@@ -571,23 +571,23 @@ export default function RequestPage() {
             {type === 'Weekly Room' && (
               <>
                 <div>
-                  <label className={labelCls}>Preferred Room</label>
+                  <label className={labelCls}>Preferred room</label>
                   <input type="text" placeholder="Optional" value={form.room_name} onChange={e => setForm({ ...form, room_name: e.target.value })} className={inputCls} />
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1 min-w-0">
-                    <label className={labelCls}>Start Date *</label>
+                    <label className={labelCls}>Start date *</label>
                     <DateField value={form.start_date} min={minDaysRoom > 0 ? getMinDate(minDaysRoom) : undefined} onChange={v => setForm({ ...form, start_date: v })} />
                     <LeadTime kind="room" date={form.start_date} today={today} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <label className={labelCls}>End Date *</label>
+                    <label className={labelCls}>End date *</label>
                     <DateField value={form.end_date} min={minDaysRoom > 0 ? getMinDate(minDaysRoom) : undefined} onChange={v => setForm({ ...form, end_date: v })} />
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1 min-w-0">
-                    <label className={labelCls}>Start Time *</label>
+                    <label className={labelCls}>Start time *</label>
                     {/* Half hours only: a weekly slot is scheduled against a grid
                         of them, so an in-between start cannot be granted as asked
                         (issue #163). The end time keeps the finer steps. */}
@@ -595,7 +595,7 @@ export default function RequestPage() {
                     <p className="text-xs text-fg-3 mt-1">Weekly bookings start on the hour or the half hour.</p>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <label className={labelCls}>End Time *</label>
+                    <label className={labelCls}>End time *</label>
                     <TimeField value={form.end_time} onChange={v => setForm({ ...form, end_time: v })} />
                   </div>
                 </div>
@@ -611,7 +611,7 @@ export default function RequestPage() {
                     onClick={() => setSessions(prev => [...prev, emptySession()])}
                     className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                   >
-                    + Add Session
+                    + Add session
                   </button>
                 </div>
 
@@ -633,7 +633,7 @@ export default function RequestPage() {
                         since Auto-Request (#226) puts it straight into the email
                         CSC reserves from -- see LOCATION_REQUIRED_ERROR. */}
                     <div>
-                      <label className={labelCls}>Preferred Location *</label>
+                      <label className={labelCls}>Preferred location *</label>
                       <input
                         type="text"
                         placeholder="e.g. Curry Crossroads"
@@ -651,7 +651,7 @@ export default function RequestPage() {
                     </div>
 
                     <div>
-                      <label className={labelCls}>Number of Tables *</label>
+                      <label className={labelCls}>Tables *</label>
                       <input
                         type="number"
                         inputMode="numeric"
@@ -665,11 +665,11 @@ export default function RequestPage() {
 
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 min-w-0">
-                        <label className={labelCls}>Start Time *</label>
+                        <label className={labelCls}>Start time *</label>
                         <TimeField value={s.start_time} onChange={v => updateSession(i, 'start_time', v)} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <label className={labelCls}>End Time *</label>
+                        <label className={labelCls}>End time *</label>
                         <TimeField value={s.end_time} onChange={v => updateSession(i, 'end_time', v)} />
                       </div>
                     </div>
@@ -679,7 +679,7 @@ export default function RequestPage() {
             )}
 
             <div>
-              <label className={labelCls}>Additional Notes</label>
+              <label className={labelCls}>Notes</label>
               <textarea
                 placeholder="Optional"
                 value={form.notes}
@@ -697,7 +697,7 @@ export default function RequestPage() {
             disabled={submitting}
             className="px-6 py-2.5 bg-brand hover:bg-brand-hover hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
           >
-            {submitting ? 'Submitting...' : 'Submit Request'}
+            {submitting ? 'Submitting...' : 'Submit request'}
           </button>
           <p className="text-xs text-fg-3">
             Questions? <a href={`mailto:${OPS_EMAIL}`} className="underline underline-offset-2 hover:text-fg">{OPS_EMAIL}</a>

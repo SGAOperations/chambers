@@ -106,8 +106,8 @@ export default function SpacesPage() {
   return (
     <div className="flex flex-col gap-5 h-full min-h-0">
       <div className="flex-shrink-0">
-        <h1 className="text-2xl font-bold text-fg">Browse Rooms</h1>
-        <p className="text-sm text-fg-2 mt-1">Viewing only. Request a room through Request a Booking.</p>
+        <h1 className="text-2xl font-bold text-fg">Browse rooms</h1>
+        <p className="text-sm text-fg-2 mt-1">To book a room, use Request a booking.</p>
       </div>
 
       <div className="flex-shrink-0 rounded-xl border border-line bg-surface p-4">
@@ -172,7 +172,7 @@ export default function SpacesPage() {
             </p>
             <SpaceTimeline groups={visible} nowMinute={nowMinute} />
             <p className="text-xs text-fg-3 pb-2">
-              Registrar rooms come from 25Live&apos;s public view, refreshed every few minutes. One that looks free can still be held for something 25Live does not show publicly, so confirm with Operational Affairs before you book or plan around it.
+              Registrar rooms come from 25Live&apos;s public view, which updates every few minutes. A room that looks free may still be held, so check with Ops before you plan around it.
             </p>
           </div>
         )}

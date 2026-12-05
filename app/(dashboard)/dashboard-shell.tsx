@@ -16,9 +16,9 @@ import { canWriteAdmin, isManagementRole } from '@/lib/admin-roles'
 
 function getGreeting() {
   const hour = new Date().getHours()
-  if (hour < 12) return 'Good Morning'
-  if (hour < 18) return 'Good Afternoon'
-  return 'Good Evening'
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
 }
 
 export default function DashboardShell({
@@ -311,7 +311,7 @@ export default function DashboardShell({
           <div className="flex flex-col gap-1 px-3 py-4 flex-1">
             {navLink('/meetings', 'Meetings')}
             {navLink('/sga-spaces', 'SGA Spaces')}
-            {browseEnabled && navLink('/browse', 'Browse Rooms')}
+            {browseEnabled && navLink('/browse', 'Browse rooms')}
             {/*
               Bookings is the one admin link a view-only admin gets (issue
               #217), so the other two drop the "is an admin" half of their
@@ -319,7 +319,7 @@ export default function DashboardShell({
               Leadership, and Events if they are IEMS -- those are their own
               grants and have nothing to do with the admin tier.
             */}
-            {(isLeadership || (isAdmin && canWriteAdmin(adminRole))) && navLink('/request', 'Request a Booking')}
+            {(isLeadership || (isAdmin && canWriteAdmin(adminRole))) && navLink('/request', 'Request a booking')}
             {(isIEMS || (isAdmin && canWriteAdmin(adminRole))) && navLink('/events', 'Events')}
             {isAdmin && navLink('/bookings', 'Bookings')}
             {isAdmin && isManagementRole(adminRole) && navLink('/management', 'Management')}
@@ -330,7 +330,7 @@ export default function DashboardShell({
             {isAdmin && counts.total > 0 && (
               <div className="relative group z-50">
                 <div className="flex items-center justify-between px-4 py-2 cursor-default">
-                  <span className="text-xs text-slate-500">Pending Actions</span>
+                  <span className="text-xs text-slate-500">Pending actions</span>
                   <span className={paBadgeClass(counts.severity, totalIsIdle)}>{counts.total}</span>
                 </div>
                 <div className="absolute left-0 bottom-full z-50 hidden pb-2 group-hover:block group-focus-within:block">

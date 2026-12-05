@@ -19,28 +19,28 @@ export default function LegalPage() {
 
         <div className="space-y-6">
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">What We Collect</h2>
+            <h2 className="text-fg font-medium text-base">What we collect</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               Chambers collects only the information necessary to operate the SGA room reservation system: your name and Northeastern email address provided at onboarding, your SGA body memberships and administrative roles, a history of your room reservation requests and their statuses, and session activity timestamps used for idle-session security enforcement.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">How We Use It</h2>
+            <h2 className="text-fg font-medium text-base">How we use it</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               Your information is used exclusively to facilitate room reservations for SGA activities, send booking status notifications via Slack, and enforce role-based access controls within the platform. We do not use your data for advertising, analytics sold to third parties, or any purpose unrelated to SGA operations.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Storage &amp; Infrastructure</h2>
+            <h2 className="text-fg font-medium text-base">Storage and infrastructure</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               Data is stored on Supabase, a cloud database provider hosted in the United States. Slack is used for booking notifications. Beyond these infrastructure services, your data is not shared with or sold to any third parties.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Retention &amp; Deletion</h2>
+            <h2 className="text-fg font-medium text-base">Retention and deletion</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               Your account data is retained for as long as your SGA membership is active, and for a reasonable period thereafter for recordkeeping purposes. To request deletion of your data, contact the Vice President of Operational Affairs via Slack.
             </p>
@@ -64,21 +64,21 @@ export default function LegalPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Acceptable Use</h2>
+            <h2 className="text-fg font-medium text-base">Acceptable use</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               Chambers may only be used for legitimate SGA room reservations. Abuse of the booking system — including making reservations for non-SGA purposes, submitting false booking information, or exploiting the platform in any unintended way — is prohibited and may result in immediate access revocation.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Account Security</h2>
+            <h2 className="text-fg font-medium text-base">Account security</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               You are responsible for maintaining the confidentiality of your credentials. Do not share your password or allow others to access your account. Report any suspected unauthorized access to an administrator immediately.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Accurate Information</h2>
+            <h2 className="text-fg font-medium text-base">Accurate information</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
               You agree to provide accurate and complete information when creating bookings and maintaining your account profile. Knowingly submitting false information is a violation of these terms.
             </p>

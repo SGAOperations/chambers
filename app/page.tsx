@@ -220,7 +220,7 @@ export default async function LandingPage() {
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-10">
         {!data ? (
           <p className="text-danger text-sm bg-danger-bg/60 border border-danger/30 rounded-lg px-4 py-3">
-            Chambers couldn&apos;t load the meeting schedule just now. Please try again in a minute.
+            Couldn&apos;t load the schedule. Try again in a minute.
           </p>
         ) : (
           <>

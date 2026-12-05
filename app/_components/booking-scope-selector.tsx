@@ -40,12 +40,12 @@ const SCOPE_OPTIONS: { value: BookingScope; label: string; hint: string }[] = [
   {
     value: 'divisional',
     label: 'Divisional',
-    hint: 'Everyone in the division sees it; their leadership can manage it.',
+    hint: 'Everyone in the division sees it. Its leaders can manage it.',
   },
   {
     value: 'multi',
     label: 'Multiple bodies',
-    hint: 'Only the chosen bodies see it; leadership of any of them can manage it.',
+    hint: 'Only the chosen bodies see it. Leaders of any of them can manage it.',
   },
 ]
 
@@ -143,7 +143,7 @@ export default function BookingScopeSelector({
         <p className="mt-1 text-xs text-fg-3">
           {SCOPE_OPTIONS.find(o => o.value === value.scope)?.hint}
           {value.scope === 'divisional' && !canGoDivisional && (
-            <span className="text-danger"> You do not hold Leadership in any division.</span>
+            <span className="text-danger"> You aren&apos;t a leader in any division.</span>
           )}
         </p>
       </div>
@@ -156,7 +156,7 @@ export default function BookingScopeSelector({
           disabled={disabled}
           className={inputCls}
         >
-          <option value="">Select Body</option>
+          <option value="">Select a body</option>
           {ownerBodies.map(b => (
             <option key={b.id} value={b.id}>
               {b.name}
@@ -174,7 +174,7 @@ export default function BookingScopeSelector({
             disabled={disabled || !canGoDivisional}
             className={inputCls}
           >
-            <option value="">Select Division</option>
+            <option value="">Select a division</option>
             {allowedDivisions.map(d => (
               <option key={d} value={d}>
                 {d}
