@@ -1,9 +1,9 @@
 'use client'
 
 import {
-  joinStatus,
   MEETING_STATUSES,
   OPS_STATUSES,
+  publicStatus,
   statusPillClasses,
   type MeetingStatus,
   type OpsStatus,
@@ -18,8 +18,9 @@ import {
  * With `inherited` (one week of a weekly series), each control also offers the
  * series' value, stored as null so the week keeps following the series.
  *
- * The pill underneath is the single status the rest of Chambers still shows
- * (lib/booking-status.ts joinStatus), so an admin can see what members will.
+ * The pill underneath is what members are shown for it (lib/booking-status.ts
+ * publicStatus): My Rooms, the display screens, reminders and emails. It is not
+ * the admin weekly grid's colour, which ranks the room first.
  */
 
 export const DEFAULT_SPLIT: SplitColumns = { meeting_status: 'Scheduled', is_virtual: false, ops_status: 'Reserved' }
@@ -57,7 +58,7 @@ export default function StatusSplitFields({ value, onChange, inherited, labelCls
         ops_status: value.ops_status ?? inherited.ops_status,
       }
     : value
-  const shown = joinStatus({
+  const shown = publicStatus({
     meetingStatus: resolved.meeting_status,
     isVirtual: resolved.is_virtual,
     opsStatus: resolved.ops_status,
@@ -121,7 +122,7 @@ export default function StatusSplitFields({ value, onChange, inherited, labelCls
       </div>
       {shown && (
         <p className="text-xs text-[#93b8d8]">
-          Shows as{' '}
+          Members see{' '}
           <span className={`font-semibold px-2 py-0.5 rounded-full ${statusPillClasses[shown] ?? 'bg-[#0f2a4a] text-[#93b8d8]'}`}>
             {shown}
           </span>
