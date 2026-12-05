@@ -1,9 +1,9 @@
 import { db } from '@/lib/db/data-api'
 import { redirect } from 'next/navigation'
 import { getAuthedUser } from '@/lib/auth'
-import { fetchMyRooms } from '@/lib/my-rooms-data'
-import { flattenMyRooms, todayInAppZone, type MyRoomsResponse } from './shared'
-import MyRoomsClient from './meetings-client'
+import { PAST_DAYS, fetchMyRooms } from '@/lib/my-rooms-data'
+import { addDays, flattenMyRooms, todayInAppZone, type MyRoomsResponse } from './shared'
+import MeetingsClient from './meetings-client'
 
 /**
  * Reads this user's bookings while rendering the document, flattens them, and
@@ -29,14 +29,16 @@ export default async function MyRoomsPage() {
   const user = await getAuthedUser(supabase)
   if (!user) redirect('/?signed_out=1')
 
-  const data = (await fetchMyRooms(supabase, user)) as unknown as MyRoomsResponse
+  const data = (await fetchMyRooms(supabase, user, { pastDays: PAST_DAYS })) as unknown as MyRoomsResponse
   const today = todayInAppZone()
+  const pastSince = addDays(today, -PAST_DAYS)
 
   return (
-    <MyRoomsClient
-      initialBookings={flattenMyRooms(data, today)}
+    <MeetingsClient
+      initialBookings={flattenMyRooms(data, today, { pastSince })}
       initialSenateTypePreferences={data.senateTypePreferences ?? {}}
       today={today}
+      pastSince={pastSince}
     />
   )
 }

@@ -149,12 +149,6 @@ export function dayDiff(from: string, to: string): number {
   return (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000
 }
 
-/** True when `dateStr` falls in the window [today, today + days). */
-export function isWithinDays(dateStr: string, days: number, today: string): boolean {
-  const diff = dayDiff(today, dateStr)
-  return diff >= 0 && diff < days
-}
-
 export function formatTime(time: string) {
   const [h, m] = time.split(':')
   const hour = parseInt(h)
@@ -162,6 +156,40 @@ export function formatTime(time: string) {
   const displayHour = hour % 12 || 12
   return `${displayHour}:${m} ${ampm}`
 }
+
+/** 'YYYY-MM-DD' plus `days`, on the calendar. */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+
+/** "Today", "Tomorrow", "Yesterday", or the weekday, for a day heading. */
+export function relativeDay(date: string, today: string): string | null {
+  const diff = dayDiff(today, date)
+  if (diff === 0) return 'Today'
+  if (diff === 1) return 'Tomorrow'
+  if (diff === -1) return 'Yesterday'
+  return null
+}
+
+/** A long date for a day heading: "Friday, December 5". */
+export function formatLongDate(date: string) {
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric'
+  })
+}
+
+/**
+ * The status filter's choices (issue #306): what a member wants to find, not
+ * every status value in the data. "All" is the default and lists everything.
+ */
+export const MEMBER_FILTERS = {
+  All: () => true,
+  'Changed': (s: string) => s === 'Alternate Room' || s === 'Alternate Time' || s === 'Alternate Room and Time' || s === 'Virtual',
+  'Not confirmed': (s: string) => s === 'Waitlisted' || s === 'Tentative' || s === 'Unavailable',
+  'Cancelled': (s: string) => s === 'Cancelled',
+} satisfies Record<string, (status: string) => boolean>
+export type MemberFilter = keyof typeof MEMBER_FILTERS
 
 export function formatDate(date: string) {
   return new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
@@ -186,7 +214,11 @@ function rowSplit(row: Record<string, unknown>, series?: Record<string, unknown>
   return { status: publicStatus(split) ?? 'Reserved', split }
 }
 
-export function flattenMyRooms(data: MyRoomsResponse, today: string): FlatBooking[] {
+export function flattenMyRooms(
+  data: MyRoomsResponse,
+  today: string,
+  opts: { pastSince?: string } = {}
+): FlatBooking[] {
     const flat: FlatBooking[] = []
 
     for (const b of data.oneTimeBookings || []) {
@@ -289,5 +321,7 @@ export function flattenMyRooms(data: MyRoomsResponse, today: string): FlatBookin
   // `today` is supplied rather than read from the clock so the server and the
   // hydrating client filter against the same boundary. Both sides are
   // 'YYYY-MM-DD', so lexicographic comparison is chronological comparison.
-  return flat.filter(b => b.date >= today)
+  // /meetings asks for rows back to `pastSince` as well, for its Past section.
+  const from = opts.pastSince && opts.pastSince < today ? opts.pastSince : today
+  return flat.filter(b => b.date >= from)
 }
