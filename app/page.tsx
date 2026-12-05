@@ -155,7 +155,6 @@ function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now
           )}
           <StatusPill split={meeting.split} />
         </div>
-        {meeting.purpose && !cancelled && <p className="text-sm text-fg-2 mt-0.5">{meeting.purpose}</p>}
         <p className={`text-sm mt-0.5 ${cancelled ? 'text-fg-2 line-through decoration-danger' : 'text-fg-2'}`}>
           {virtual ? 'Online' : meeting.roomName || 'Room to be confirmed'}
         </p>
@@ -174,10 +173,7 @@ function CommitteeCard({ committee, today }: { committee: DirectoryCommittee; to
   const next = committee.next
   return (
     <li className="bg-card border border-line rounded-xl p-4 flex flex-col gap-2">
-      <div>
-        <p className="font-semibold text-fg">{committee.name}</p>
-        <p className="text-xs text-fg-3">{committee.division}</p>
-      </div>
+      <p className="font-semibold text-fg">{committee.name}</p>
       {committee.standing.length ? (
         <ul className="space-y-0.5">
           {committee.standing.map((s, i) => (
@@ -278,10 +274,7 @@ export default async function LandingPage() {
             </section>
 
             <section aria-labelledby="committees-heading" className="space-y-4">
-              <div>
-                <h2 id="committees-heading" className="text-fg font-semibold text-lg">Committees</h2>
-                <p className="text-sm text-fg-2">When and where each SGA committee meets.</p>
-              </div>
+              <h2 id="committees-heading" className="text-fg font-semibold text-lg">Committees</h2>
               {data.committees.length ? (
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {data.committees.map(c => (
