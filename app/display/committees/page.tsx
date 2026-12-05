@@ -620,7 +620,7 @@ function CommitteeDisplayContent() {
       ) : (
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-16">
           <p className="text-[min(5vw,8.89vh)] font-semibold text-fg-2 text-center">Nothing scheduled</p>
-          <p className="text-[min(1.88vw,3.33vh)] text-fg-3 text-center mt-[3vh]">Nothing in the next two weeks</p>
+          <p className="text-[min(1.88vw,3.33vh)] text-fg-3 text-center mt-[3vh]">Nothing in the next 2 weeks</p>
         </div>
       )}
 

@@ -261,7 +261,7 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
   if (loading) {
     return (
       <div className={`h-screen w-screen flex items-center justify-center bg-shell ${spaceGrotesk.className}`}>
-        <p className="text-fg-2 text-xl">Loading...</p>
+        <p className="text-fg-2 text-xl">Loading…</p>
       </div>
     )
   }
@@ -400,7 +400,7 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
             )}
             {nextBooking && (
               <div className={!isBlackedOut && isOccupied ? 'mt-6 border-t border-white/10 pt-6' : ''}>
-                <p className="text-xs font-medium text-fg-3 uppercase tracking-widest">Next:</p>
+                <p className="text-xs font-medium text-fg-3 uppercase tracking-widest">Next</p>
                 <p className="text-lg text-fg-2">{nextBooking.title}</p>
                 <p className="text-sm text-fg-3">
                   {formatTimeRange(nextBooking.start_time, nextBooking.end_time)}
@@ -417,7 +417,7 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
             )}
             {upcomingBookings.length > 0 && (
               <div className="mt-6 border-t border-white/10 pt-6">
-                <p className="text-xs font-medium text-fg-3 uppercase tracking-widest">Upcoming:</p>
+                <p className="text-xs font-medium text-fg-3 uppercase tracking-widest">Upcoming</p>
                 {upcomingBookings.map((b) => (
                   <div key={b.id} className="mt-4">
                     <p className="text-lg text-fg-2">{b.title}</p>
@@ -451,7 +451,7 @@ export default function DisplayPage({ params }: { params: Promise<{ spaceId: str
     <Suspense
       fallback={
         <div className={`h-screen w-screen flex items-center justify-center bg-shell ${spaceGrotesk.className}`}>
-          <p className="text-fg-2 text-xl">Loading...</p>
+          <p className="text-fg-2 text-xl">Loading…</p>
         </div>
       }
     >
