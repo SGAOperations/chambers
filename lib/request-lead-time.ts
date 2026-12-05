@@ -54,7 +54,7 @@ export function leadTimeNote(
   if (days < 0) return { tone: 'warn', text: 'This date is in the past.' }
 
   if (kind === 'room') {
-    if (days < ROOM_LIKELY_DAYS) return { tone: 'warn', text: "This is very short notice. We may not be able to find a room." }
+    if (days < ROOM_LIKELY_DAYS) return { tone: 'warn', text: "We may not be able to book this date. Consider booking farther ahead." }
     if (days < ROOM_RELIABLE_DAYS) return { tone: 'caution', text: "Rooms aren't guaranteed with less than 3 weeks notice." }
     return null
   }
