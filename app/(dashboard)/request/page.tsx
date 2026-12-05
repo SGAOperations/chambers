@@ -105,13 +105,14 @@ const LEAD_TONE = {
 } as const
 
 /**
- * The lead-time policy, under the date it applies to (issue #307): a standing
- * hint until a date is picked, then what the policy means for that date.
+ * The lead-time policy, under the date it applies to (issue #307): a hint
+ * until a date is picked, then a warning only if the date is short notice.
  * Never blocks.
  */
 function LeadTime({ kind, date, today }: { kind: LeadTimeKind; date: string; today: string }) {
+  if (!date) return <p className="text-xs mt-1.5 text-fg-3">{LEAD_TIME_HINT[kind]}</p>
   const note = leadTimeNote(kind, date, today)
-  if (!note) return <p className="text-xs mt-1.5 text-fg-3">{LEAD_TIME_HINT[kind]}</p>
+  if (!note) return null
   return <p aria-live="polite" className={`text-xs mt-1.5 ${LEAD_TONE[note.tone]}`}>{note.text}</p>
 }
 

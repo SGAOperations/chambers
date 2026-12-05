@@ -12,22 +12,23 @@ describe('leadTimeNote', () => {
     expect(at('')).toBeNull()
   })
 
-  it('reads the room policy against the date', () => {
-    expect(at('2026-12-04')?.tone).toBe('warn')
-    expect(at('2026-12-06')).toMatchObject({ tone: 'warn', text: expect.stringMatching(/^Tomorrow\./) })
-    expect(at('2026-12-10')).toEqual({ tone: 'caution', text: '5 days away. Not guaranteed under 3 weeks.' })
+  it('warns only when a room date is short notice', () => {
+    expect(at('2026-12-04')).toEqual({ tone: 'warn', text: 'This date is in the past.' })
+    expect(at('2026-12-06')?.tone).toBe('warn')
+    expect(at('2026-12-10')).toEqual({ tone: 'caution', text: "Rooms aren't guaranteed with less than 3 weeks notice." })
     expect(at('2026-12-25')?.tone).toBe('caution')
-    expect(at('2026-12-26')).toEqual({ tone: 'ok', text: '21 days away. Should be available.' })
+    expect(at('2026-12-26')).toBeNull()
   })
 
   it('reads the tabling policy against the date', () => {
     expect(at('2026-12-18', 'tabling')?.tone).toBe('warn')
     expect(at('2026-12-19', 'tabling')?.tone).toBe('caution')
-    expect(at('2026-12-26', 'tabling')?.tone).toBe('ok')
+    expect(at('2026-12-26', 'tabling')).toBeNull()
   })
 
   it('counts calendar days across the DST change', () => {
-    expect(leadTimeNote('room', '2026-11-02', '2026-10-31')?.text).toMatch(/^2 days away\./)
+    expect(leadTimeNote('room', '2026-11-02', '2026-10-31')?.tone).toBe('warn')
+    expect(leadTimeNote('room', '2026-11-21', '2026-10-31')).toBeNull()
   })
 })
 
