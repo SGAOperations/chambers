@@ -31,6 +31,13 @@ import { notifyRemovedSeats } from './seat-removal'
 let client: ReturnType<typeof createSgauthClient> | null = null
 function sgauthClient() {
   client ??= createSgauthClient({
+    // The SDK's default is 3 s. A new serverless instance starts with an empty
+    // session cache, so its first lookup has nothing stale to fall back on: if
+    // SGAuth is slow to answer (its own cold start), the SDK reports a timeout
+    // and returns null, and the API route answers 401 to a signed-in user. The
+    // page then sits empty until a refresh lands on a warm instance. 10 s is
+    // the SDK's maximum, and still well inside a function's time limit.
+    timeoutMs: 10_000,
     onError: ({ kind, status, servedStale }) =>
       console.warn('sgauth upstream failure', { kind, status, servedStale }),
   })
