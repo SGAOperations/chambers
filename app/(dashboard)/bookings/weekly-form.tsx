@@ -98,16 +98,16 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
 
   const handleSubmit = async () => {
     if (!semesterId) {
-      setError('Please select a semester.')
+      setError('Select a semester.')
       return
     }
     if (!scopeValue.body_id || !form.purpose || !form.room_name || !form.start_date || !form.end_date || !form.start_time || !form.end_time) {
-      setError('Please fill out all required fields.')
+      setError('Fill in all required fields.')
       return
     }
 
     if (scopeValue.scope === 'divisional' && !scopeValue.division) {
-      setError('Please select a division.')
+      setError('Select a division.')
       return
     }
 
@@ -151,7 +151,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
             onChange={e => setSemesterId(e.target.value)}
             className={inputCls}
           >
-            <option value="">Select Semester</option>
+            <option value="">Select a semester</option>
             {semesters.map(sem => (
               <option key={sem.id} value={sem.id}>{sem.name}{sem.is_active ? ' (Active)' : ''}</option>
             ))}
@@ -171,7 +171,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
         <label className={labelCls}>Purpose *</label>
         <input
           type="text"
-          placeholder="e.g. Weekly Meeting"
+          placeholder="e.g. Weekly meeting"
           value={form.purpose}
           onChange={e => setForm({ ...form, purpose: e.target.value })}
           className={inputCls}
@@ -179,7 +179,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
       </div>
 
       <div>
-        <label className={labelCls}>Room Name *</label>
+        <label className={labelCls}>Room *</label>
         <input
           type="text"
           placeholder="e.g. Curry 318"
@@ -191,22 +191,22 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
 
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className={labelCls}>Start Date *</label>
+          <label className={labelCls}>Start date *</label>
           <DateField value={form.start_date} onChange={v => setForm({ ...form, start_date: v })} />
         </div>
         <div className="flex-1">
-          <label className={labelCls}>End Date *</label>
+          <label className={labelCls}>End date *</label>
           <DateField value={form.end_date} onChange={v => setForm({ ...form, end_date: v })} />
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 min-w-0">
-          <label className={labelCls}>Start Time *</label>
+          <label className={labelCls}>Start time *</label>
           <TimePicker value={form.start_time} onChange={v => setForm({ ...form, start_time: v })} />
         </div>
         <div className="flex-1 min-w-0">
-          <label className={labelCls}>End Time *</label>
+          <label className={labelCls}>End time *</label>
           <TimePicker value={form.end_time} onChange={v => setForm({ ...form, end_time: v })} />
         </div>
       </div>
@@ -222,7 +222,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
         issue #24 had to unpick on mobile.
       */}
       <div>
-        <label className={labelCls}>Meeting Time</label>
+        <label className={labelCls}>Meeting time</label>
         <div className="sm:w-1/2 sm:pr-1.5">
           <TimePicker
             value={form.meeting_time || form.start_time}
@@ -235,7 +235,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
       </div>
 
       <div>
-        <label className={labelCls}>Reservation Code</label>
+        <label className={labelCls}>Reservation code</label>
         <input
           type="text"
           placeholder="Optional"
@@ -261,7 +261,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
           disabled={saving}
           className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
-          {saving ? 'Saving...' : 'Create Booking'}
+          {saving ? 'Saving...' : 'Create booking'}
         </button>
         <button
           onClick={onClose}
@@ -275,13 +275,13 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
       <div className="w-96 shrink-0">
         <div className="rounded-xl border border-line bg-surface p-4 h-full">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Open Requests</p>
+            <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Open requests</p>
             <select
               value={requestTypeFilter}
               onChange={e => setRequestTypeFilter(e.target.value as 'all' | BookingScope)}
               className="text-xs bg-[#0a1f38] border border-line rounded-lg px-2 py-1 text-fg-2 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
             >
-              <option value="all">All Types</option>
+              <option value="all">All types</option>
               <option value="single">Single Body</option>
               <option value="divisional">Divisional</option>
               <option value="multi">Multi-Body</option>

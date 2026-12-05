@@ -154,7 +154,7 @@ export default function EventFormsSection() {
 
   return (
     <div>
-      <h2 className="text-sm font-semibold text-fg mb-1">Saved Event Forms</h2>
+      <h2 className="text-sm font-semibold text-fg mb-1">Saved event forms</h2>
       <p className="text-xs text-fg-3 mb-4">
         Extra tracking forms the Events tab offers when adding one to an event, so a deadline used
         over and over is picked rather than retyped. A deadline is whole days before the event.

@@ -127,7 +127,7 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
 
   if (sentCount !== null) {
     return (
-      <BookingModal title="Cancellation Request Sent" onClose={onClose}>
+      <BookingModal title="Cancellation request sent" onClose={onClose}>
         <div className="space-y-4">
           <p className="text-sm text-fg">
             Sent {sentCount} reservation{sentCount === 1 ? '' : 's'} to <span className="font-medium">{recipient}</span>
@@ -158,13 +158,12 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <BookingModal title="Auto-Cancel — Request CSC Cancellation" onClose={onClose}>
+    <BookingModal title="Ask CSC to cancel" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-sm text-fg-2">
           Every upcoming booking marked <span className="text-caution font-medium">Pending Cancellation</span> is listed below,
-          apart from any whose cancellation request was dismissed.
-          Tick the ones to include; CSC gets a single request with the date, time and reservation code of each,
-          and each booking then takes the status its cancellation asked for —
+          except ones whose cancellation request was dismissed. Tick the ones to include. CSC gets one request with the
+          date, time and reservation code of each. Each booking then becomes
           <span className="text-fg"> Cancelled</span>, or <span className="text-fg">Virtual</span> if the meeting is moving online.
         </p>
 
@@ -229,7 +228,7 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
                           → {l.resultingStatus}
                         </span>
                         {!l.outcomeFromRequest && (
-                          <span className="text-[10px] text-fg-3">no request on file — defaulting</span>
+                          <span className="text-[10px] text-fg-3">no request on file, so this is the default</span>
                         )}
                       </span>
                     </span>
@@ -292,7 +291,7 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
               : 'border-line bg-surface'
           }`}>
             <p className="text-xs text-fg-2">
-              {recipientIsReal ? 'This goes to CSC for real:' : 'Redirected — this is not CSC:'}
+              {recipientIsReal ? 'This will be sent to CSC:' : 'Redirected. This will not go to CSC:'}
             </p>
             <p className="text-sm text-fg font-medium break-all mt-0.5">{recipient}</p>
             {cc && <p className="text-xs text-fg-3 mt-0.5">copying {cc}</p>}

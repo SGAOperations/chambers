@@ -57,14 +57,14 @@ export default function DenyModal({ requestId, onClose, onDenied, kind = 'reques
   }
 
   return (
-    <BookingModal title={isRevision ? 'Deny Revision Request' : 'Deny Request'} onClose={onClose}>
+    <BookingModal title={isRevision ? 'Deny revision request' : 'Deny request'} onClose={onClose}>
       <div className="space-y-4">
         <div>
           <label className={labelCls}>Reason (optional)</label>
           <textarea
             placeholder={isRevision
               ? 'e.g. that room is already booked for this slot...'
-              : 'Provide a reason for denial...'}
+              : 'Why is this being denied?'}
             value={reason}
             onChange={e => setReason(e.target.value)}
             rows={3}
@@ -80,7 +80,7 @@ export default function DenyModal({ requestId, onClose, onDenied, kind = 'reques
             disabled={saving}
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
-            {saving ? 'Denying...' : isRevision ? 'Deny Revision' : 'Deny Request'}
+            {saving ? 'Denying...' : isRevision ? 'Deny revision' : 'Deny request'}
           </button>
           <button
             onClick={onClose}

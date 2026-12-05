@@ -107,11 +107,11 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
 
   const handleSubmit = async () => {
     if (!scopeValue.body_id || !form.purpose) {
-      setError('Please fill out all required fields.')
+      setError('Fill in all required fields.')
       return
     }
     if (scopeValue.scope === 'divisional' && !scopeValue.division) {
-      setError('Please select a division.')
+      setError('Select a division.')
       return
     }
     if (scopeValue.scope === 'multi' && scopeValue.body_ids.filter(id => id !== scopeValue.body_id).length === 0) {
@@ -120,7 +120,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
     }
     for (const s of sessions) {
       if (!s.booking_date || !s.start_time || !s.end_time) {
-        setError('Please fill out all session fields.')
+        setError('Fill in every session field.')
         return
       }
     }
@@ -193,7 +193,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
             </div>
 
             <div>
-              <label className={labelCls}>Room Name</label>
+              <label className={labelCls}>Room</label>
               <input
                 type="text"
                 value={s.room_name}
@@ -209,11 +209,11 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
 
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1 min-w-0">
-                <label className={labelCls}>Start Time *</label>
+                <label className={labelCls}>Start time *</label>
                 <TimePicker value={s.start_time} onChange={v => updateSession(i, 'start_time', v)} />
               </div>
               <div className="flex-1 min-w-0">
-                <label className={labelCls}>End Time *</label>
+                <label className={labelCls}>End time *</label>
                 <TimePicker value={s.end_time} onChange={v => updateSession(i, 'end_time', v)} />
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
                 held. Tracks the start time until touched; the server stores
                 nothing when the two agree (issue #126). */}
             <div>
-              <label className={labelCls}>Meeting Time</label>
+              <label className={labelCls}>Meeting time</label>
               <div className="sm:w-1/2 sm:pr-1.5">
                 <TimePicker
                   value={s.meeting_time || s.start_time}
@@ -240,7 +240,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
             />
 
             <div>
-              <label className={labelCls}>Reservation Code</label>
+              <label className={labelCls}>Reservation code</label>
               <input
                 type="text"
                 placeholder="Optional"
