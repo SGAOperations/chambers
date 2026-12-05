@@ -172,7 +172,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
           <span className="text-sm font-semibold text-fg">Sessions</span>
           <button
             onClick={() => setSessions(prev => [...prev, emptySession()])}
-            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+            className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
           >
             + Add Session
           </button>
@@ -185,7 +185,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
               {sessions.length > 1 && (
                 <button
                   onClick={() => setSessions(prev => prev.filter((_, idx) => idx !== i))}
-                  className="text-xs text-fg-3 hover:text-brand transition-colors"
+                  className="text-xs text-fg-3 hover:text-danger transition-colors"
                 >
                   Remove
                 </button>
@@ -253,7 +253,7 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
         ))}
       </div>
 
-      {error && <p className="text-brand text-sm">{error}</p>}
+      {error && <p className="text-danger text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button

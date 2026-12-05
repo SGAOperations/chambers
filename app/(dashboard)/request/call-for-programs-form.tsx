@@ -267,7 +267,7 @@ export default function CallForProgramsForm({
             />
           </div>
 
-          {error && <p className="text-brand text-sm">{error}</p>}
+          {error && <p className="text-danger text-sm">{error}</p>}
 
           <button
             onClick={handleSubmit}

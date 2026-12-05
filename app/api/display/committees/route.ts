@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 // todayInAppZone is imported from My Rooms' shared module rather than
 // @/lib/app-zone because that is the one path that resolves both before and
 // after PR #189, which moves the function to lib/ but keeps a re-export here.
-import { todayInAppZone } from '@/app/(dashboard)/my-rooms/shared'
+import { todayInAppZone } from '@/app/(dashboard)/meetings/shared'
 import { addDays, loadCommitteeMeetings } from '@/lib/committee-meetings'
 
 /**

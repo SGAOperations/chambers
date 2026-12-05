@@ -96,6 +96,6 @@ function formatDay(date: string): string {
 export function formatCancelReminder(week: { start: string; end: string }): string {
   return [
     `:calendar: *Weekly room check: ${formatDay(week.start)} – ${formatDay(week.end)}*`,
-    `Not meeting this week? Cancel your room before the week starts, in <${CHAMBERS_URL}/my-rooms|Chambers> or with \`/chambers-cancel\`.`,
+    `Not meeting this week? Cancel your room before the week starts, in <${CHAMBERS_URL}/meetings|Chambers> or with \`/chambers-cancel\`.`,
   ].join('\n')
 }

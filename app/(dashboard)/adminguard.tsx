@@ -21,7 +21,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
   const router = useRouter()
 
   useEffect(() => {
-    if (!isAdmin) router.replace('/my-rooms')
+    if (!isAdmin) router.replace('/meetings')
   }, [isAdmin, router])
 
   if (!isAdmin) return null

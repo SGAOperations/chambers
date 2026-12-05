@@ -305,7 +305,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                 <div className="flex items-center gap-3">
                   <span className="text-sm text-fg">{formatDate(date)}</span>
                   {hasOverride && (
-                    <span className="text-xs bg-brand/10 text-brand px-2 py-0.5 rounded-full font-medium">Overridden</span>
+                    <span className="text-xs bg-warning/10 text-warning px-2 py-0.5 rounded-full font-medium">Overridden</span>
                   )}
                 </div>
                 <span className="text-slate-400 text-xs">{isExpanded ? '▲' : '▼'}</span>
@@ -455,7 +455,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                   {hasOverride && (
                     <button
                       onClick={() => clearOverride(occ.id)}
-                      className="text-xs text-slate-400 hover:text-brand transition-colors"
+                      className="text-xs text-slate-400 hover:text-danger transition-colors"
                     >
                       Clear all overrides for this date
                     </button>
@@ -467,7 +467,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
         })}
       </div>
 
-      {error && <p className="text-brand text-sm">{error}</p>}
+      {error && <p className="text-danger text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button

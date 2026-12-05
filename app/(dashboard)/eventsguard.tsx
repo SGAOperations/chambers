@@ -19,7 +19,7 @@ export default function EventsGuard({ children }: { children: React.ReactNode })
   const allowed = isIEMS || (isAdmin && canWriteAdmin(adminRole))
 
   useEffect(() => {
-    if (!allowed) router.replace('/my-rooms')
+    if (!allowed) router.replace('/meetings')
   }, [allowed, router])
 
   if (!allowed) return null

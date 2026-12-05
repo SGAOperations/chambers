@@ -324,7 +324,7 @@ export default function BookingsTab() {
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               subTab === tab
                 ? 'border-brand text-fg font-semibold'
-                : 'border-transparent text-fg-2 hover:text-brand'
+                : 'border-transparent text-fg-2 hover:text-fg'
             }`}
           >
             {tab === 'One-Time Rooms' ? 'One-Time/Multiple Rooms' : tab}
@@ -517,7 +517,7 @@ export default function BookingsTab() {
                           </button>
                           <button
                             onClick={() => setEditingBooking(b)}
-                            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                            className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                           >
                             Edit
                           </button>
@@ -608,7 +608,7 @@ export default function BookingsTab() {
                           </button>
                           <button
                             onClick={() => { setEditingWeekly(b); setEditingWeeklyOcc(null) }}
-                            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                            className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                           >
                             Edit
                           </button>
@@ -676,7 +676,7 @@ export default function BookingsTab() {
                       </button>
                       <button
                         onClick={() => setEditingTabling(b)}
-                        className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                        className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                       >
                         Edit
                       </button>

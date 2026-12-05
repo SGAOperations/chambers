@@ -238,7 +238,7 @@ export default function DashboardShell({
         className={`group relative flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium overflow-hidden transition-colors ${
           isActive
             ? 'bg-white/15 text-white'
-            : 'text-slate-400 hover:text-brand'
+            : 'text-slate-400 hover:text-fg'
           }`}
       >
         {!isActive && (
@@ -309,7 +309,7 @@ export default function DashboardShell({
 
           {/* Nav links */}
           <div className="flex flex-col gap-1 px-3 py-4 flex-1">
-            {navLink('/my-rooms', 'My Rooms')}
+            {navLink('/meetings', 'Meetings')}
             {navLink('/sga-spaces', 'SGA Spaces')}
             {browseEnabled && navLink('/browse', 'Browse Rooms')}
             {/*
@@ -340,7 +340,7 @@ export default function DashboardShell({
             )}
             <button
               onClick={handleLogout}
-              className="w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-brand transition-all text-left"
+              className="w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-fg transition-all text-left"
             >
               Sign Out
             </button>

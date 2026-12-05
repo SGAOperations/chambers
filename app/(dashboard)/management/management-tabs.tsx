@@ -42,7 +42,7 @@ export default function ManagementTabs() {
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
                 activeTab === tab
                   ? 'border-brand text-fg font-semibold'
-                  : 'border-transparent text-fg-2 hover:text-brand'
+                  : 'border-transparent text-fg-2 hover:text-fg'
               }`}
             >
               {tab}

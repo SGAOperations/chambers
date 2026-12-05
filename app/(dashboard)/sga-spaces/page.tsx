@@ -384,7 +384,7 @@ export default function SGASpacesPage() {
             <div className="flex items-center gap-3 flex-wrap justify-end">
               <div className="flex items-center gap-2 bg-surface border border-line rounded-lg px-4 py-2">
                 <span className="text-sm text-fg-2">This week:</span>
-                <span className={`text-sm font-semibold ${remainingHours <= 2 ? 'text-brand' : 'text-fg'}`}>
+                <span className={`text-sm font-semibold ${remainingHours <= 2 ? 'text-warning' : 'text-fg'}`}>
                   {remainingHours.toFixed(1)} / {limitHours} hrs remaining
                 </span>
               </div>
@@ -407,7 +407,7 @@ export default function SGASpacesPage() {
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 showingAll
                   ? 'border-brand text-fg font-semibold'
-                  : 'border-transparent text-fg-2 hover:text-brand'
+                  : 'border-transparent text-fg-2 hover:text-fg'
               }`}
             >
               All spaces
@@ -420,7 +420,7 @@ export default function SGASpacesPage() {
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 selectedSpaceId === space.id
                   ? 'border-brand text-fg font-semibold'
-                  : 'border-transparent text-fg-2 hover:text-brand'
+                  : 'border-transparent text-fg-2 hover:text-fg'
               }`}
             >
               {space.name}

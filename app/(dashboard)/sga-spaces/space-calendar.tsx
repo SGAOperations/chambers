@@ -599,7 +599,7 @@ export default function SpaceCalendar({
                   {dl.name}
                 </span>
                 <span className={`block text-xs font-semibold leading-none mt-0.5 ${
-                  isSelected ? 'text-white' : dl.isToday ? 'text-brand' : 'text-fg'
+                  isSelected ? 'text-white' : dl.isToday ? 'text-focus' : 'text-fg'
                 }`}>
                   {dl.day}
                 </span>
@@ -630,11 +630,11 @@ export default function SpaceCalendar({
             <div
               key={i}
               className={`flex-1 min-w-0 text-center py-2 text-xs font-medium border-r border-line last:border-r-0 ${
-                dl.isToday ? 'text-brand' : 'text-fg-2'
+                dl.isToday ? 'text-focus' : 'text-fg-2'
               }`}
             >
               <div>{dl.name}</div>
-              <div className={`text-sm font-semibold ${dl.isToday ? 'text-brand' : 'text-fg'}`}>
+              <div className={`text-sm font-semibold ${dl.isToday ? 'text-focus' : 'text-fg'}`}>
                 {dl.month} {dl.day}
               </div>
             </div>
@@ -707,7 +707,7 @@ export default function SpaceCalendar({
                   style={spanStyle(DEAD_ZONE_START, DEAD_ZONE_END)}
                 >
                   <div className="flex items-center justify-center h-full">
-                    <span className="text-[9px] text-brand/60 font-medium tracking-wide">CSC Closed</span>
+                    <span className="text-[9px] text-danger/70 font-medium tracking-wide">CSC Closed</span>
                   </div>
                 </div>
 
@@ -806,7 +806,7 @@ export default function SpaceCalendar({
                     style={spanStyle(dragPreview.startSlot, dragPreview.endSlot)}
                   >
                     <div className="h-full mx-0.5 rounded bg-brand/25 border border-brand/70 border-dashed flex items-start px-1 pt-0.5 overflow-hidden">
-                      <span className="text-[9px] text-brand font-semibold">
+                      <span className="text-[9px] text-danger font-semibold">
                         {slotToLabel(dragPreview.startSlot)} – {slotToLabel(dragPreview.endSlot)}
                       </span>
                     </div>

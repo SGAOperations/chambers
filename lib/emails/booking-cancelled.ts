@@ -88,7 +88,7 @@ ${sPurpose ? `Purpose: ${sPurpose}\nBody: ${sBodyName}` : `Body: ${sBodyName}`}
 
 ${text}
 
-You can see this booking in Chambers under My Rooms.
+You can see this booking in Chambers under Meetings.
 
 If you have questions, please reach out to sgaOperations@northeastern.edu.`,
     html: buildEmailHtml(`
@@ -98,7 +98,7 @@ If you have questions, please reach out to sgaOperations@northeastern.edu.`,
         <strong>Body:</strong> ${sBodyName}
       </p>
       ${html}
-      <p style="margin:0;color:#555;">You can see this booking in Chambers under My Rooms.</p>
+      <p style="margin:0;color:#555;">You can see this booking in Chambers under Meetings.</p>
     `),
     ...(invite && (invite.request.length || invite.cancel.length)
       ? { attachments: roomIcsAttachments(invite, icsSequenceNow()) }

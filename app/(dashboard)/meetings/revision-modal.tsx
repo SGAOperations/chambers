@@ -130,7 +130,7 @@ export default function RevisionModal({ booking, onClose, onSuccess }: RevisionM
 
         {/* More information */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-fg-2">More Information <span className="text-brand">*</span></p>
+          <p className="text-xs font-medium text-fg-2">More Information <span className="text-danger">*</span></p>
           <textarea
             value={moreInfo}
             onChange={e => setMoreInfo(e.target.value)}
@@ -140,7 +140,7 @@ export default function RevisionModal({ booking, onClose, onSuccess }: RevisionM
           />
         </div>
 
-        {error && <p className="text-brand text-sm">{error}</p>}
+        {error && <p className="text-danger text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button

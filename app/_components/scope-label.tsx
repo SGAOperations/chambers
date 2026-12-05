@@ -34,7 +34,7 @@ export default function ScopeLabel({ row, linkedBodies = [], className = '' }: P
           setExpanded(v => !v)
         }}
         title={full.join(', ')}
-        className="text-left underline decoration-dotted underline-offset-2 hover:text-brand transition-colors"
+        className="text-left underline decoration-dotted underline-offset-2 hover:text-fg transition-colors"
       >
         {expanded ? full[0] : short}
       </button>

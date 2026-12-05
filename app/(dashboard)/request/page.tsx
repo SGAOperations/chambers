@@ -539,7 +539,7 @@ export default function RequestPage() {
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
               type === t
                 ? 'border-brand text-fg font-semibold'
-                : 'border-transparent text-fg-2 hover:text-brand'
+                : 'border-transparent text-fg-2 hover:text-fg'
             }`}
           >
             {t === 'One-Time Room' ? 'One-Time/Multiple Room' : t}
@@ -779,7 +779,7 @@ export default function RequestPage() {
                   <span className="text-sm font-semibold text-fg">Sessions</span>
                   <button
                     onClick={() => setOneTimeSessions(prev => [...prev, emptyOneTimeSession()])}
-                    className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                    className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                   >
                     + Add Session
                   </button>
@@ -792,7 +792,7 @@ export default function RequestPage() {
                       {oneTimeSessions.length > 1 && (
                         <button
                           onClick={() => setOneTimeSessions(prev => prev.filter((_, idx) => idx !== i))}
-                          className="text-xs text-fg-3 hover:text-brand transition-colors"
+                          className="text-xs text-fg-3 hover:text-danger transition-colors"
                         >
                           Remove
                         </button>
@@ -806,7 +806,7 @@ export default function RequestPage() {
                           onClick={() => setPickerFor(i)}
                           disabled={!s.session_date || s.start_time >= s.end_time}
                           title={!s.session_date ? 'Pick a date first' : s.start_time >= s.end_time ? 'End time must be after start time' : undefined}
-                          className="text-xs text-brand hover:text-brand-hover font-medium transition-colors disabled:text-fg-3 disabled:cursor-not-allowed"
+                          className="text-xs text-fg-2 hover:text-fg font-medium transition-colors disabled:text-fg-3 disabled:cursor-not-allowed"
                         >
                           Find a room
                         </button>
@@ -879,7 +879,7 @@ export default function RequestPage() {
                   <span className="text-sm font-semibold text-fg">Sessions</span>
                   <button
                     onClick={() => setSessions(prev => [...prev, emptySession()])}
-                    className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                    className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                   >
                     + Add Session
                   </button>
@@ -892,7 +892,7 @@ export default function RequestPage() {
                       {sessions.length > 1 && (
                         <button
                           onClick={() => setSessions(prev => prev.filter((_, idx) => idx !== i))}
-                          className="text-xs text-fg-3 hover:text-brand transition-colors"
+                          className="text-xs text-fg-3 hover:text-danger transition-colors"
                         >
                           Remove
                         </button>
@@ -959,7 +959,7 @@ export default function RequestPage() {
             </div>
           </div>
 
-          {error && <p className="text-brand text-sm">{error}</p>}
+          {error && <p className="text-danger text-sm">{error}</p>}
 
           <button
             onClick={handleSubmit}

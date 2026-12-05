@@ -11,7 +11,7 @@ import { isManagementRole } from '@/lib/admin-roles'
  * Same shape as AdminGuard -- the identity was resolved on the server and shipped
  * with the document, so the check is synchronous and nothing renders for the
  * frame before the redirect runs. The fallback is /bookings rather than
- * /my-rooms: everyone who fails this check is still an admin, so the useful place
+ * /meetings: everyone who fails this check is still an admin, so the useful place
  * to land them is the admin page they do have.
  *
  * This governs what the dashboard *renders*, but it is no longer the only thing
@@ -29,7 +29,7 @@ export default function ManagementGuard({ children }: { children: React.ReactNod
   const allowed = isAdmin && isManagementRole(adminRole)
 
   useEffect(() => {
-    if (!allowed) router.replace(isAdmin ? '/bookings' : '/my-rooms')
+    if (!allowed) router.replace(isAdmin ? '/bookings' : '/meetings')
   }, [allowed, isAdmin, router])
 
   if (!allowed) return null

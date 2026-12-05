@@ -364,7 +364,7 @@ export default function BookingSettingsTab() {
           </div>
         </div>
 
-        {error && <p className="text-brand text-sm mt-3">{error}</p>}
+        {error && <p className="text-danger text-sm mt-3">{error}</p>}
         {success && <p className="text-green-400 text-sm mt-3">Settings saved.</p>}
 
         <button
@@ -411,7 +411,7 @@ export default function BookingSettingsTab() {
         </div>
 
         {paMsg && (
-          <p className={`text-sm mt-3 ${paMsg.ok ? 'text-green-400' : 'text-brand'}`}>{paMsg.text}</p>
+          <p className={`text-sm mt-3 ${paMsg.ok ? 'text-green-400' : 'text-danger'}`}>{paMsg.text}</p>
         )}
 
         <button
@@ -442,7 +442,7 @@ export default function BookingSettingsTab() {
         />
 
         {reminderMsg && (
-          <p className={`text-sm mt-3 ${reminderMsg.ok ? 'text-green-400' : 'text-brand'}`}>{reminderMsg.text}</p>
+          <p className={`text-sm mt-3 ${reminderMsg.ok ? 'text-green-400' : 'text-danger'}`}>{reminderMsg.text}</p>
         )}
 
         <button
@@ -489,7 +489,7 @@ export default function BookingSettingsTab() {
                   {isVP && (
                     <button
                       onClick={() => { setPendingDeleteId(sem.id); setDeleteError(''); setShowDeleteModal(true) }}
-                      className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                      className="text-xs text-danger hover:text-danger/80 font-medium transition-colors"
                     >
                       Delete
                     </button>
@@ -545,7 +545,7 @@ export default function BookingSettingsTab() {
             {creatingState === 'saving' ? 'Creating...' : 'Create'}
           </button>
         </div>
-        {createError && <p className="text-brand text-xs mt-1.5">{createError}</p>}
+        {createError && <p className="text-danger text-xs mt-1.5">{createError}</p>}
       </div>
 
       {/* Activate Modal */}
@@ -559,7 +559,7 @@ export default function BookingSettingsTab() {
             <p className="text-sm text-fg leading-relaxed">
               WARNING: You are about to change the active semester. New bookings will be created under the new semester name and previous bookings will be archived. Only make this change with permission from the Vice President of Operational Affairs.
             </p>
-            {activateError && <p className="text-brand text-sm">{activateError}</p>}
+            {activateError && <p className="text-danger text-sm">{activateError}</p>}
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => { setShowActivateModal(false); setPendingActivateId(null) }}

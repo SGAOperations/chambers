@@ -118,7 +118,7 @@ Status: ${sStatus}${rangeText}
 Sessions:
 ${sessionLinesText}${moreText}
 
-You can see this booking, and request a change to it, in Chambers under My Rooms.
+You can see this booking, and request a change to it, in Chambers under Meetings.
 
 If you have questions, please reach out to sgaOperations@northeastern.edu.`,
     html: buildEmailHtml(`
@@ -134,7 +134,7 @@ If you have questions, please reach out to sgaOperations@northeastern.edu.`,
       <table cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-collapse:collapse;width:100%;">
         ${sessionLinesHtml}${moreHtml}
       </table>
-      <p style="margin:0;color:#555;">You can see this booking, and request a change to it, in Chambers under My Rooms.</p>
+      <p style="margin:0;color:#555;">You can see this booking, and request a change to it, in Chambers under Meetings.</p>
     `),
     ...(invite && (invite.request.length || invite.cancel.length)
       ? { attachments: roomIcsAttachments(invite, icsSequenceNow()) }

@@ -271,7 +271,7 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        {error && <p className="text-brand text-sm">{error}</p>}
+        {error && <p className="text-danger text-sm">{error}</p>}
 
         {/*
           Loud, and above the button rather than beside it. This used to be a

@@ -63,6 +63,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/administrator', destination: '/bookings', permanent: false },
+      // My Rooms became Meetings (#305). Emails, Slack messages and bookmarks
+      // from before the rename all point at the old path.
+      { source: '/my-rooms', destination: '/meetings', permanent: false },
     ]
   },
   // next-pwa adds a webpack config, and Next 16 refuses to run `next dev`

@@ -79,7 +79,7 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
               type="button"
               onClick={() => setBodiesExpanded(v => !v)}
               aria-expanded={bodiesExpanded}
-              className="text-lg font-bold text-fg text-left underline decoration-dotted underline-offset-4 hover:text-brand transition-colors"
+              className="text-lg font-bold text-fg text-left underline decoration-dotted underline-offset-4 hover:text-fg transition-colors"
             >
               {bodiesExpanded ? scopeFull.join(' + ') : booking.scopeLabel}
             </button>

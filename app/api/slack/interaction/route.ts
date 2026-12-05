@@ -109,7 +109,7 @@ async function handleCancelSubmission(payload: any): Promise<Response> {
   const which = scope === 'occurrence' ? `on ${session.date}` : '(the whole booking)'
   confirmToUser(
     slackUserId,
-    `Your ${cancellationType === 'Virtual' ? 'request to go virtual' : 'cancellation request'} for ${what} ${which} has been submitted. You can follow it at https://chambers.northeasternsga.com/my-rooms`
+    `Your ${cancellationType === 'Virtual' ? 'request to go virtual' : 'cancellation request'} for ${what} ${which} has been submitted. You can follow it at https://chambers.northeasternsga.com/meetings`
   )
 
   return Response.json({ response_action: 'clear' })
