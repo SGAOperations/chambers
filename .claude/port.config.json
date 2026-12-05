@@ -71,6 +71,7 @@
     "Bash(node scripts/port-worktrees.mjs *)",
     "Bash(node scripts/port-budget.mjs *)",
     "Bash(node scripts/port-tracker.mjs *)",
+    "Read",
     "Bash(cd *)"
   ]
 }
