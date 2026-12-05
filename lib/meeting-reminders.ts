@@ -315,7 +315,7 @@ export function formatReminder(m: ResolvedMeeting): string {
   const opening = `${body} meets tomorrow! Join us on ${formatDate(m.date)}.`
 
   if (isVirtual(m.split)) {
-    return lines(opening, 'Check with your Chair/Director for virtual meeting information.')
+    return lines(opening, 'Ask your Chair or Director for the meeting link.')
   }
 
   // The meeting time alone, not the reservation window (issue #126). The window

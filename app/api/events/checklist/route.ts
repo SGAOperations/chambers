@@ -49,7 +49,7 @@ export async function PATCH(request: Request) {
   // route: IEMS work the checklist, admins decide what is on it.
   if (waived !== undefined && !actingAdmin) {
     return NextResponse.json(
-      { error: 'Only administrators can mark a form as not required.' },
+      { error: 'Only admins can mark a form as not required.' },
       { status: 403 }
     )
   }

@@ -228,7 +228,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: 'Start time must be before end time.' }, { status: 400 })
   }
   if (touchesDeadZone(sample.start, sample.end)) {
-    return NextResponse.json({ error: 'Bookings may not start or end between 12:00 AM and 7:00 AM.' }, { status: 400 })
+    return NextResponse.json({ error: "Bookings can't start or end between 12 AM and 7 AM." }, { status: 400 })
   }
 
   const [upcoming, filledDates] = await Promise.all([loadUpcoming(id), loadFilledDates(id)])
@@ -241,7 +241,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const nextDate = upcoming[0].start_time.slice(0, 10)
   if (until < nextDate) {
     return NextResponse.json({
-      error: 'The end date cannot be before the next week. To stop every upcoming week, cancel the series instead.',
+      error: "The end date can't be before next week. To stop every upcoming week, cancel the series instead.",
     }, { status: 400 })
   }
 
@@ -251,12 +251,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const semesterEnd = await loadActiveSemesterEnd(adminSupabase)
     if (!semesterEnd) {
       return NextResponse.json({
-        error: `A ${SERIES_CADENCE[cadence].adjective} booking cannot be extended until an administrator sets the end date of the current semester.`,
+        error: `A ${SERIES_CADENCE[cadence].adjective} booking can't be extended until an admin sets the semester's end date.`,
       }, { status: 400 })
     }
     if (until > semesterEnd) {
       return NextResponse.json({
-        error: `A ${SERIES_CADENCE[cadence].adjective} booking cannot run past the end of the semester.`,
+        error: `A ${SERIES_CADENCE[cadence].adjective} booking can't run past the end of the semester.`,
       }, { status: 400 })
     }
   }

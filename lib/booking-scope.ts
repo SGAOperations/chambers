@@ -234,7 +234,7 @@ export function validateScopeSelection(
 
   // Non-admins may only ever originate a booking from a body they lead.
   if (!ctx.isAdmin && !ctx.leadershipBodyIds.includes(body_id)) {
-    return { ok: false, error: 'You do not hold Leadership in that body.' }
+    return { ok: false, error: "You don't lead that body." }
   }
 
   if (scope === 'single') {
@@ -246,7 +246,7 @@ export function validateScopeSelection(
     if (!isDivision(division)) return { ok: false, error: 'A division is required.' }
     // Leadership may only request divisional bookings for divisions they actually lead.
     if (!ctx.isAdmin && !ctx.leadershipDivisions.includes(division)) {
-      return { ok: false, error: 'You do not hold Leadership in that division.' }
+      return { ok: false, error: "You don't lead that division." }
     }
     return { ok: true, value: { scope, body_id, division, body_ids: [] } }
   }
