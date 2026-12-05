@@ -2,7 +2,7 @@ import { db } from '@/lib/db/data-api'
 import { NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/check-rate-limit'
 import { getAuthedUser } from '@/lib/auth'
-import { fetchMyRooms, MyRoomsQueryError } from '@/lib/my-rooms-data'
+import { PAST_DAYS, fetchMyRooms, MyRoomsQueryError } from '@/lib/my-rooms-data'
 
 /**
  * The refresh path for My Rooms. First paint no longer comes through here -- the
@@ -24,7 +24,7 @@ export async function GET() {
   const rateLimitPromise = checkRateLimit(user.id)
 
   try {
-    const payload = await fetchMyRooms(supabase, user)
+    const payload = await fetchMyRooms(supabase, user, { pastDays: PAST_DAYS })
 
     const rateLimitRes = await rateLimitPromise
     if (rateLimitRes) return rateLimitRes

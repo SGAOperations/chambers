@@ -5,95 +5,83 @@ import CancelModal from './cancel-modal'
 import RevisionModal from './revision-modal'
 import BookingDetailModal from './booking-detail-modal'
 import CalendarView from './calendar-view'
-import StatusGlossaryModal from './status-glossary-modal'
 import CallForProgramsBanner from './call-for-programs-banner'
-import { Skeleton } from '@/app/_components/skeleton'
+import MeetingRow from './meeting-row'
 import { wantsSenateSession } from '@/lib/senate-types'
 import {
   type FlatBooking,
+  type MemberFilter,
   type MyRoomsResponse,
-  bookingTitle,
+  MEMBER_FILTERS,
   flattenMyRooms,
-  isWithinDays,
-  senateTypeBadgeColors,
-  DEFAULT_SENATE_BADGE,
-  formatTime,
-  formatDate,
+  formatLongDate,
+  relativeDay,
 } from './shared'
-import { statusBarClasses, statusCardClasses, statusTextClasses } from '@/lib/booking-status'
-import { meetingTimeMatchesStart } from '@/lib/meeting-time'
 
-function MyRoomsSkeleton() {
+type ViewMode = 'list' | 'calendar'
+
+/** Rows grouped under one heading per day, in the order given. */
+function groupByDay(rows: FlatBooking[]): [string, FlatBooking[]][] {
+  const days = new Map<string, FlatBooking[]>()
+  for (const b of rows) {
+    if (!days.has(b.date)) days.set(b.date, [])
+    days.get(b.date)!.push(b)
+  }
+  return Array.from(days.entries())
+}
+
+function DayGroup({
+  date, rows, today, past, onSelect,
+}: {
+  date: string
+  rows: FlatBooking[]
+  today: string
+  past?: boolean
+  onSelect: (b: FlatBooking) => void
+}) {
+  const rel = relativeDay(date, today)
   return (
-    <div className="space-y-10">
-      <section>
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold text-fg">Upcoming Meetings</h2>
-          <div className="flex gap-2">
-            {[0, 1, 2].map(i => (
-              <Skeleton key={i} className="h-8 w-24 animate-pulse border border-line" />
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[0, 1, 2].map(i => (
-            <div key={i} className="rounded-xl p-5 border border-line bg-card animate-pulse">
-              <div className="flex items-center justify-between mb-2">
-                <Skeleton className="h-2.5 w-24" />
-                <Skeleton className="h-2.5 w-16" />
-              </div>
-              <Skeleton className="h-4 w-36 mb-2" />
-              <Skeleton className="h-3.5 w-28 mb-1.5" />
-              <Skeleton className="h-3.5 w-24 mb-1.5" />
-              <Skeleton className="h-3.5 w-32" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-bold text-fg mb-5">All Meetings</h2>
-        <div className="space-y-2">
-          <Skeleton className="h-3.5 w-36 animate-pulse" />
-          <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card animate-pulse">
-            {[0, 1, 2, 3].map(i => (
-              <div key={i} className="flex items-center gap-4 px-5 py-3.5">
-                <Skeleton className="w-1.5 h-8 rounded-full flex-shrink-0" />
-                <div className="flex-1 space-y-1.5">
-                  <Skeleton className="h-4 w-40" />
-                  <Skeleton className="h-3 w-56" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
+    <section aria-label={formatLongDate(date)} className="space-y-2">
+      <h3 className="flex items-baseline gap-2 text-sm">
+        {rel && <span className={`font-semibold ${rel === 'Today' ? 'text-fg' : 'text-fg-2'}`}>{rel}</span>}
+        <span className={rel ? 'text-fg-3' : 'font-semibold text-fg-2'}>{formatLongDate(date)}</span>
+      </h3>
+      <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
+        {rows.map(b => <MeetingRow key={b.id} booking={b} onSelect={onSelect} past={past} />)}
+      </div>
+    </section>
   )
 }
 
-type Filter = 1 | 3 | 7
-type ViewMode = 'list' | 'calendar'
-
-export default function MyRoomsClient({
+/**
+ * /meetings (issue #306): one chronological list of the meetings a member's
+ * bodies have, grouped by day, with the last two weeks folded away underneath.
+ *
+ * Replaces My Rooms' two views of the same data -- the "Next N days" cards and
+ * the All Bookings section below them -- and its default month calendar, which
+ * was unusable on a phone. The calendar stays as an optional view.
+ */
+export default function MeetingsClient({
   initialBookings,
   initialSenateTypePreferences,
   today,
+  pastSince,
 }: {
   initialBookings: FlatBooking[]
   initialSenateTypePreferences: Record<string, boolean>
   today: string
+  pastSince: string
 }) {
-  const [filter, setFilter] = useState<Filter>(7)
   // Seeded from the server render rather than fetched on mount, so the first
   // paint is the real list instead of a skeleton that swaps out a frame later.
   const [all, setAll] = useState<FlatBooking[]>(initialBookings)
-  const [loading, setLoading] = useState(false)
+  // A refetch keeps the list on screen and says it is updating, rather than
+  // blanking the page to a skeleton (issue #306).
+  const [refreshing, setRefreshing] = useState(false)
   const [detailBooking, setDetailBooking] = useState<FlatBooking | null>(null)
-  const [glossaryOpen, setGlossaryOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<ViewMode>('calendar')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('All')
+  const [memberFilter, setMemberFilter] = useState<MemberFilter>('All')
   const [senateTypePreferences, setSenateTypePreferences] =
     useState<Record<string, boolean>>(initialSenateTypePreferences)
   const [cancellingBooking, setCancellingBooking] = useState<{
@@ -117,19 +105,21 @@ export default function MyRoomsClient({
   // Memoised on `today` so the listener registered below is not re-bound on every
   // render, and so it can never capture a stale boundary.
   const fetchBookings = useCallback(async () => {
-    setLoading(true)
-    // /api/my-rooms resolves visibility and per-booking manage rights across the full scope, so
-    // this needs no second round trip to auth + board_memberships.
-    const res = await fetch('/api/my-rooms')
-    const data: MyRoomsResponse = await res.json()
-
-    setSenateTypePreferences(data.senateTypePreferences || {})
-    // Same `today` the server filtered against. A tab left open across midnight
-    // keeps yesterday's boundary until the next navigation, which is the same
-    // behaviour this page had when it derived the date once on mount.
-    setAll(flattenMyRooms(data, today))
-    setLoading(false)
-  }, [today])
+    setRefreshing(true)
+    try {
+      // /api/my-rooms resolves visibility and per-booking manage rights across the full scope, so
+      // this needs no second round trip to auth + board_memberships.
+      const res = await fetch('/api/my-rooms')
+      if (!res.ok) return
+      const data: MyRoomsResponse = await res.json()
+      setSenateTypePreferences(data.senateTypePreferences || {})
+      // Same `today` the server filtered against. A tab left open across midnight
+      // keeps yesterday's boundary until the next navigation.
+      setAll(flattenMyRooms(data, today, { pastSince }))
+    } finally {
+      setRefreshing(false)
+    }
+  }, [today, pastSince])
 
   useEffect(() => {
     // The Senate session-type preference lives in the Settings modal, which can
@@ -138,301 +128,151 @@ export default function MyRoomsClient({
     return () => window.removeEventListener('chambers:senate-prefs-updated', fetchBookings)
   }, [fetchBookings])
 
-  // The same rule the update emails and dashboard alerts now apply, so what this
-  // page hides and what Chambers stops sending you cannot drift apart (#92, #93).
-  const passesSenateFilter = (b: FlatBooking) =>
-    wantsSenateSession(senateTypePreferences, b.bodyName, b.senateType)
-
-  const filteredUpcoming = all.filter(b => isWithinDays(b.date, filter, today) && passesSenateFilter(b))
-
-  const statusOptions = useMemo(
-    () => ['All', ...Array.from(new Set(all.map(b => b.status))).sort()],
-    [all]
-  )
-
-  const visibleAll = useMemo(() => {
+  // Search and the Senate preference narrow everything; the status filter is
+  // applied on top so its counts can say how many each choice would show.
+  const searched = useMemo(() => {
     const q = search.trim().toLowerCase()
     return all.filter(b => {
-      if (!passesSenateFilter(b)) return false
-      if (statusFilter !== 'All' && b.status !== statusFilter) return false
-      if (q && !(b.location.toLowerCase().includes(q) || b.purpose.toLowerCase().includes(q) || b.bodyName.toLowerCase().includes(q))) return false
+      // The same rule the update emails and dashboard alerts apply, so what this
+      // page hides and what Chambers stops sending you cannot drift apart (#92, #93).
+      if (!wantsSenateSession(senateTypePreferences, b.bodyName, b.senateType)) return false
+      if (q && !(b.location.toLowerCase().includes(q) || b.purpose.toLowerCase().includes(q) || b.scopeLabel.toLowerCase().includes(q) || b.bodyName.toLowerCase().includes(q))) return false
       return true
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, search, statusFilter, senateTypePreferences])
+  }, [all, search, senateTypePreferences])
 
-  const filtersActive = search.trim() !== '' || statusFilter !== 'All'
+  const upcomingSearched = useMemo(() => searched.filter(b => b.date >= today), [searched, today])
+  const counts = useMemo(() => {
+    const c = {} as Record<MemberFilter, number>
+    for (const f of Object.keys(MEMBER_FILTERS) as MemberFilter[]) {
+      c[f] = upcomingSearched.filter(b => MEMBER_FILTERS[f](b.status)).length
+    }
+    return c
+  }, [upcomingSearched])
 
-  if (loading) return <MyRoomsSkeleton />
+  const visible = useMemo(
+    () => searched.filter(b => MEMBER_FILTERS[memberFilter](b.status)),
+    [searched, memberFilter]
+  )
+  const upcoming = visible.filter(b => b.date >= today)
+  // Most recent first: the meeting someone is looking for is usually last week's.
+  const past = visible.filter(b => b.date < today).reverse()
+
+  const filtersActive = search.trim() !== '' || memberFilter !== 'All'
+  const detailIsPast = !!detailBooking && detailBooking.date < today
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <CallForProgramsBanner />
 
-      {/* My Upcoming Spaces */}
-      <section>
-        <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
-          <h2 className="text-xl font-bold text-fg">Upcoming Meetings</h2>
-          <div className="flex gap-2">
-            {([1, 3, 7] as Filter[]).map(d => (
-              <button
-                key={d}
-                onClick={() => setFilter(d)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${
-                  filter === d
-                    ? 'bg-white/20 text-white border-white/30'
-                    : 'border-line text-fg-2 hover:border-fg-3 bg-card'
-                }`}
-              >
-                Next {d} Day{d > 1 ? 's' : ''}
-              </button>
-            ))}
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-2xl font-bold text-fg">Meetings</h1>
+          <span aria-live="polite" className="text-xs text-fg-3">{refreshing ? 'Updating…' : ''}</span>
         </div>
-
-        {filteredUpcoming.length === 0 ? (
-          <p className="text-fg-3 text-sm">No meetings in this range.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredUpcoming.map(b => {
-              // Only sessions explicitly labelled Full Body or Weekly are taken
-              // in SenatePortal. Office Hours -- the third senate type --
-              // is not, and neither is anything outside Senate, so neither gets
-              // the link (issue #78).
-              const hasAttendance = b.senateType === 'Full Body' || b.senateType === 'Weekly'
-
-              return (
-                <div
-                  key={b.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setDetailBooking(b)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setDetailBooking(b)
-                    }
-                  }}
-                  aria-label={`${bookingTitle(b)}, ${formatDate(b.date)}`}
-                  className={`rounded-xl p-5 shadow-sm border cursor-pointer transition hover:ring-2 hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${statusCardClasses[b.status] || 'bg-card border-line'}`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-fg-3">{b.type === 'One-Time Room' ? 'One-Time/Multiple Room' : b.type}</span>
-                    <span className={`text-xs font-semibold ${statusTextClasses[b.status] || 'text-fg-2'}`}>{b.status}</span>
-                  </div>
-
-                  {/*
-                    The purpose leads, via the same bookingTitle() the calendar
-                    day list and the list view already use (issue #65). The card
-                    was headed by the scope label, which is the least
-                    distinguishing thing on it -- every card for a given body read
-                    identically. The scope label keeps its information by joining
-                    the location line rather than taking a row of its own, so the
-                    card is the same height it was (issue #78).
-                  */}
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-semibold text-fg truncate min-w-0" title={bookingTitle(b)}>{bookingTitle(b)}</p>
-
-                    {/*
-                      Was the whole card: every Senate booking was an anchor to
-                      the attendance app, so there was no way to open its details,
-                      and Office Hours -- which AM does not track -- linked there
-                      too. The click has to be kept off the parent so the modal
-                      does not open behind the new tab.
-
-                      It shares the title's line rather than taking one of its own
-                      (issue #117). On a line of its own it made every card that
-                      had it taller than the cards that did not, and because the
-                      grid stretches a row to its tallest card, the cards beside it
-                      grew too, with empty space at the bottom. Sharing a line keeps
-                      every card the same height -- the rule issue #78 set for the
-                      scope label -- and the title's line puts it directly under the
-                      status, where the card's other right-hand text sits.
-                    */}
-                    {hasAttendance && (
-                      <a
-                        href="https://attendance.northeasternsga.com"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={e => e.stopPropagation()}
-                        onKeyDown={e => e.stopPropagation()}
-                        aria-label="Go to SenatePortal (opens in a new tab)"
-                        className="flex-shrink-0 whitespace-nowrap text-sm font-semibold text-fg-2 underline underline-offset-2 hover:text-fg transition-colors"
-                      >
-                        Go to SenatePortal
-                      </a>
-                    )}
-                  </div>
-                  <p className="text-sm text-fg-2 mt-0.5 truncate" title={`${b.scopeLabel} · ${b.location}`}>
-                    {b.scopeLabel} <span className="text-[#4a7ba7]">·</span> {b.location}
-                  </p>
-                  <div className="flex items-center justify-between gap-2 mt-1">
-                    <p className="text-sm text-fg-3">{formatDate(b.date)}</p>
-                    {b.senateType && (
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${senateTypeBadgeColors[b.senateType] || DEFAULT_SENATE_BADGE}`}>{b.senateType}</span>
-                    )}
-                  </div>
-                  {/*
-                    Start Time and the reservation window on lines of their own,
-                    each labelled, rather than run together with the start in
-                    bold (issue #126). The start time is when members should
-                    arrive; the reservation is when the room is held, often
-                    earlier for setup. "Start Time" is the name members already
-                    use for it, as the issue allows.
-
-                    Both lines always show, even when the two start together, so
-                    every card in the grid has the same shape.
-                  */}
-                  <dl className="mt-0.5 text-sm grid grid-cols-[auto_1fr] gap-x-2">
-                    <dt className="text-fg-3">Start Time</dt>
-                    <dd className="text-fg-2">{formatTime(b.meetingTime)}</dd>
-                    <dt className="text-fg-3">Reserved</dt>
-                    <dd className="text-fg-2">{formatTime(b.startTime)} – {formatTime(b.endTime)}</dd>
-                  </dl>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* All Bookings */}
-      <section>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          {/*
-            Beside the heading rather than inside the filter row, which is only
-            drawn when there are bookings: someone with nothing booked yet can
-            still want to know what the statuses mean (issue #228).
-          */}
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-xl font-bold text-fg">All Meetings</h2>
+        <div role="group" aria-label="View" className="flex rounded-lg border border-line overflow-hidden text-sm">
+          {(['list', 'calendar'] as ViewMode[]).map(mode => (
             <button
+              key={mode}
               type="button"
-              onClick={() => setGlossaryOpen(true)}
-              className="text-sm text-fg-2 underline underline-offset-2 hover:text-fg transition-colors"
+              onClick={() => setViewMode(mode)}
+              aria-pressed={viewMode === mode}
+              className={`px-3 py-1.5 font-medium capitalize transition-colors ${
+                viewMode === mode ? 'bg-card-hover text-fg' : 'bg-card text-fg-2 hover:text-fg'
+              }`}
             >
-              What do these statuses mean?
+              {mode}
             </button>
-          </div>
-          <div className="flex gap-2">
-            {(['calendar', 'list'] as ViewMode[]).map(mode => (
+          ))}
+        </div>
+      </div>
+
+      {all.length > 0 && (
+        <div className="space-y-3">
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search by room, purpose, or body…"
+            aria-label="Search meetings"
+            className="w-full px-3 py-2 rounded-lg bg-field border border-line text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:border-focus"
+          />
+          <div role="group" aria-label="Show" className="flex flex-wrap items-center gap-2">
+            {(Object.keys(MEMBER_FILTERS) as MemberFilter[]).map(f => (
               <button
-                key={mode}
-                onClick={() => setViewMode(mode)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all capitalize ${
-                  viewMode === mode
-                    ? 'bg-white/20 text-white border-white/30'
-                    : 'border-line text-fg-2 hover:border-fg-3 bg-card'
+                key={f}
+                type="button"
+                onClick={() => setMemberFilter(f)}
+                aria-pressed={memberFilter === f}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                  memberFilter === f
+                    ? 'bg-card-hover text-fg border-fg-3'
+                    : 'bg-card text-fg-2 border-line hover:text-fg'
                 }`}
               >
-                {mode}
+                {f} <span className="text-fg-3 tabular-nums">{counts[f]}</span>
               </button>
             ))}
+            {filtersActive && (
+              <button
+                type="button"
+                onClick={() => { setSearch(''); setMemberFilter('All') }}
+                className="text-xs text-fg-2 hover:text-fg font-medium ml-1"
+              >
+                Clear
+              </button>
+            )}
           </div>
         </div>
+      )}
 
-        {all.length === 0 ? (
-          <p className="text-fg-3 text-sm">No bookings found.</p>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search by room, purpose, or body…"
-                className="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-field border border-line text-sm text-fg placeholder:text-[#4a6b8a] focus:outline-none focus:border-focus"
-              />
-              <select
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg bg-field border border-line text-sm text-fg focus:outline-none focus:border-focus"
-              >
-                {statusOptions.map(s => (
-                  <option key={s} value={s}>{s === 'All' ? 'All Statuses' : s}</option>
+      {all.length === 0 ? (
+        <div className="rounded-xl border border-line bg-card px-5 py-8 text-center space-y-1">
+          <p className="text-fg font-semibold">No meetings yet</p>
+          <p className="text-sm text-fg-2">When your bodies book a room for this semester, it shows up here.</p>
+        </div>
+      ) : viewMode === 'calendar' ? (
+        visible.length === 0
+          ? <p className="text-fg-3 text-sm">No meetings match.</p>
+          : <CalendarView bookings={visible} onSelect={setDetailBooking} today={today} />
+      ) : (
+        <div className="space-y-6">
+          {upcoming.length === 0 ? (
+            <p className="text-fg-3 text-sm">
+              {filtersActive ? 'No upcoming meetings match.' : 'Nothing coming up.'}
+            </p>
+          ) : (
+            groupByDay(upcoming).map(([date, rows]) => (
+              <DayGroup key={date} date={date} rows={rows} today={today} onSelect={setDetailBooking} />
+            ))
+          )}
+
+          {past.length > 0 && (
+            <details className="group">
+              <summary className="cursor-pointer select-none list-none inline-flex items-center gap-2 py-1 text-sm font-medium text-fg-2 hover:text-fg [&::-webkit-details-marker]:hidden">
+                <svg aria-hidden viewBox="0 0 20 20" className="w-4 h-4 text-fg-3 transition-transform group-open:rotate-90" fill="currentColor">
+                  <path d="M7.5 4.5 13 10l-5.5 5.5-1.4-1.4L10.2 10 6.1 5.9z" />
+                </svg>
+                Past two weeks <span className="text-fg-3 tabular-nums">{past.length}</span>
+              </summary>
+              <div className="mt-4 space-y-6">
+                {groupByDay(past).map(([date, rows]) => (
+                  <DayGroup key={date} date={date} rows={rows} today={today} past onSelect={setDetailBooking} />
                 ))}
-              </select>
-              {filtersActive && (
-                <button
-                  onClick={() => { setSearch(''); setStatusFilter('All') }}
-                  className="text-xs text-fg-2 hover:text-fg font-medium"
-                >
-                  Clear filters
-                </button>
-              )}
-            </div>
+              </div>
+            </details>
+          )}
+        </div>
+      )}
 
-            {visibleAll.length === 0 ? (
-              <p className="text-fg-3 text-sm">No bookings match your filters.</p>
-            ) : viewMode === 'calendar' ? (
-              <CalendarView bookings={visibleAll} onSelect={setDetailBooking} today={today} />
-            ) : (() => {
-              // Grouped by scope, not body: a divisional booking belongs to its division and a
-              // multi booking stands alone, since in neither case does the owning body decide
-              // who sees it. Every booking in a group therefore shares the same manage rights.
-              const bodyMap = new Map<string, { bodyName: string, bookings: FlatBooking[], canManage: boolean }>()
-              for (const b of visibleAll) {
-                if (!bodyMap.has(b.scopeKey)) {
-                  bodyMap.set(b.scopeKey, { bodyName: b.scopeLabel, bookings: [], canManage: b.canManage })
-                }
-                bodyMap.get(b.scopeKey)!.bookings.push(b)
-              }
-              const groups = Array.from(bodyMap.entries()).map(([bodyId, { bodyName, bookings, canManage }]) => ({
-                bodyId, bodyName, bookings,
-                isLeadership: canManage,
-              }))
-              groups.sort((a, b) => {
-                if (a.isLeadership !== b.isLeadership) return a.isLeadership ? -1 : 1
-                return a.bodyName.localeCompare(b.bodyName)
-              })
-              return (
-                <div className="space-y-6">
-                  {groups.map(group => (
-                    <div key={group.bodyId} className="space-y-2">
-                      <h3 className="text-sm font-semibold text-fg-2 uppercase tracking-wider">
-                        {group.bodyName}
-                      </h3>
-                      <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
-                        {group.bookings.map(b => (
-                          <div key={b.id} onClick={() => setDetailBooking(b)} className="flex items-center gap-4 px-5 py-3.5 hover:bg-card-hover transition-colors cursor-pointer">
-                            <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${statusBarClasses[b.status] || 'bg-line'}`} />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <p className="font-semibold text-fg truncate">{bookingTitle(b)}</p>
-                                {b.senateType && (
-                                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${senateTypeBadgeColors[b.senateType] || DEFAULT_SENATE_BADGE}`}>{b.senateType}</span>
-                                )}
-                              </div>
-                              <p className="text-sm text-fg-3">
-                                {b.location} · {formatDate(b.date)} ·{' '}
-                                {meetingTimeMatchesStart(b.meetingTime, b.startTime) ? (
-                                  <>{formatTime(b.startTime)} – {formatTime(b.endTime)}</>
-                                ) : (
-                                  // Labelled once they differ: two unmarked times in a row would not say which is which.
-                                  <>Start Time {formatTime(b.meetingTime)} · Reserved {formatTime(b.startTime)} – {formatTime(b.endTime)}</>
-                                )}
-                              </p>
-                            </div>
-                            <span className="hidden md:inline text-xs text-fg-3 flex-shrink-0">{b.type === 'One-Time Room' ? 'One-Time/Multiple Room' : b.type}</span>
-                            <span className={`hidden md:inline text-xs font-semibold flex-shrink-0 ${statusTextClasses[b.status] || 'text-fg-2'}`}>{b.status}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )
-            })()}
-          </>
-        )}
-      </section>
       {detailBooking && (
         <BookingDetailModal
           booking={detailBooking}
           isLeadership={detailBooking.canManage}
+          isPast={detailIsPast}
           onClose={() => setDetailBooking(null)}
           onCancelClick={() => {
-            const sessionCount = all.filter(b => b.bookingId === detailBooking.bookingId).length
+            const sessionCount = all.filter(b => b.bookingId === detailBooking.bookingId && b.date >= today).length
             setCancellingBooking({
               id: detailBooking.bookingId,
               type: detailBooking.type,
@@ -457,7 +297,6 @@ export default function MyRoomsClient({
           }}
         />
       )}
-      {glossaryOpen && <StatusGlossaryModal onClose={() => setGlossaryOpen(false)} />}
       {cancellingBooking && (
         <CancelModal
           booking={cancellingBooking}

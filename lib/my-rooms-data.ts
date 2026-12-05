@@ -52,9 +52,17 @@ export class MyRoomsQueryError extends Error {}
 
 const SELECT_BASE = 'id, purpose, body_id, hidden, scope, division, bodies(name), booking_bodies(body_id, bodies(name))'
 
+/**
+ * How far back /meetings reads, for its collapsed Past section (issue #306).
+ * Two weeks is enough to check what last week's meeting was without bringing
+ * back a whole semester of weekly rows.
+ */
+export const PAST_DAYS = 14
+
 export async function fetchMyRooms(
   supabase: Db,
-  user: AuthedUser
+  user: AuthedUser,
+  opts: { pastDays?: number } = {}
 ): Promise<MyRoomsPayload> {
   // The scope context, the active semester and the Senate type preferences are all independent,
   // so fetch them at once.
@@ -117,7 +125,11 @@ export async function fetchMyRooms(
   // exact edge. Filtering an embedded resource keeps its parent row with a
   // narrowed child array -- a booking whose next session is far off still comes
   // back, just with no stale history attached.
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  //
+  // /meetings passes pastDays to read a little history for its Past section;
+  // every other caller (the Slack cancel flow) reads the future only.
+  const lookbackDays = 1 + Math.max(0, opts.pastDays ?? 0)
+  const since = new Date(Date.now() - lookbackDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
   let oneTimeQ = supabase
     .from('bookings')
