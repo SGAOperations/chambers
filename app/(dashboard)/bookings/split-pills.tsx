@@ -7,7 +7,7 @@ import { statusPillClasses, type SplitStatus } from '@/lib/booking-status'
  * is never folded into the meeting the way members see it.
  */
 
-const FALLBACK = 'bg-[#184073] text-[#93b8d8]'
+const FALLBACK = 'bg-card text-fg-2'
 
 /** A meeting status has the colour of the room status it reads like. */
 function meetingPill(meeting: string): string {

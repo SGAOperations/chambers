@@ -67,12 +67,12 @@ function SGASpacesSkeleton() {
     <div className="flex flex-col gap-5 h-full min-h-0 animate-pulse">
       {/* Header row */}
       <div className="flex items-center justify-between flex-wrap gap-3 flex-shrink-0">
-        <h1 className="text-2xl font-bold text-[#f0f6ff]">SGA Spaces</h1>
-        <Skeleton className="h-9 w-48 border border-[#1e5080]" />
+        <h1 className="text-2xl font-bold text-fg">SGA Spaces</h1>
+        <Skeleton className="h-9 w-48 border border-line" />
       </div>
 
       {/* Space switcher tabs */}
-      <div className="flex gap-1 border-b border-[#1e5080] pb-px flex-shrink-0">
+      <div className="flex gap-1 border-b border-line pb-px flex-shrink-0">
         <Skeleton className="h-9 w-28 rounded-b-none" />
         <Skeleton className="h-9 w-24 rounded-b-none" />
         <Skeleton className="h-9 w-32 rounded-b-none" />
@@ -106,13 +106,13 @@ function CalendarSkeleton() {
   ]
 
   return (
-    <div className="rounded-xl border border-[#1e5080] overflow-hidden bg-[#0a1628] flex flex-col h-full min-h-0">
+    <div className="rounded-xl border border-line overflow-hidden bg-shell flex flex-col h-full min-h-0">
       {/* Day headers */}
-      <div className="flex border-b border-[#1e5080] flex-shrink-0">
-        <div className="w-14 flex-shrink-0 border-r border-[#1e5080]" />
+      <div className="flex border-b border-line flex-shrink-0">
+        <div className="w-14 flex-shrink-0 border-r border-line" />
         {DAYS.map((name, i) => (
-          <div key={i} className="flex-1 min-w-0 text-center py-2 border-r border-[#1e5080] last:border-r-0">
-            <div className="text-xs font-medium text-[#93b8d8]">{name}</div>
+          <div key={i} className="flex-1 min-w-0 text-center py-2 border-r border-line last:border-r-0">
+            <div className="text-xs font-medium text-fg-2">{name}</div>
             <Skeleton className="h-4 w-12 mx-auto mt-1" />
           </div>
         ))}
@@ -121,7 +121,7 @@ function CalendarSkeleton() {
       {/* Grid body */}
       <div className="relative flex flex-1 min-h-0 overflow-hidden">
         {/* Time label column */}
-        <div className="w-14 flex-shrink-0 border-r border-[#1e5080] relative">
+        <div className="w-14 flex-shrink-0 border-r border-line relative">
           {[2, 16, 30, 44, 58, 72, 86].map(top => (
             <div key={top} className="absolute right-1 h-2.5 w-8 rounded-lg bg-[#1e3a5c]" style={{ top: `${top}%` }} />
           ))}
@@ -129,13 +129,13 @@ function CalendarSkeleton() {
 
         {/* Day columns */}
         {DAYS.map((_, dayIdx) => (
-          <div key={dayIdx} className="flex-1 min-w-0 border-r border-[#1e5080] last:border-r-0 relative">
+          <div key={dayIdx} className="flex-1 min-w-0 border-r border-line last:border-r-0 relative">
             {/* Hour lines */}
             {[14, 28, 42, 56, 70, 84].map(pct => (
-              <div key={pct} className="absolute inset-x-0 border-t border-[#1e5080]" style={{ top: `${pct}%` }} />
+              <div key={pct} className="absolute inset-x-0 border-t border-line" style={{ top: `${pct}%` }} />
             ))}
             {/* CSC Closed band */}
-            <div className="absolute inset-x-0 top-0 bg-[#c8102e]/8" style={{ height: '10%' }} />
+            <div className="absolute inset-x-0 top-0 bg-brand/8" style={{ height: '10%' }} />
             {/* Fake booking blocks */}
             {fakeBlocks
               .filter(b => b.day === dayIdx)
@@ -339,15 +339,15 @@ export default function SGASpacesPage() {
   if (spacesError) {
     return (
       <div className="space-y-5">
-        <h1 className="text-2xl font-bold text-[#f0f6ff]">SGA Spaces</h1>
-        <div className="border border-[#1e5080] rounded-xl bg-[#184073] p-6 max-w-md">
-          <p className="text-[#f0f6ff] font-medium mb-1">Couldn&apos;t load the spaces</p>
-          <p className="text-sm text-[#93b8d8] mb-4">
+        <h1 className="text-2xl font-bold text-fg">SGA Spaces</h1>
+        <div className="border border-line rounded-xl bg-card p-6 max-w-md">
+          <p className="text-fg font-medium mb-1">Couldn&apos;t load the spaces</p>
+          <p className="text-sm text-fg-2 mb-4">
             Something went wrong reaching the server. This is usually temporary.
           </p>
           <button
             onClick={loadSpaces}
-            className="py-2 px-4 bg-[#c8102e] hover:bg-[#a50d26] text-white text-sm font-medium rounded-lg transition-colors"
+            className="py-2 px-4 bg-brand hover:bg-[#a50d26] text-white text-sm font-medium rounded-lg transition-colors"
           >
             Try again
           </button>
@@ -370,11 +370,11 @@ export default function SGASpacesPage() {
       <div className="flex flex-col gap-5 h-full min-h-0">
         <div className="flex items-center justify-between flex-wrap gap-3 flex-shrink-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-[#f0f6ff]">SGA Spaces</h1>
+            <h1 className="text-2xl font-bold text-fg">SGA Spaces</h1>
             {iemsBlackoutSpace && (
               <button
                 onClick={() => setShowBlackouts(true)}
-                className="py-2 px-4 border border-[#1e5080] text-[#93b8d8] hover:text-[#f0f6ff] hover:border-[#93b8d8] text-sm font-medium rounded-lg transition-colors"
+                className="py-2 px-4 border border-line text-fg-2 hover:text-fg hover:border-fg-2 text-sm font-medium rounded-lg transition-colors"
               >
                 {IEMS_BLACKOUT_SPACE_NAME} blackouts
               </button>
@@ -382,32 +382,32 @@ export default function SGASpacesPage() {
           </div>
           {canBook && (remainingHours !== null ? (
             <div className="flex items-center gap-3 flex-wrap justify-end">
-              <div className="flex items-center gap-2 bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-4 py-2">
-                <span className="text-sm text-[#93b8d8]">This week:</span>
-                <span className={`text-sm font-semibold ${remainingHours <= 2 ? 'text-[#c8102e]' : 'text-[#f0f6ff]'}`}>
+              <div className="flex items-center gap-2 bg-surface border border-line rounded-lg px-4 py-2">
+                <span className="text-sm text-fg-2">This week:</span>
+                <span className={`text-sm font-semibold ${remainingHours <= 2 ? 'text-brand' : 'text-fg'}`}>
                   {remainingHours.toFixed(1)} / {limitHours} hrs remaining
                 </span>
               </div>
               {minHoursAdvance > 0 && (
-                <div className="flex items-center gap-2 bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-4 py-2">
-                  <span className="text-sm text-[#93b8d8]">{minHoursAdvance}h advance notice required</span>
+                <div className="flex items-center gap-2 bg-surface border border-line rounded-lg px-4 py-2">
+                  <span className="text-sm text-fg-2">{minHoursAdvance}h advance notice required</span>
                 </div>
               )}
             </div>
           ) : (
-            <Skeleton className="h-9 w-48 border border-[#1e5080] animate-pulse" />
+            <Skeleton className="h-9 w-48 border border-line animate-pulse" />
           ))}
         </div>
 
         {/* Space switcher */}
-        <div className="flex gap-1 border-b border-[#1e5080] flex-shrink-0 overflow-x-auto">
+        <div className="flex gap-1 border-b border-line flex-shrink-0 overflow-x-auto">
           {spaces.length > 1 && (
             <button
               onClick={() => setSelectedSpaceId(ALL_SPACES)}
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 showingAll
-                  ? 'border-[#c8102e] text-[#f0f6ff] font-semibold'
-                  : 'border-transparent text-[#93b8d8] hover:text-[#c8102e]'
+                  ? 'border-brand text-fg font-semibold'
+                  : 'border-transparent text-fg-2 hover:text-brand'
               }`}
             >
               All spaces
@@ -419,12 +419,12 @@ export default function SGASpacesPage() {
               onClick={() => setSelectedSpaceId(space.id)}
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 selectedSpaceId === space.id
-                  ? 'border-[#c8102e] text-[#f0f6ff] font-semibold'
-                  : 'border-transparent text-[#93b8d8] hover:text-[#c8102e]'
+                  ? 'border-brand text-fg font-semibold'
+                  : 'border-transparent text-fg-2 hover:text-brand'
               }`}
             >
               {space.name}
-              <span className="ml-1.5 text-xs text-[#93b8d8]">(cap. {space.capacity})</span>
+              <span className="ml-1.5 text-xs text-fg-2">(cap. {space.capacity})</span>
             </button>
           ))}
         </div>
@@ -434,17 +434,17 @@ export default function SGASpacesPage() {
           <button
             onClick={retreatWeek}
             disabled={isTodayWeek}
-            className="p-1.5 rounded-lg text-[#93b8d8] hover:text-[#f0f6ff] hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-lg text-fg-2 hover:text-fg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Previous week"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="15 18 9 12 15 6"/>
             </svg>
           </button>
-          <span className="text-sm font-medium text-[#f0f6ff]">{formatWeekLabel()}</span>
+          <span className="text-sm font-medium text-fg">{formatWeekLabel()}</span>
           <button
             onClick={advanceWeek}
-            className="p-1.5 rounded-lg text-[#93b8d8] hover:text-[#f0f6ff] hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-fg-2 hover:text-fg hover:bg-white/10 transition-colors"
             aria-label="Next week"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -504,15 +504,15 @@ export default function SGASpacesPage() {
         {/* IEMS's Conference Room blackouts (issue #227) */}
         {iemsBlackoutSpace && showBlackouts && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setShowBlackouts(false)}>
-            <div className="bg-[#0a1628] border border-[#1e5080] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between p-5 border-b border-[#1e5080]">
+            <div className="bg-shell border border-line rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+              <div className="flex items-center justify-between p-5 border-b border-line">
                 <div>
-                  <h3 className="text-base font-semibold text-[#f0f6ff]">{IEMS_BLACKOUT_SPACE_NAME} Blackouts</h3>
-                  <p className="text-xs text-[#93b8d8] mt-0.5">
+                  <h3 className="text-base font-semibold text-fg">{IEMS_BLACKOUT_SPACE_NAME} Blackouts</h3>
+                  <p className="text-xs text-fg-2 mt-0.5">
                     A blackout cancels any booking it overlaps, and everyone on it is emailed.
                   </p>
                 </div>
-                <button onClick={() => setShowBlackouts(false)} className="text-[#93b8d8] hover:text-[#f0f6ff] transition-colors" aria-label="Close">
+                <button onClick={() => setShowBlackouts(false)} className="text-fg-2 hover:text-fg transition-colors" aria-label="Close">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
               </div>

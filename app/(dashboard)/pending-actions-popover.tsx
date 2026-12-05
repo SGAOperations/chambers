@@ -3,9 +3,9 @@
 import type { PendingAction, Severity } from '@/lib/pending-actions'
 
 const DOT: Record<Severity, string> = {
-  regular: 'bg-[#4285f4]',
-  warning: 'bg-[#fbbf24]',
-  danger: 'bg-[#c8102e]',
+  regular: 'bg-focus',
+  warning: 'bg-warning',
+  danger: 'bg-brand',
 }
 
 const RANK: Record<Severity, number> = { danger: 0, warning: 1, regular: 2 }
@@ -20,7 +20,7 @@ export default function PendingActionsPopover({ actions }: { actions: PendingAct
   )
 
   return (
-    <div className="w-72 max-h-[60vh] overflow-y-auto rounded-xl border border-white/10 bg-[#0a1628] p-2 shadow-2xl">
+    <div className="w-72 max-h-[60vh] overflow-y-auto rounded-xl border border-white/10 bg-shell p-2 shadow-2xl">
       {sorted.length === 0 ? (
         <p className="px-2 py-1.5 text-xs text-slate-500">Nothing pending.</p>
       ) : (

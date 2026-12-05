@@ -15,7 +15,7 @@ function formatDay(date: string): string {
 }
 
 const field =
-  'bg-[#0a1628] border border-[#1e5080] rounded-lg px-3 py-2 text-[#f0f6ff] text-sm focus:outline-none focus:border-[#c8102e] transition-colors'
+  'bg-shell border border-line rounded-lg px-3 py-2 text-fg text-sm focus:outline-none focus:border-brand transition-colors'
 
 /**
  * "Find a room" for one session of a one-time request: the Browse Rooms
@@ -56,11 +56,11 @@ export default function RoomPicker({
     )
     return groupRooms(rooms, r => ({
       action: isBusy(r, startMinute, endMinute)
-        ? <span className="text-[11px] text-[#6a96bb]">Booked</span>
+        ? <span className="text-[11px] text-fg-3">Booked</span>
         : (
           <button
             onClick={() => onPick(r)}
-            className="py-1 px-3 bg-[#c8102e] hover:bg-[#a50d26] text-white text-xs font-medium rounded-lg transition-colors"
+            className="py-1 px-3 bg-brand hover:bg-[#a50d26] text-white text-xs font-medium rounded-lg transition-colors"
           >
             Pick
           </button>
@@ -73,48 +73,48 @@ export default function RoomPicker({
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-[#0a1628] border border-[#1e5080] rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col"
+        className="bg-shell border border-line rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-label="Find a room"
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#1e5080]">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-line">
           <div>
-            <h2 className="text-lg font-semibold text-[#f0f6ff]">Find a room</h2>
-            <p className="text-xs text-[#93b8d8] mt-0.5">
+            <h2 className="text-lg font-semibold text-fg">Find a room</h2>
+            <p className="text-xs text-fg-2 mt-0.5">
               {formatDay(date)} · {formatMinute(startMinute)}–{formatMinute(endMinute)} · the green band is your session
             </p>
           </div>
-          <button onClick={onClose} className="text-[#93b8d8] hover:text-[#f0f6ff] transition-colors" aria-label="Close">
+          <button onClick={onClose} className="text-fg-2 hover:text-fg transition-colors" aria-label="Close">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </button>
         </div>
 
-        <div className="px-6 py-3 border-b border-[#1e5080] flex flex-wrap items-center gap-3">
+        <div className="px-6 py-3 border-b border-line flex flex-wrap items-center gap-3">
           <input className={`${field} w-44`} placeholder="Room or building" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search rooms" />
-          <label className="flex items-center gap-2 text-sm text-[#93b8d8] cursor-pointer select-none">
-            <input type="checkbox" checked={freeOnly} onChange={e => setFreeOnly(e.target.checked)} className="accent-[#c8102e]" />
+          <label className="flex items-center gap-2 text-sm text-fg-2 cursor-pointer select-none">
+            <input type="checkbox" checked={freeOnly} onChange={e => setFreeOnly(e.target.checked)} className="accent-brand" />
             Free for my session only
           </label>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
           {day.errors.length > 0 && (
-            <div className="rounded-lg border border-[#1e5080] bg-[#184073] px-4 py-3 flex flex-wrap items-center gap-3">
+            <div className="rounded-lg border border-line bg-card px-4 py-3 flex flex-wrap items-center gap-3">
               <div className="flex-1 min-w-0 space-y-0.5">
                 {day.errors.map(e => (
-                  <p key={e.source} className="text-sm text-[#f0f6ff]">Registrar (25Live): {e.message}</p>
+                  <p key={e.source} className="text-sm text-fg">Registrar (25Live): {e.message}</p>
                 ))}
               </div>
-              <button onClick={day.reload} className="py-1.5 px-3 bg-[#c8102e] hover:bg-[#a50d26] text-white text-sm font-medium rounded-lg transition-colors">Try again</button>
+              <button onClick={day.reload} className="py-1.5 px-3 bg-brand hover:bg-[#a50d26] text-white text-sm font-medium rounded-lg transition-colors">Try again</button>
             </div>
           )}
           {day.loading && day.rooms.length === 0 ? (
             <div className="space-y-2 animate-pulse">
-              {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-9 w-full border border-[#1e5080]" />)}
+              {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-9 w-full border border-line" />)}
             </div>
           ) : shown === 0 ? (
-            <p className="text-sm text-[#93b8d8] text-center py-8">
+            <p className="text-sm text-fg-2 text-center py-8">
               {!day.registrarAvailable
                 ? 'Room search is switched off. Type the room you would like instead.'
                 : freeOnly ? 'No room matching that is free for your whole session. Untick "Free for my session only" to see booked rooms too.' : 'No rooms match.'}
@@ -128,7 +128,7 @@ export default function RoomPicker({
           )}
         </div>
 
-        <p className="px-6 py-3 border-t border-[#1e5080] text-xs text-[#6a96bb]">
+        <p className="px-6 py-3 border-t border-line text-xs text-fg-3">
           Picking a room fills in your preference. Operational Affairs still books it, or asks the Registrar for a Registrar room, and a room that is free now can be taken by then.
         </p>
       </div>

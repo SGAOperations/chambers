@@ -59,16 +59,16 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
     <BookingModal title="Booking Details" onClose={onClose}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#6a96bb]">
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-fg-3">
             {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}
           </span>
-          <span className={`text-sm font-semibold ${statusTextClasses[booking.status] || 'text-[#93b8d8]'}`}>
+          <span className={`text-sm font-semibold ${statusTextClasses[booking.status] || 'text-fg-2'}`}>
             {booking.status}
           </span>
         </div>
 
         {releasePending && (
-          <div className="rounded-lg border border-[#f97316]/40 bg-[#3d2200] px-3 py-2.5 text-sm text-[#fb923c]">
+          <div className="rounded-lg border border-[#f97316]/40 bg-caution-bg px-3 py-2.5 text-sm text-caution">
             Operational Affairs hasn&apos;t released the room yet. Your request is with them.
           </div>
         )}
@@ -79,12 +79,12 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
               type="button"
               onClick={() => setBodiesExpanded(v => !v)}
               aria-expanded={bodiesExpanded}
-              className="text-lg font-bold text-[#f0f6ff] text-left underline decoration-dotted underline-offset-4 hover:text-[#c8102e] transition-colors"
+              className="text-lg font-bold text-fg text-left underline decoration-dotted underline-offset-4 hover:text-brand transition-colors"
             >
               {bodiesExpanded ? scopeFull.join(' + ') : booking.scopeLabel}
             </button>
           ) : (
-            <p className="text-lg font-bold text-[#f0f6ff]">{booking.scopeLabel}</p>
+            <p className="text-lg font-bold text-fg">{booking.scopeLabel}</p>
           )}
           {booking.senateType && (
             <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${senateTypeBadgeColors[booking.senateType] || DEFAULT_SENATE_BADGE}`}>{booking.senateType}</span>
@@ -93,16 +93,16 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
 
         <div className="space-y-2 text-sm">
           <div className="flex gap-2">
-            <span className="text-[#6a96bb] w-24 flex-shrink-0">Purpose</span>
-            <span className="text-[#f0f6ff]">{booking.purpose}</span>
+            <span className="text-fg-3 w-24 flex-shrink-0">Purpose</span>
+            <span className="text-fg">{booking.purpose}</span>
           </div>
           <div className="flex gap-2">
-            <span className="text-[#6a96bb] w-24 flex-shrink-0">Location</span>
-            <span className="text-[#f0f6ff]">{booking.location}</span>
+            <span className="text-fg-3 w-24 flex-shrink-0">Location</span>
+            <span className="text-fg">{booking.location}</span>
           </div>
           <div className="flex gap-2">
-            <span className="text-[#6a96bb] w-24 flex-shrink-0">Date</span>
-            <span className="text-[#f0f6ff]">{formatDate(booking.date)}</span>
+            <span className="text-fg-3 w-24 flex-shrink-0">Date</span>
+            <span className="text-fg">{formatDate(booking.date)}</span>
           </div>
           {/*
             Both rows, always, even when they carry the same time. This is the
@@ -113,17 +113,17 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
             (issue #126).
           */}
           <div className="flex gap-2">
-            <span className="text-[#6a96bb] w-24 flex-shrink-0">Start Time</span>
-            <span className="text-[#f0f6ff]">{formatTime(booking.meetingTime)}</span>
+            <span className="text-fg-3 w-24 flex-shrink-0">Start Time</span>
+            <span className="text-fg">{formatTime(booking.meetingTime)}</span>
           </div>
           <div className="flex gap-2">
-            <span className="text-[#6a96bb] w-24 flex-shrink-0">Reserved</span>
-            <span className="text-[#f0f6ff]">{formatTime(booking.startTime)} – {formatTime(booking.endTime)}</span>
+            <span className="text-fg-3 w-24 flex-shrink-0">Reserved</span>
+            <span className="text-fg">{formatTime(booking.startTime)} – {formatTime(booking.endTime)}</span>
           </div>
           {booking.reservationCode && (
             <div className="flex gap-2">
-              <span className="text-[#6a96bb] w-24 flex-shrink-0">Res. Code</span>
-              <span className="text-[#f0f6ff] font-mono">{booking.reservationCode}</span>
+              <span className="text-fg-3 w-24 flex-shrink-0">Res. Code</span>
+              <span className="text-fg font-mono">{booking.reservationCode}</span>
             </div>
           )}
         </div>
@@ -143,7 +143,7 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
             {canRevise && !openRevision && (
               <button
                 onClick={onRevisionClick}
-                className="w-full py-2.5 rounded-xl bg-[#1a4d8a] hover:bg-[#2563eb] hover:scale-105 text-white font-semibold text-sm transition-all"
+                className="w-full py-2.5 rounded-xl bg-card-hover hover:bg-[#2563eb] hover:scale-105 text-white font-semibold text-sm transition-all"
               >
                 Request Revision
               </button>
@@ -151,7 +151,7 @@ export default function BookingDetailModal({ booking, isLeadership, onClose, onC
             {canCancel && (
               <button
                 onClick={onCancelClick}
-                className="w-full py-2.5 rounded-xl bg-[#c8102e] hover:bg-[#a00d24] hover:scale-105 text-white font-semibold text-sm transition-all"
+                className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover hover:scale-105 text-white font-semibold text-sm transition-all"
               >
                 Request Cancellation
               </button>

@@ -20,7 +20,7 @@ function ArchiveTabSkeleton() {
           </div>
           <div className="space-y-2">
             {[0, 1, 2].map(j => (
-              <div key={j} className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] animate-pulse">
+              <div key={j} className="border border-line rounded-xl p-5 bg-card animate-pulse">
                 <div className="flex items-center justify-between mb-3">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-5 w-16 rounded-full" />
@@ -142,21 +142,21 @@ function AdminRoleBadge({ role }: { role: string | null | undefined }) {
   }
   if (role === 'Comptroller') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f87171] text-[#450a0a]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger text-[#450a0a]">
         Comptroller
       </span>
     )
   }
   if (role === 'Vice President of Operational Affairs') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#22d3ee] text-[#0c4a6e]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-event text-[#0c4a6e]">
         Vice President
       </span>
     )
   }
   if (role === 'Information Manager') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#fbbf24] text-[#451a03]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning text-[#451a03]">
         Info Manager
       </span>
     )
@@ -295,14 +295,14 @@ export default function ArchiveTab() {
         <button
           onClick={() => exportCSV(allRows, 'all-bookings.csv')}
           disabled={allRows.length === 0}
-          className="px-4 py-2 bg-[#1e5080] hover:bg-[#2a6aaa] text-[#f0f6ff] text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-line hover:bg-[#2a6aaa] text-fg text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           Export All as CSV
         </button>
       </div>
 
       {groups.length === 0 && (
-        <p className="text-[#6a96bb] text-sm">No archived bookings found.</p>
+        <p className="text-fg-3 text-sm">No archived bookings found.</p>
       )}
 
       {groups.map(group => {
@@ -313,16 +313,16 @@ export default function ArchiveTab() {
         return (
           <div key={group.semester.id} className="space-y-3">
             {/* Semester header */}
-            <div className="flex items-center justify-between border-b border-[#1e5080] pb-2">
+            <div className="flex items-center justify-between border-b border-line pb-2">
               <div className="flex items-center gap-2.5">
-                <h3 className="text-base font-semibold text-[#f0f6ff]">{group.semester.name}</h3>
+                <h3 className="text-base font-semibold text-fg">{group.semester.name}</h3>
                 {group.semester.is_active && (
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#0f3d20] text-[#4ade80]">Active</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success">Active</span>
                 )}
               </div>
               <button
                 onClick={() => exportCSV(groupRows, `${group.semester.name.replace(/\s+/g, '-').toLowerCase()}.csv`)}
-                className="text-xs text-[#93b8d8] hover:text-[#f0f6ff] font-medium transition-colors"
+                className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
               >
                 Export as CSV
               </button>
@@ -332,25 +332,25 @@ export default function ArchiveTab() {
             {group.oneTime.filter(b => b.one_time_room_bookings?.length).map(b => {
               const firstSession = b.one_time_room_bookings![0]
               return (
-                <div key={b.id} className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm">
+                <div key={b.id} className="border border-line rounded-xl p-5 bg-card shadow-sm">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-semibold text-[#f0f6ff]">{b.bodies?.name}</p>
-                      <p className="text-sm text-[#93b8d8]">{b.purpose}</p>
+                      <p className="font-semibold text-fg">{b.bodies?.name}</p>
+                      <p className="text-sm text-fg-2">{b.purpose}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
                       <SplitPills split={splitOf(firstSession)} className="hidden md:inline-flex" />
-                      <span className="text-xs text-[#6a96bb] font-medium">One-Time Room</span>
+                      <span className="text-xs text-fg-3 font-medium">One-Time Room</span>
                     </div>
                   </div>
-                  <div className="mt-3 text-sm text-[#93b8d8] space-y-1">
+                  <div className="mt-3 text-sm text-fg-2 space-y-1">
                     {b.one_time_room_bookings!.map((d, i) => (
-                      <div key={i} className={b.one_time_room_bookings!.length > 1 ? 'border-t border-[#1e5080] pt-1 first:border-0 first:pt-0' : ''}>
-                        {d.room_name && <p><span className="font-medium text-[#f0f6ff]">Room:</span> {d.room_name}</p>}
-                        <p><span className="font-medium text-[#f0f6ff]">Date:</span> {formatDate(d.booking_date)}</p>
-                        <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(d.start_time)} – {formatTime(d.end_time)}</p>
-                        {d.reservation_code && <p><span className="font-medium text-[#f0f6ff]">Code:</span> {d.reservation_code}</p>}
+                      <div key={i} className={b.one_time_room_bookings!.length > 1 ? 'border-t border-line pt-1 first:border-0 first:pt-0' : ''}>
+                        {d.room_name && <p><span className="font-medium text-fg">Room:</span> {d.room_name}</p>}
+                        <p><span className="font-medium text-fg">Date:</span> {formatDate(d.booking_date)}</p>
+                        <p><span className="font-medium text-fg">Time:</span> {formatTime(d.start_time)} – {formatTime(d.end_time)}</p>
+                        {d.reservation_code && <p><span className="font-medium text-fg">Code:</span> {d.reservation_code}</p>}
                       </div>
                     ))}
                   </div>
@@ -362,23 +362,23 @@ export default function ArchiveTab() {
             {group.weekly.filter(b => b.weekly_room_bookings?.length).map(b => {
               const w = b.weekly_room_bookings![0]
               return (
-                <div key={b.id} className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm">
+                <div key={b.id} className="border border-line rounded-xl p-5 bg-card shadow-sm">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-semibold text-[#f0f6ff]">{b.bodies?.name}</p>
-                      <p className="text-sm text-[#93b8d8]">{b.purpose}</p>
+                      <p className="font-semibold text-fg">{b.bodies?.name}</p>
+                      <p className="text-sm text-fg-2">{b.purpose}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
                       <SplitPills split={splitOf(w)} className="hidden md:inline-flex" />
-                      <span className="text-xs text-[#6a96bb] font-medium">Weekly Room</span>
+                      <span className="text-xs text-fg-3 font-medium">Weekly Room</span>
                     </div>
                   </div>
-                  <div className="mt-3 text-sm text-[#93b8d8] space-y-0.5">
-                    <p><span className="font-medium text-[#f0f6ff]">Room:</span> {w.room_name}</p>
-                    <p><span className="font-medium text-[#f0f6ff]">Dates:</span> {formatDate(w.start_date)} – {formatDate(w.end_date)}</p>
-                    <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
-                    {w.reservation_code && <p><span className="font-medium text-[#f0f6ff]">Code:</span> {w.reservation_code}</p>}
+                  <div className="mt-3 text-sm text-fg-2 space-y-0.5">
+                    <p><span className="font-medium text-fg">Room:</span> {w.room_name}</p>
+                    <p><span className="font-medium text-fg">Dates:</span> {formatDate(w.start_date)} – {formatDate(w.end_date)}</p>
+                    <p><span className="font-medium text-fg">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
+                    {w.reservation_code && <p><span className="font-medium text-fg">Code:</span> {w.reservation_code}</p>}
                   </div>
                 </div>
               )
@@ -388,18 +388,18 @@ export default function ArchiveTab() {
             {group.tabling.filter(b => b.tabling_bookings?.length).map(b => {
               const t = b.tabling_bookings![0]
               return (
-                <div key={b.id} className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm">
+                <div key={b.id} className="border border-line rounded-xl p-5 bg-card shadow-sm">
                   <div className="flex items-center justify-between">
-                    <p className="font-semibold text-[#f0f6ff]">{b.bodies?.name}</p>
+                    <p className="font-semibold text-fg">{b.bodies?.name}</p>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
-                      <span className="text-xs text-[#6a96bb] font-medium">Tabling</span>
+                      <span className="text-xs text-fg-3 font-medium">Tabling</span>
                     </div>
                   </div>
-                  <p className="text-sm text-[#93b8d8] mb-3">{b.purpose}</p>
+                  <p className="text-sm text-fg-2 mb-3">{b.purpose}</p>
                   <div className="space-y-2">
                     {t.tabling_sessions.map((s, i) => (
-                      <div key={i} className="flex items-center gap-3 text-sm text-[#93b8d8] bg-[#0f2a4a] rounded-lg px-3 py-2">
+                      <div key={i} className="flex items-center gap-3 text-sm text-fg-2 bg-surface rounded-lg px-3 py-2">
                         <SplitPills split={splitOf(s)} size="xs" />
                         <span>{s.location}</span>
                         <span>{formatDate(s.session_date)}</span>

@@ -45,8 +45,8 @@ interface TabData {
   missing: string[]
 }
 
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
-const buttonCls = "px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
+const buttonCls = "px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
 
 function formatTime(time: string) {
   const [h, m] = time.split(':')
@@ -126,21 +126,21 @@ export default function CallForProgramsTab() {
   return (
     <div className="space-y-8">
       <div className="max-w-md">
-        <h2 className="text-sm font-semibold text-[#f0f6ff] mb-1">Call for Programs</h2>
-        <p className="text-xs text-[#6a96bb] mb-4">
+        <h2 className="text-sm font-semibold text-fg mb-1">Call for Programs</h2>
+        <p className="text-xs text-fg-3 mb-4">
           While the call is open, body leadership can tell Operational Affairs whether to keep their weekly booking
           from last fall or spring, or change its room or time. Opening it posts once to the Slack channel set under
           Other Settings › Weekly Cancellation Reminder.
         </p>
 
-        <div className="border border-[#1e5080] rounded-xl p-4 bg-[#0f2a4a] space-y-3">
+        <div className="border border-line rounded-xl p-4 bg-surface space-y-3">
           <div className="flex items-center gap-2.5">
             {open ? (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#0f3d20] text-[#4ade80]">Open</span>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success">Open</span>
             ) : (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#1e3a5f] text-[#6a96bb]">Closed</span>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-info-bg text-fg-3">Closed</span>
             )}
-            <span className="text-sm text-[#f0f6ff]">
+            <span className="text-sm text-fg">
               {open && current
                 ? current.closes_at ? `Closes ${formatCallTime(current.closes_at)}` : 'No automatic close'
                 : 'Bodies cannot submit'}
@@ -158,7 +158,7 @@ export default function CallForProgramsTab() {
               </div>
             </div>
             {closeDate && (
-              <button onClick={() => setCloseDate('')} className="mt-1 text-xs text-[#6a96bb] hover:text-[#f0f6ff] transition-colors">
+              <button onClick={() => setCloseDate('')} className="mt-1 text-xs text-fg-3 hover:text-fg transition-colors">
                 Clear
               </button>
             )}
@@ -177,7 +177,7 @@ export default function CallForProgramsTab() {
                 <button
                   disabled={busy}
                   onClick={() => send('PATCH', { action: 'close' }, 'Call closed.')}
-                  className="px-5 py-2 border border-[#1e5080] text-[#93b8d8] hover:text-[#f0f6ff] text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="px-5 py-2 border border-line text-fg-2 hover:text-fg text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   Close now
                 </button>
@@ -193,35 +193,35 @@ export default function CallForProgramsTab() {
             )}
           </div>
 
-          {msg && <p className={`text-sm ${msg.ok ? 'text-green-400' : 'text-[#c8102e]'}`}>{msg.text}</p>}
+          {msg && <p className={`text-sm ${msg.ok ? 'text-green-400' : 'text-brand'}`}>{msg.text}</p>}
         </div>
       </div>
 
       {data.calls.length > 0 && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-sm font-semibold text-[#f0f6ff]">Submissions</h2>
+            <h2 className="text-sm font-semibold text-fg">Submissions</h2>
             {data.calls.length > 1 && (
               <select
                 value={data.selectedId ?? ''}
                 onChange={e => load(e.target.value)}
-                className="bg-[#0f2a4a] border border-[#1e5080] rounded-md px-2 py-1 text-xs text-[#f0f6ff]"
+                className="bg-surface border border-line rounded-md px-2 py-1 text-xs text-fg"
               >
                 {data.calls.map(c => <option key={c.id} value={c.id}>{callLabel(c)}</option>)}
               </select>
             )}
-            <span className="text-xs text-[#6a96bb]">
+            <span className="text-xs text-fg-3">
               {data.submissions.length} submitted · {data.missing.length} active bodies have not
             </span>
           </div>
           {selected && data.calls.length === 1 && (
-            <p className="text-xs text-[#6a96bb]">{callLabel(selected)}</p>
+            <p className="text-xs text-fg-3">{callLabel(selected)}</p>
           )}
 
           {data.submissions.length === 0 ? (
-            <p className="text-[#6a96bb] text-sm">No submissions yet.</p>
+            <p className="text-fg-3 text-sm">No submissions yet.</p>
           ) : (
-            <div className="divide-y divide-[#1e5080] border border-[#1e5080] rounded-xl overflow-hidden bg-[#184073]">
+            <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
               {data.submissions.map(s => {
                 const isOpen = expanded === s.id
                 const p = s.prior_snapshot
@@ -229,39 +229,39 @@ export default function CallForProgramsTab() {
                   <div key={s.id}>
                     <div
                       onClick={() => setExpanded(isOpen ? null : s.id)}
-                      className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#1a4d8a] transition-colors cursor-pointer"
+                      className="flex items-center gap-4 px-5 py-3.5 hover:bg-card-hover transition-colors cursor-pointer"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-[#f0f6ff] truncate">{s.bodies?.name ?? 'Unknown body'}</p>
-                        <p className="text-sm text-[#6a96bb] truncate">
+                        <p className="font-semibold text-fg truncate">{s.bodies?.name ?? 'Unknown body'}</p>
+                        <p className="text-sm text-fg-3 truncate">
                           {p ? `${p.room_name} · ${p.day}s ${formatTime(p.start_time)}` : 'No prior weekly booking'}
                         </p>
                       </div>
-                      <span className={`text-xs font-semibold flex-shrink-0 ${s.change_type === 'keep' ? 'text-[#4ade80]' : 'text-[#fbbf24]'}`}>
+                      <span className={`text-xs font-semibold flex-shrink-0 ${s.change_type === 'keep' ? 'text-success' : 'text-warning'}`}>
                         {CHANGE_TYPE_LABELS[s.change_type]}
                       </span>
                     </div>
                     {isOpen && (
-                      <div className="bg-[#0f2a4a] px-5 py-4 space-y-2 border-t border-[#1e5080] text-sm text-[#f0f6ff]">
+                      <div className="bg-surface px-5 py-4 space-y-2 border-t border-line text-sm text-fg">
                         {p && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Booking in {p.semester_name}</span>
+                            <span className="text-xs font-medium text-fg-2">Booking in {p.semester_name}</span>
                             <p>{p.purpose} · {p.room_name} · {p.day}s {formatTime(p.start_time)} – {formatTime(p.end_time)}</p>
-                            <p className="text-xs text-[#93b8d8]">
+                            <p className="text-xs text-fg-2">
                               Reservation code:{' '}
-                              <span className="font-mono text-[#f0f6ff]">{s.weekly_room_bookings?.reservation_code || 'None'}</span>
+                              <span className="font-mono text-fg">{s.weekly_room_bookings?.reservation_code || 'None'}</span>
                             </p>
                           </div>
                         )}
                         {needsRoom(s.change_type) && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Room wanted</span>
+                            <span className="text-xs font-medium text-fg-2">Room wanted</span>
                             <p>{s.requested_room} · capacity {s.requested_capacity}</p>
                           </div>
                         )}
                         {needsTime(s.change_type) && s.requested_start_time && s.requested_end_time && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Time wanted</span>
+                            <span className="text-xs font-medium text-fg-2">Time wanted</span>
                             <p>
                               {s.requested_day}s · {s.time_is_range ? 'any time between ' : ''}
                               {formatTime(s.requested_start_time)} – {formatTime(s.requested_end_time)}
@@ -270,11 +270,11 @@ export default function CallForProgramsTab() {
                         )}
                         {s.comments && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Comments</span>
+                            <span className="text-xs font-medium text-fg-2">Comments</span>
                             <p className="whitespace-pre-wrap">{s.comments}</p>
                           </div>
                         )}
-                        <p className="text-xs text-[#6a96bb]">
+                        <p className="text-xs text-fg-3">
                           Submitted by {s.users?.full_name ?? 'unknown'} · {formatCallTime(s.created_at)}
                         </p>
                       </div>
@@ -287,8 +287,8 @@ export default function CallForProgramsTab() {
 
           {data.missing.length > 0 && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-xs text-[#93b8d8]">Active bodies that have not submitted ({data.missing.length})</summary>
-              <p className="mt-2 text-xs text-[#6a96bb] leading-relaxed">{data.missing.join(', ')}</p>
+              <summary className="cursor-pointer text-xs text-fg-2">Active bodies that have not submitted ({data.missing.length})</summary>
+              <p className="mt-2 text-xs text-fg-3 leading-relaxed">{data.missing.join(', ')}</p>
             </details>
           )}
         </div>

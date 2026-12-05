@@ -54,17 +54,17 @@ export default function BookingsPage() {
   return (
     <AdminGuard>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#f0f6ff]">Bookings</h1>
+        <h1 className="text-2xl font-bold text-fg">Bookings</h1>
 
-        <div className="flex gap-1 border-b border-[#1e5080] overflow-x-auto overflow-y-hidden">
+        <div className="flex gap-1 border-b border-line overflow-x-auto overflow-y-hidden">
           {tabs.map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
                 activeTab === tab
-                  ? 'border-[#c8102e] text-[#f0f6ff] font-semibold'
-                  : 'border-transparent text-[#93b8d8] hover:text-[#c8102e]'
+                  ? 'border-brand text-fg font-semibold'
+                  : 'border-transparent text-fg-2 hover:text-brand'
               }`}
             >
               {tab}

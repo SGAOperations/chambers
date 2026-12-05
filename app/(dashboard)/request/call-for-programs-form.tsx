@@ -28,8 +28,8 @@ export interface CallState {
   bodies: CallBody[]
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 function formatTime(time: string) {
   const [h, m] = time.split(':')
@@ -124,9 +124,9 @@ export default function CallForProgramsForm({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-[#93b8d8]">
+      <p className="text-sm text-fg-2">
         Tell Operational Affairs whether to keep your body&apos;s weekly booking for next semester or change it.
-        {state.call.closes_at && <> Submissions close <span className="text-[#f0f6ff]">{formatCallTime(state.call.closes_at)}</span>.</>}
+        {state.call.closes_at && <> Submissions close <span className="text-fg">{formatCallTime(state.call.closes_at)}</span>.</>}
         {' '}Each body submits once, and a submission can&apos;t be edited afterwards.
       </p>
 
@@ -163,29 +163,29 @@ export default function CallForProgramsForm({
                 </div>
               )}
               {prior && (
-                <div className="border border-[#1e5080] rounded-xl p-4 bg-[#0f2a4a] space-y-1">
-                  <p className="text-xs font-semibold text-[#6a96bb] uppercase tracking-wide">
+                <div className="border border-line rounded-xl p-4 bg-surface space-y-1">
+                  <p className="text-xs font-semibold text-fg-3 uppercase tracking-wide">
                     Your weekly booking in {prior.semester_name}
                   </p>
-                  <p className="text-sm font-semibold text-[#f0f6ff]">{prior.purpose}</p>
-                  <p className="text-sm text-[#f0f6ff]">{prior.room_name}</p>
-                  <p className="text-sm text-[#f0f6ff]">
+                  <p className="text-sm font-semibold text-fg">{prior.purpose}</p>
+                  <p className="text-sm text-fg">{prior.room_name}</p>
+                  <p className="text-sm text-fg">
                     {prior.day}s · {formatTime(prior.start_time)} – {formatTime(prior.end_time)}
                   </p>
-                  <p className="text-xs text-[#6a96bb]">{formatDate(prior.start_date)} – {formatDate(prior.end_date)}</p>
+                  <p className="text-xs text-fg-3">{formatDate(prior.start_date)} – {formatDate(prior.end_date)}</p>
                 </div>
               )}
               <div>
                 <span className={labelCls}>Do you want to keep this booking the same? *</span>
                 <div className="space-y-2 mt-1">
                   {CHANGE_OPTIONS.map(c => (
-                    <label key={c} className="flex items-center gap-2.5 cursor-pointer text-sm text-[#f0f6ff]">
+                    <label key={c} className="flex items-center gap-2.5 cursor-pointer text-sm text-fg">
                       <input
                         type="radio"
                         name="change"
                         checked={change === c}
                         onChange={() => setChange(c)}
-                        className="accent-[#c8102e]"
+                        className="accent-brand"
                       />
                       {CHANGE_TYPE_LABELS[c]}
                     </label>
@@ -194,8 +194,8 @@ export default function CallForProgramsForm({
               </div>
             </>
           ) : (
-            <div className="border border-[#1e5080] rounded-xl p-4 bg-[#0f2a4a]">
-              <p className="text-sm text-[#93b8d8]">
+            <div className="border border-line rounded-xl p-4 bg-surface">
+              <p className="text-sm text-fg-2">
                 {body.name} had no weekly booking last fall or spring. Tell us the room and time you&apos;d like.
               </p>
             </div>
@@ -248,8 +248,8 @@ export default function CallForProgramsForm({
                   <TimePicker interval={15} value={endTime} onChange={setEndTime} />
                 </div>
               </div>
-              <label className="flex items-center gap-2.5 cursor-pointer text-sm text-[#93b8d8]">
-                <input type="checkbox" checked={isRange} onChange={e => setIsRange(e.target.checked)} className="accent-[#c8102e]" />
+              <label className="flex items-center gap-2.5 cursor-pointer text-sm text-fg-2">
+                <input type="checkbox" checked={isRange} onChange={e => setIsRange(e.target.checked)} className="accent-brand" />
                 This is a time range we could meet within, not an exact time
               </label>
             </div>
@@ -267,12 +267,12 @@ export default function CallForProgramsForm({
             />
           </div>
 
-          {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+          {error && <p className="text-brand text-sm">{error}</p>}
 
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-6 py-2.5 bg-[#c8102e] hover:bg-[#a00d24] hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
+            className="px-6 py-2.5 bg-brand hover:bg-brand-hover hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
           >
             {submitting ? 'Submitting...' : 'Submit'}
           </button>

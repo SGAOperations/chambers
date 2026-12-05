@@ -65,7 +65,7 @@ export default function NotificationBell() {
     <div className="relative" ref={overlayRef}>
       <button
         onClick={() => setOpen(prev => !prev)}
-        className="relative p-1.5 rounded-lg hover:bg-[#1a4d8a] transition-colors"
+        className="relative p-1.5 rounded-lg hover:bg-card-hover transition-colors"
         aria-label="Notifications"
       >
         <svg
@@ -76,13 +76,13 @@ export default function NotificationBell() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-5 h-5 text-[#6a96bb]"
+          className="w-5 h-5 text-fg-3"
         >
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
         {alerts.length > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 flex items-center justify-center rounded-full bg-[#c8102e] text-white text-[10px] font-bold leading-none">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 flex items-center justify-center rounded-full bg-brand text-white text-[10px] font-bold leading-none">
             {alerts.length > 99 ? '99+' : alerts.length}
           </span>
         )}
@@ -91,13 +91,13 @@ export default function NotificationBell() {
       {/* Width clamped to the viewport (issue #24) -- a fixed w-80 overflowed off the right
           edge on mobile since the bell sits near the left of its header row. */}
       {open && (
-        <div className="absolute left-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] bg-[#184073] border border-[#1e5080] rounded-xl shadow-2xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-[#1e5080]">
-            <span className="text-sm font-semibold text-[#f0f6ff]">Notifications</span>
+        <div className="absolute left-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] bg-card border border-line rounded-xl shadow-2xl z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-line">
+            <span className="text-sm font-semibold text-fg">Notifications</span>
             {alerts.length > 0 && (
               <button
                 onClick={clearAll}
-                className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition-colors"
+                className="text-xs text-fg-3 hover:text-fg-2 transition-colors"
               >
                 Clear all
               </button>
@@ -105,29 +105,29 @@ export default function NotificationBell() {
           </div>
 
           {alerts.length === 0 ? (
-            <p className="px-4 py-5 text-sm text-[#6a96bb] text-center">No new notifications.</p>
+            <p className="px-4 py-5 text-sm text-fg-3 text-center">No new notifications.</p>
           ) : (
-            <ul className="max-h-80 overflow-y-auto divide-y divide-[#1e5080]">
+            <ul className="max-h-80 overflow-y-auto divide-y divide-line">
               {alerts.map(alert => (
-                <li key={alert.id} className="flex items-start gap-3 px-4 py-3 hover:bg-[#1a4d8a] transition-colors">
-                  <p className="flex-1 text-sm text-[#f0f6ff] leading-snug">
+                <li key={alert.id} className="flex items-start gap-3 px-4 py-3 hover:bg-card-hover transition-colors">
+                  <p className="flex-1 text-sm text-fg leading-snug">
                     {alert.booking_type === 'Denied' ? (
                       <>
                         Your{alert.room_requests?.bodies?.name ? ` ${alert.room_requests.bodies.name}` : ''} room request was denied.
                         {alert.denial_reason && (
-                          <> <span className="text-[#93b8d8]">Reason: {alert.denial_reason}</span></>
+                          <> <span className="text-fg-2">Reason: {alert.denial_reason}</span></>
                         )}
                       </>
                     ) : alert.booking_type === AWAITING_CSC_ALERT ? (
                       <>
                         Your{alert.room_requests?.bodies?.name ? ` ${alert.room_requests.bodies.name}` : ''} room request
-                        has been sent to CSC Operations. <span className="text-[#93b8d8]">It is now awaiting their response.</span>
+                        has been sent to CSC Operations. <span className="text-fg-2">It is now awaiting their response.</span>
                       </>
                     ) : alert.booking_type === REVISION_AWAITING_CSC_ALERT ? (
                       <>
                         Your revision request
                         {alert.bookings?.bodies?.name ? ` for ${alert.bookings.bodies.name}` : ''} has been sent to CSC
-                        Operations. <span className="text-[#93b8d8]">It is now awaiting their response.</span>
+                        Operations. <span className="text-fg-2">It is now awaiting their response.</span>
                       </>
                     ) : alert.booking_type === 'Revision Denied' ? (
                       // Linked to the booking rather than a room request, so it
@@ -136,7 +136,7 @@ export default function NotificationBell() {
                         Your revision request
                         {alert.bookings?.bodies?.name ? ` for ${alert.bookings.bodies.name}` : ''} was denied.
                         {alert.denial_reason && (
-                          <> <span className="text-[#93b8d8]">Reason: {alert.denial_reason}</span></>
+                          <> <span className="text-fg-2">Reason: {alert.denial_reason}</span></>
                         )}
                       </>
                     ) : (
@@ -152,7 +152,7 @@ export default function NotificationBell() {
                   </p>
                   <button
                     onClick={() => dismiss(alert.id)}
-                    className="flex-shrink-0 text-[#6a96bb] hover:text-[#f0f6ff] transition-colors text-base leading-none mt-0.5"
+                    className="flex-shrink-0 text-fg-3 hover:text-fg transition-colors text-base leading-none mt-0.5"
                     aria-label="Dismiss"
                   >
                     ×

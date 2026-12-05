@@ -34,12 +34,12 @@ export default function ScopeLabel({ row, linkedBodies = [], className = '' }: P
           setExpanded(v => !v)
         }}
         title={full.join(', ')}
-        className="text-left underline decoration-dotted underline-offset-2 hover:text-[#c8102e] transition-colors"
+        className="text-left underline decoration-dotted underline-offset-2 hover:text-brand transition-colors"
       >
         {expanded ? full[0] : short}
       </button>
       {expanded && (
-        <span className="block text-xs text-[#6a96bb]">
+        <span className="block text-xs text-fg-3">
           with {full.slice(1).join(', ')}
         </span>
       )}

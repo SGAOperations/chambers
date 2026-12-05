@@ -152,21 +152,21 @@ function AdminRoleBadge({ role }: { role: string | null | undefined }) {
   }
   if (role === 'Comptroller') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f87171] text-[#450a0a]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger text-[#450a0a]">
         Comptroller
       </span>
     )
   }
   if (role === 'Vice President of Operational Affairs') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#22d3ee] text-[#0c4a6e]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-event text-[#0c4a6e]">
         Vice President
       </span>
     )
   }
   if (role === 'Information Manager') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#fbbf24] text-[#451a03]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning text-[#451a03]">
         Info Manager
       </span>
     )
@@ -212,7 +212,7 @@ export default function BookingsTab() {
     sessions: { id: string; label: string }[]
   } | null>(null)
 
-  const cardCls = 'border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm'
+  const cardCls = 'border border-line rounded-xl p-5 bg-card shadow-sm'
   /**
    * For a view-only admin the whole card is the way in, since the Edit button
    * that used to be is not rendered for them. An admin who can write keeps the
@@ -316,15 +316,15 @@ export default function BookingsTab() {
   return (
     <div className="space-y-4">
       {/* Sub-tab bar */}
-      <div className="flex gap-1 border-b border-[#1e5080]">
+      <div className="flex gap-1 border-b border-line">
         {(['One-Time Rooms', 'Weekly Rooms', 'Tables'] as BookingSubTab[]).map(tab => (
           <button
             key={tab}
             onClick={() => setSubTab(tab)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               subTab === tab
-                ? 'border-[#c8102e] text-[#f0f6ff] font-semibold'
-                : 'border-transparent text-[#93b8d8] hover:text-[#c8102e]'
+                ? 'border-brand text-fg font-semibold'
+                : 'border-transparent text-fg-2 hover:text-brand'
             }`}
           >
             {tab === 'One-Time Rooms' ? 'One-Time/Multiple Rooms' : tab}
@@ -338,18 +338,18 @@ export default function BookingsTab() {
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <div
               onClick={() => setShowAll(v => !v)}
-              className={`relative w-8 h-4.5 rounded-full transition-colors ${showAll ? 'bg-[#c8102e]' : 'bg-[#1e5080]'}`}
+              className={`relative w-8 h-4.5 rounded-full transition-colors ${showAll ? 'bg-brand' : 'bg-line'}`}
             >
               <span className={`absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${showAll ? 'translate-x-3.5' : 'translate-x-0'}`} />
             </div>
-            <span className="text-xs text-[#93b8d8]">Show Inactive Bookings</span>
+            <span className="text-xs text-fg-2">Show Inactive Bookings</span>
           </label>
         </div>
         {!viewOnly && (
           <button
             onClick={() => setShowModal(true)}
             disabled={loading}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             + New Booking
           </button>
@@ -453,7 +453,7 @@ export default function BookingsTab() {
       {loading && (
         <div className="space-y-3">
           {[0, 1, 2].map(i => (
-            <div key={i} className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] animate-pulse">
+            <div key={i} className="border border-line rounded-xl p-5 bg-card animate-pulse">
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
                   <Skeleton className="h-4 w-40" />
@@ -478,7 +478,7 @@ export default function BookingsTab() {
       {!loading && subTab === 'One-Time Rooms' && (
         <div className="space-y-3">
           {oneTime.length === 0 ? (
-            <p className="text-[#6a96bb] text-sm">
+            <p className="text-fg-3 text-sm">
               {'No one-time room bookings found.'}
             </p>
           ) : (
@@ -489,13 +489,13 @@ export default function BookingsTab() {
                 <div key={b.id} {...cardProps({ type: 'One-Time Room', booking: b })}>
                   <div className="flex items-center justify-between">
                     <div>
-                      <ScopeLabel row={b} linkedBodies={linkedBodiesOf(b)} className="block font-semibold text-[#f0f6ff]" />
-                      <p className="text-sm text-[#93b8d8]">{b.purpose}</p>
+                      <ScopeLabel row={b} linkedBodies={linkedBodiesOf(b)} className="block font-semibold text-fg" />
+                      <p className="text-sm text-fg-2">{b.purpose}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
                       {b.is_event && (
-                        <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">Event</span>
+                        <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>
                       )}
                       {b.hidden && (
                         <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
@@ -505,19 +505,19 @@ export default function BookingsTab() {
                         <>
                           <button
                             onClick={() => toggleEvent(b.id, b.is_event)}
-                            className="text-xs text-[#22d3ee] hover:text-[#67e8f9] font-medium transition-colors"
+                            className="text-xs text-event hover:text-[#67e8f9] font-medium transition-colors"
                           >
                             {b.is_event ? 'Unmark Event' : 'Mark Event'}
                           </button>
                           <button
                             onClick={() => toggleHidden(b.id, b.hidden)}
-                            className="text-xs text-[#f59e0b] hover:text-[#fbbf24] font-medium transition-colors"
+                            className="text-xs text-[#f59e0b] hover:text-warning font-medium transition-colors"
                           >
                             {b.hidden ? 'Unhide' : 'Hide'}
                           </button>
                           <button
                             onClick={() => setEditingBooking(b)}
-                            className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                           >
                             Edit
                           </button>
@@ -529,7 +529,7 @@ export default function BookingsTab() {
                                 label: `${formatDate(d.booking_date)} · ${formatTime(d.start_time)} – ${formatTime(d.end_time)}${d.room_name ? ` · ${d.room_name}` : ''}`,
                               })),
                             })}
-                            className="text-xs text-[#6a96bb] hover:text-[#f0f6ff] font-medium transition-colors"
+                            className="text-xs text-fg-3 hover:text-fg font-medium transition-colors"
                           >
                             Cancel
                           </button>
@@ -537,13 +537,13 @@ export default function BookingsTab() {
                       )}
                     </div>
                   </div>
-                  <div className="mt-3 text-sm text-[#93b8d8] space-y-1">
+                  <div className="mt-3 text-sm text-fg-2 space-y-1">
                     {b.one_time_room_bookings.map((d, i) => (
-                      <div key={i} className={b.one_time_room_bookings!.length > 1 ? 'border-t border-[#1e5080] pt-1 first:border-0 first:pt-0' : ''}>
-                        {d.room_name && <p><span className="font-medium text-[#f0f6ff]">Room:</span> {d.room_name}</p>}
-                        <p><span className="font-medium text-[#f0f6ff]">Date:</span> {formatDate(d.booking_date)}</p>
-                        <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(d.start_time)} – {formatTime(d.end_time)}</p>
-                        {d.reservation_code && <p><span className="font-medium text-[#f0f6ff]">Code:</span> {d.reservation_code}</p>}
+                      <div key={i} className={b.one_time_room_bookings!.length > 1 ? 'border-t border-line pt-1 first:border-0 first:pt-0' : ''}>
+                        {d.room_name && <p><span className="font-medium text-fg">Room:</span> {d.room_name}</p>}
+                        <p><span className="font-medium text-fg">Date:</span> {formatDate(d.booking_date)}</p>
+                        <p><span className="font-medium text-fg">Time:</span> {formatTime(d.start_time)} – {formatTime(d.end_time)}</p>
+                        {d.reservation_code && <p><span className="font-medium text-fg">Code:</span> {d.reservation_code}</p>}
                       </div>
                     ))}
                   </div>
@@ -572,13 +572,13 @@ export default function BookingsTab() {
           />
           <div className="space-y-6">
           {weekly.length === 0 ? (
-            <p className="text-[#6a96bb] text-sm">
+            <p className="text-fg-3 text-sm">
               {'No weekly room bookings found.'}
             </p>
           ) : (
             weeklyByDay.map(group => (
               <div key={group.day} className="space-y-3">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[#6a96bb]">{group.day}</h3>
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-fg-3">{group.day}</h3>
                 {group.items.map(b => {
               const w = b.weekly_room_bookings?.[0]
               if (!w) return null
@@ -586,13 +586,13 @@ export default function BookingsTab() {
                 <div key={b.id} {...cardProps({ type: 'Weekly Room', booking: b })}>
                   <div className="flex items-center justify-between">
                     <div>
-                      <ScopeLabel row={b} linkedBodies={linkedBodiesOf(b)} className="block font-semibold text-[#f0f6ff]" />
-                      <p className="text-sm text-[#93b8d8]">{b.purpose}</p>
+                      <ScopeLabel row={b} linkedBodies={linkedBodiesOf(b)} className="block font-semibold text-fg" />
+                      <p className="text-sm text-fg-2">{b.purpose}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
                       {b.is_event && (
-                        <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">Event</span>
+                        <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>
                       )}
                       {b.hidden && (
                         <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
@@ -602,13 +602,13 @@ export default function BookingsTab() {
                         <>
                           <button
                             onClick={() => toggleHidden(b.id, b.hidden)}
-                            className="text-xs text-[#f59e0b] hover:text-[#fbbf24] font-medium transition-colors"
+                            className="text-xs text-[#f59e0b] hover:text-warning font-medium transition-colors"
                           >
                             {b.hidden ? 'Unhide' : 'Hide'}
                           </button>
                           <button
                             onClick={() => { setEditingWeekly(b); setEditingWeeklyOcc(null) }}
-                            className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                           >
                             Edit
                           </button>
@@ -616,13 +616,13 @@ export default function BookingsTab() {
                       )}
                     </div>
                   </div>
-                  <div className="mt-3 text-sm text-[#93b8d8] space-y-0.5">
-                    <p><span className="font-medium text-[#f0f6ff]">Room:</span> {w.room_name}</p>
-                    <p><span className="font-medium text-[#f0f6ff]">Dates:</span> {formatDate(w.start_date)} – {formatDate(w.end_date)}</p>
-                    <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
-                    {w.reservation_code && <p><span className="font-medium text-[#f0f6ff]">Code:</span> {w.reservation_code}</p>}
+                  <div className="mt-3 text-sm text-fg-2 space-y-0.5">
+                    <p><span className="font-medium text-fg">Room:</span> {w.room_name}</p>
+                    <p><span className="font-medium text-fg">Dates:</span> {formatDate(w.start_date)} – {formatDate(w.end_date)}</p>
+                    <p><span className="font-medium text-fg">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
+                    {w.reservation_code && <p><span className="font-medium text-fg">Code:</span> {w.reservation_code}</p>}
                     {b.bodies?.name === 'Senate' && w.weekly_room_occurrences?.some(o => o.senate_type) && (
-                      <p><span className="font-medium text-[#f0f6ff]">Session Types:</span> {
+                      <p><span className="font-medium text-fg">Session Types:</span> {
                         [...new Set(w.weekly_room_occurrences.map(o => o.senate_type).filter(Boolean))].join(', ')
                       }</p>
                     )}
@@ -641,7 +641,7 @@ export default function BookingsTab() {
       {!loading && subTab === 'Tables' && (
         <div className="space-y-3">
           {tabling.length === 0 ? (
-            <p className="text-[#6a96bb] text-sm">
+            <p className="text-fg-3 text-sm">
               {'No tabling bookings found.'}
             </p>
           ) : (
@@ -651,11 +651,11 @@ export default function BookingsTab() {
               return (
                 <div key={b.id} {...cardProps({ type: 'Tabling', booking: b })}>
                   <div className="flex items-center justify-between">
-                    <ScopeLabel row={b} linkedBodies={linkedBodiesOf(b)} className="block font-semibold text-[#f0f6ff]" />
+                    <ScopeLabel row={b} linkedBodies={linkedBodiesOf(b)} className="block font-semibold text-fg" />
                     <div className="flex items-center gap-3">
                       <span className="hidden md:inline"><AdminRoleBadge role={b.creator_role} /></span>
                       {b.is_event && (
-                        <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">Event</span>
+                        <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>
                       )}
                       {b.hidden && (
                         <span className="hidden md:inline text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
@@ -664,19 +664,19 @@ export default function BookingsTab() {
                         <>
                       <button
                         onClick={() => toggleEvent(b.id, b.is_event)}
-                        className="text-xs text-[#22d3ee] hover:text-[#67e8f9] font-medium transition-colors"
+                        className="text-xs text-event hover:text-[#67e8f9] font-medium transition-colors"
                       >
                         {b.is_event ? 'Unmark Event' : 'Mark Event'}
                       </button>
                       <button
                         onClick={() => toggleHidden(b.id, b.hidden)}
-                        className="text-xs text-[#f59e0b] hover:text-[#fbbf24] font-medium transition-colors"
+                        className="text-xs text-[#f59e0b] hover:text-warning font-medium transition-colors"
                       >
                         {b.hidden ? 'Unhide' : 'Hide'}
                       </button>
                       <button
                         onClick={() => setEditingTabling(b)}
-                        className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                        className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                       >
                         Edit
                       </button>
@@ -688,7 +688,7 @@ export default function BookingsTab() {
                             label: `${formatDate(s.session_date)} · ${formatTime(s.start_time)} – ${formatTime(s.end_time)} · ${s.location}`,
                           })),
                         })}
-                        className="text-xs text-[#6a96bb] hover:text-[#f0f6ff] font-medium transition-colors"
+                        className="text-xs text-fg-3 hover:text-fg font-medium transition-colors"
                       >
                         Cancel
                       </button>
@@ -696,10 +696,10 @@ export default function BookingsTab() {
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-[#93b8d8] mb-3">{b.purpose}</p>
+                  <p className="text-sm text-fg-2 mb-3">{b.purpose}</p>
                   <div className="space-y-2">
                     {t.tabling_sessions.map((s, i) => (
-                      <div key={i} className="flex items-center gap-3 text-sm text-[#93b8d8] bg-[#0f2a4a] rounded-lg px-3 py-2">
+                      <div key={i} className="flex items-center gap-3 text-sm text-fg-2 bg-surface rounded-lg px-3 py-2">
                         <SplitPills split={splitOf(s)} size="xs" />
                         <span>{s.location}</span>
                         <span>{formatDate(s.session_date)}</span>

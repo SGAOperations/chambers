@@ -1,41 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --navy: #0a1628;
-  --navy-hover: #0f2040;
-  --red: #c8102e;
-  --red-hover: #a00d24;
-  --surface: #0f2a4a;
-  --card: #184073;
-  --border: #1e5080;
-  --text-primary: #f0f6ff;
-  --text-secondary: #93b8d8;
-  --text-muted: #6a96bb;
-  --background: #0f2a4a;
-  --foreground: #f0f6ff;
-}
+/*
+ * Chambers' design tokens.
+ *
+ * Every colour a component uses comes from here, as a Tailwind utility
+ * (`bg-surface`, `text-fg-2`, `border-line`, `text-danger/70`...), never as a
+ * hex pasted into a class. Change a value here and it changes everywhere.
+ *
+ * The values are exactly the hexes the app used before tokens, so adopting them
+ * changed nothing on screen. Rarely used one-off colours are still literal;
+ * fold them in here as their screens are redesigned.
+ */
+@theme {
+  /* Surfaces, darkest first. */
+  --color-shell: #0a1628;        /* sidebar, landing header */
+  --color-shell-hover: #0f2040;
+  --color-surface: #0f2a4a;      /* page background, panels */
+  --color-field: #0e2f4f;        /* inputs */
+  --color-card: #184073;
+  --color-card-hover: #1a4d8a;
+  --color-line: #1e5080;         /* borders, dividers */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-space-grotesk), sans-serif;
+  /* Text, strongest first. */
+  --color-fg: #f0f6ff;
+  --color-fg-2: #93b8d8;
+  --color-fg-3: #6a96bb;
+
+  /* Brand: Northeastern red. */
+  --color-brand: #c8102e;
+  --color-brand-hover: #a00d24;
+
+  /* Meaning. */
+  --color-danger: #f87171;
+  --color-danger-bg: #3d0f0f;
+  --color-caution: #fb923c;      /* cancellations and requests waiting on Ops */
+  --color-caution-bg: #3d2200;
+  --color-warning: #fbbf24;
+  --color-success: #4ade80;
+  --color-success-bg: #0f3d20;
+  --color-event: #22d3ee;
+  --color-event-bg: #062f3b;
+  --color-info-bg: #1e3a5f;
+  --color-focus: #4285f4;
+
+  /*
+   * Type. Public Sans for everything people read; Space Grotesk only for the
+   * Chambers wordmark (`font-display`); Space Mono for reservation codes.
+   */
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-public-sans), sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--surface);
-  color: var(--text-primary);
-  font-family: var(--font-space-grotesk), sans-serif;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  /*
+   * Times, dates and counts are most of what Chambers shows. Tabular figures
+   * keep "10:00" and "11:30" the same width, so columns of them line up.
+   */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-input, select, textarea {
-  font-family: var(--font-space-grotesk), sans-serif;
+input, select, textarea, button {
+  font-family: inherit;
 }
 
 option {
-  background-color: #0f2a4a;
-  color: #f0f6ff;
+  background-color: var(--color-surface);
+  color: var(--color-fg);
 }
 
 /* Every date field in the app renders through app/_components/date-field.tsx (issue #24),
@@ -73,11 +109,11 @@ option {
 @keyframes pa-danger-flash {
   0%, 49% {
     background-color: #ffffff;
-    color: var(--red);
-    box-shadow: inset 0 0 0 1.5px var(--red);
+    color: var(--color-brand);
+    box-shadow: inset 0 0 0 1.5px var(--color-brand);
   }
   50%, 100% {
-    background-color: var(--red);
+    background-color: var(--color-brand);
     color: #ffffff;
     box-shadow: inset 0 0 0 1.5px #ffffff;
   }
@@ -89,7 +125,7 @@ option {
 /* Settled state: a danger action's origin row is on screen, so the total stops
    flashing (issue #38 #5). */
 .pa-badge-danger-static {
-  background-color: var(--red);
+  background-color: var(--color-brand);
   color: #ffffff;
   box-shadow: inset 0 0 0 1.5px #ffffff;
 }
@@ -104,7 +140,7 @@ option {
 
 /* A danger row's title pulses red <-> white on its tab. */
 @keyframes pa-title-flash {
-  0%, 49% { color: var(--red); }
+  0%, 49% { color: var(--color-brand); }
   50%, 100% { color: #ffffff; }
 }
 .pa-row-danger .pa-row-title {
@@ -123,11 +159,11 @@ option {
 @media (prefers-reduced-motion: reduce) {
   .pa-badge-danger {
     animation: none;
-    background-color: var(--red);
+    background-color: var(--color-brand);
     color: #ffffff;
     box-shadow: inset 0 0 0 1.5px #ffffff;
   }
   .pa-dot-danger { animation: none; }
-  .pa-row-danger .pa-row-title { animation: none; color: var(--red); }
-  .pa-text-danger { animation: none; color: var(--red); }
+  .pa-row-danger .pa-row-title { animation: none; color: var(--color-brand); }
+  .pa-text-danger { animation: none; color: var(--color-brand); }
 }

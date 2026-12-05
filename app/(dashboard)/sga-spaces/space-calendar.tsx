@@ -559,17 +559,17 @@ export default function SpaceCalendar({
       otherwise refuse to go below its 1344px content and push the box off the
       bottom of the screen instead.
     */
-    <div className="rounded-xl border border-[#1e5080] overflow-hidden bg-[#0a1628] select-none isolate flex flex-col h-full min-h-0">
+    <div className="rounded-xl border border-line overflow-hidden bg-shell select-none isolate flex flex-col h-full min-h-0">
       {/* Which colour, and which lane of each day, is which space */}
       {laneSpaces && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 border-b border-[#1e5080] flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 border-b border-line flex-shrink-0">
           {laneSpaces.map((s, i) => (
-            <div key={s.id} className="flex items-center gap-1.5 text-xs text-[#93b8d8]">
+            <div key={s.id} className="flex items-center gap-1.5 text-xs text-fg-2">
               <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ backgroundColor: LANE_COLORS[i % LANE_COLORS.length] }} />
               {s.name}
             </div>
           ))}
-          <span className="text-xs text-[#6a96bb] sm:ml-auto">Left to right in each day</span>
+          <span className="text-xs text-fg-3 sm:ml-auto">Left to right in each day</span>
         </div>
       )}
 
@@ -581,7 +581,7 @@ export default function SpaceCalendar({
         tap target the rest of the app is built to.
       */}
       {dayAtATime && (
-        <div className={`${narrowVariant.picker} flex gap-1 px-2 py-2 border-b border-[#1e5080] flex-shrink-0`}>
+        <div className={`${narrowVariant.picker} flex gap-1 px-2 py-2 border-b border-line flex-shrink-0`}>
           {dayLabels.map((dl, i) => {
             const isSelected = i === selectedDay
             return (
@@ -592,14 +592,14 @@ export default function SpaceCalendar({
                 aria-pressed={isSelected}
                 aria-label={`${dl.name} ${dl.month} ${dl.day}`}
                 className={`flex-1 min-w-0 rounded-lg py-1.5 transition-colors ${
-                  isSelected ? 'bg-[#c8102e]' : 'hover:bg-white/5'
+                  isSelected ? 'bg-brand' : 'hover:bg-white/5'
                 }`}
               >
-                <span className={`block text-[10px] leading-none ${isSelected ? 'text-white/80' : 'text-[#93b8d8]'}`}>
+                <span className={`block text-[10px] leading-none ${isSelected ? 'text-white/80' : 'text-fg-2'}`}>
                   {dl.name}
                 </span>
                 <span className={`block text-xs font-semibold leading-none mt-0.5 ${
-                  isSelected ? 'text-white' : dl.isToday ? 'text-[#c8102e]' : 'text-[#f0f6ff]'
+                  isSelected ? 'text-white' : dl.isToday ? 'text-brand' : 'text-fg'
                 }`}>
                   {dl.day}
                 </span>
@@ -621,20 +621,20 @@ export default function SpaceCalendar({
         */}
         <div
           ref={headerRef}
-          className={`flex border-b border-[#1e5080] sticky top-0 z-[60] bg-[#0a1628] ${
+          className={`flex border-b border-line sticky top-0 z-[60] bg-shell ${
             dayAtATime ? narrowVariant.hide : ''
           }`}
         >
-          <div className="w-14 flex-shrink-0 border-r border-[#1e5080]" />
+          <div className="w-14 flex-shrink-0 border-r border-line" />
           {dayLabels.map((dl, i) => (
             <div
               key={i}
-              className={`flex-1 min-w-0 text-center py-2 text-xs font-medium border-r border-[#1e5080] last:border-r-0 ${
-                dl.isToday ? 'text-[#c8102e]' : 'text-[#93b8d8]'
+              className={`flex-1 min-w-0 text-center py-2 text-xs font-medium border-r border-line last:border-r-0 ${
+                dl.isToday ? 'text-brand' : 'text-fg-2'
               }`}
             >
               <div>{dl.name}</div>
-              <div className={`text-sm font-semibold ${dl.isToday ? 'text-[#c8102e]' : 'text-[#f0f6ff]'}`}>
+              <div className={`text-sm font-semibold ${dl.isToday ? 'text-brand' : 'text-fg'}`}>
                 {dl.month} {dl.day}
               </div>
             </div>
@@ -643,14 +643,14 @@ export default function SpaceCalendar({
 
         <div className="flex" style={{ height: totalHeight }}>
           {/* Time labels column */}
-          <div className="w-14 flex-shrink-0 border-r border-[#1e5080] relative">
+          <div className="w-14 flex-shrink-0 border-r border-line relative">
             {Array.from({ length: VIEW_SLOTS }, (_, i) => {
               const slot = i + VIEW_START_SLOT
               if (slot % 4 !== 0) return null
               return (
                 <div
                   key={slot}
-                  className="absolute right-1 text-[10px] text-[#93b8d8] leading-none"
+                  className="absolute right-1 text-[10px] text-fg-2 leading-none"
                   style={{ top: Math.max(2, topOf(slot) - 5) }}
                 >
                   {slotToLabel(slot)}
@@ -667,7 +667,7 @@ export default function SpaceCalendar({
             return (
               <div
                 key={dayIdx}
-                className={`flex-1 min-w-0 border-r border-[#1e5080] last:border-r-0 relative ${dayVisibilityCls(dayIdx)}`}
+                className={`flex-1 min-w-0 border-r border-line last:border-r-0 relative ${dayVisibilityCls(dayIdx)}`}
                 style={{ height: totalHeight }}
               >
                 {/* Hour grid lines */}
@@ -677,7 +677,7 @@ export default function SpaceCalendar({
                     <div
                       key={slot}
                       className={`absolute inset-x-0 border-t ${
-                        slot % 4 === 0 ? 'border-[#1e5080]' : 'border-white/5'
+                        slot % 4 === 0 ? 'border-line' : 'border-white/5'
                       }`}
                       style={{ top: topOf(slot), height: SLOT_HEIGHT }}
                     />
@@ -703,11 +703,11 @@ export default function SpaceCalendar({
 
                 {/* Dead zone band */}
                 <div
-                  className="absolute inset-x-0 bg-[#c8102e]/8 z-10 pointer-events-none"
+                  className="absolute inset-x-0 bg-brand/8 z-10 pointer-events-none"
                   style={spanStyle(DEAD_ZONE_START, DEAD_ZONE_END)}
                 >
                   <div className="flex items-center justify-center h-full">
-                    <span className="text-[9px] text-[#c8102e]/60 font-medium tracking-wide">CSC Closed</span>
+                    <span className="text-[9px] text-brand/60 font-medium tracking-wide">CSC Closed</span>
                   </div>
                 </div>
 
@@ -722,10 +722,10 @@ export default function SpaceCalendar({
                     }}
                   >
                     <div
-                      className="h-full mx-0.5 rounded bg-[#1e5080]/60 border border-[#1e5080] flex items-start px-1 pt-0.5 overflow-hidden"
+                      className="h-full mx-0.5 rounded bg-line/60 border border-line flex items-start px-1 pt-0.5 overflow-hidden"
                       style={{ backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 3px, rgba(30,80,128,0.3) 3px, rgba(30,80,128,0.3) 6px)' }}
                     >
-                      <span className="text-[8px] text-[#93b8d8] font-medium truncate">Blocked</span>
+                      <span className="text-[8px] text-fg-2 font-medium truncate">Blocked</span>
                     </div>
                   </div>
                 )))}
@@ -793,8 +793,8 @@ export default function SpaceCalendar({
                     style={{ top: todayLineTopPx }}
                   >
                     <div className="relative flex items-center">
-                      <div className="w-2 h-2 rounded-full bg-[#c8102e] flex-shrink-0 -translate-y-px" />
-                      <div className="flex-1 h-px bg-[#c8102e]" />
+                      <div className="w-2 h-2 rounded-full bg-brand flex-shrink-0 -translate-y-px" />
+                      <div className="flex-1 h-px bg-brand" />
                     </div>
                   </div>
                 )}
@@ -805,8 +805,8 @@ export default function SpaceCalendar({
                     className="absolute inset-x-0 z-40 pointer-events-none"
                     style={spanStyle(dragPreview.startSlot, dragPreview.endSlot)}
                   >
-                    <div className="h-full mx-0.5 rounded bg-[#c8102e]/25 border border-[#c8102e]/70 border-dashed flex items-start px-1 pt-0.5 overflow-hidden">
-                      <span className="text-[9px] text-[#c8102e] font-semibold">
+                    <div className="h-full mx-0.5 rounded bg-brand/25 border border-brand/70 border-dashed flex items-start px-1 pt-0.5 overflow-hidden">
+                      <span className="text-[9px] text-brand font-semibold">
                         {slotToLabel(dragPreview.startSlot)} – {slotToLabel(dragPreview.endSlot)}
                       </span>
                     </div>

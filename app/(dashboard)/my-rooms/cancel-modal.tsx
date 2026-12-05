@@ -61,21 +61,21 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-[#184073] rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#f0f6ff]">Request Cancellation</h2>
-          <button onClick={onClose} className="text-[#6a96bb] hover:text-[#f0f6ff] text-lg leading-none transition-colors">✕</button>
+          <h2 className="text-xl font-bold text-fg">Request Cancellation</h2>
+          <button onClick={onClose} className="text-fg-3 hover:text-fg text-lg leading-none transition-colors">✕</button>
         </div>
 
         {/* Booking summary */}
-        <div className="bg-[#0f2a4a] rounded-lg px-4 py-3 space-y-1">
-          <p className="text-sm font-semibold text-[#f0f6ff]">{booking.bodyName} — {booking.location}</p>
-          <p className="text-xs text-[#93b8d8]">{booking.purpose} · {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}</p>
+        <div className="bg-surface rounded-lg px-4 py-3 space-y-1">
+          <p className="text-sm font-semibold text-fg">{booking.bodyName} — {booking.location}</p>
+          <p className="text-xs text-fg-2">{booking.purpose} · {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}</p>
         </div>
 
         {/* Cancellation type selector */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[#93b8d8]">Cancellation Type</p>
+          <p className="text-xs font-medium text-fg-2">Cancellation Type</p>
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
@@ -84,9 +84,9 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
                 value="Cancellation"
                 checked={cancellationType === 'Cancellation'}
                 onChange={() => setCancellationType('Cancellation')}
-                className="accent-[#c8102e]"
+                className="accent-brand"
               />
-              <span className="text-sm text-[#f0f6ff]">Full Cancellation</span>
+              <span className="text-sm text-fg">Full Cancellation</span>
             </label>
             <label className="flex items-center gap-3 cursor-pointer">
               <input
@@ -95,9 +95,9 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
                 value="Virtual"
                 checked={cancellationType === 'Virtual'}
                 onChange={() => setCancellationType('Virtual')}
-                className="accent-[#c8102e]"
+                className="accent-brand"
               />
-              <span className="text-sm text-[#f0f6ff]">Going Virtual</span>
+              <span className="text-sm text-fg">Going Virtual</span>
             </label>
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
         {/* Scope selector — weekly uses occurrence/series labels; one-time/tabling use session labels */}
         {showScopeSelector && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#93b8d8]">Cancellation Scope</p>
+            <p className="text-xs font-medium text-fg-2">Cancellation Scope</p>
             <div className="flex flex-col gap-2">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -114,9 +114,9 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
                   value="occurrence"
                   checked={scope === 'occurrence'}
                   onChange={() => setScope('occurrence')}
-                  className="accent-[#c8102e]"
+                  className="accent-brand"
                 />
-                <span className="text-sm text-[#f0f6ff]">
+                <span className="text-sm text-fg">
                   {isWeekly ? 'This occurrence only' : 'This session only'}
                 </span>
               </label>
@@ -127,9 +127,9 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
                   value="series"
                   checked={scope === 'series'}
                   onChange={() => setScope('series')}
-                  className="accent-[#c8102e]"
+                  className="accent-brand"
                 />
-                <span className="text-sm text-[#f0f6ff]">
+                <span className="text-sm text-fg">
                   {isWeekly ? 'Entire series' : 'All sessions'}
                 </span>
               </label>
@@ -139,8 +139,8 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
 
         {/* Series warning */}
         {scope === 'series' && (
-          <div className="bg-[#3d2200] border border-[#f97316] rounded-lg px-4 py-3">
-            <p className="text-sm font-semibold text-[#fb923c]">Warning</p>
+          <div className="bg-caution-bg border border-[#f97316] rounded-lg px-4 py-3">
+            <p className="text-sm font-semibold text-caution">Warning</p>
             <p className="text-sm text-[#fdba74] mt-0.5">
               {seriesWarning}
               {' '}
@@ -149,19 +149,19 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
           </div>
         )}
 
-        {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+        {error && <p className="text-brand text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
           >
             {submitting ? 'Submitting...' : 'Submit Request'}
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+            className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
           >
             Cancel
           </button>

@@ -1,6 +1,6 @@
 'use client'
 
-const inputCls = "bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-2 py-2.5 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition w-full min-w-0"
+const inputCls = "bg-surface border border-line rounded-lg px-2 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition w-full min-w-0"
 
 const hours = Array.from({ length: 12 }, (_, i) => i + 1)
 
@@ -72,10 +72,10 @@ export default function TimePicker({ value, onChange, interval = 5 }: TimePicker
           a 2px gap between the two halves, each half is (container - 3*2px) / 2 wide, i.e.
           50% - 3px; translating by its own width (100%) plus the 2px middle gap lands the AM
           half's left edge exactly where the PM half belongs. */}
-      <div className="relative flex w-full h-8 rounded-lg border border-[#1e5080] bg-[#0f2a4a] p-0.5">
+      <div className="relative flex w-full h-8 rounded-lg border border-line bg-surface p-0.5">
         <div
           aria-hidden
-          className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-3px)] rounded-md bg-[#4285f4] transition-transform duration-200 ease-out ${
+          className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-3px)] rounded-md bg-focus transition-transform duration-200 ease-out ${
             period === 'PM' ? 'translate-x-[calc(100%+2px)]' : 'translate-x-0'
           }`}
         />
@@ -84,7 +84,7 @@ export default function TimePicker({ value, onChange, interval = 5 }: TimePicker
           onClick={() => update(hour, minute, 'AM')}
           aria-pressed={period === 'AM'}
           className={`relative z-10 flex-1 text-xs font-semibold rounded-md transition-colors ${
-            period === 'AM' ? 'text-white' : 'text-[#93b8d8] hover:text-[#f0f6ff]'
+            period === 'AM' ? 'text-white' : 'text-fg-2 hover:text-fg'
           }`}
         >
           AM
@@ -94,7 +94,7 @@ export default function TimePicker({ value, onChange, interval = 5 }: TimePicker
           onClick={() => update(hour, minute, 'PM')}
           aria-pressed={period === 'PM'}
           className={`relative z-10 flex-1 text-xs font-semibold rounded-md transition-colors ${
-            period === 'PM' ? 'text-white' : 'text-[#93b8d8] hover:text-[#f0f6ff]'
+            period === 'PM' ? 'text-white' : 'text-fg-2 hover:text-fg'
           }`}
         >
           PM

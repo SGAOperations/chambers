@@ -99,8 +99,8 @@ interface OneTimeSession {
   room_ref: number | null
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 // Most meetings booked through this form run in the evening, so default to a common
 // 5-8pm slot rather than mid-morning -- still fully editable per session.
@@ -130,9 +130,9 @@ function GuidelinesPanel({ type }: { type: Tab }) {
   const email = 'sgaOperations@northeastern.edu'
 
   const emailLine = (
-    <p className="text-xs text-[#6a96bb]">
+    <p className="text-xs text-fg-3">
       Questions? Email Operational Affairs at{' '}
-      <a href={`mailto:${email}`} className="text-[#93b8d8] underline hover:text-[#f0f6ff] transition-colors">
+      <a href={`mailto:${email}`} className="text-fg-2 underline hover:text-fg transition-colors">
         {email}
       </a>
     </p>
@@ -140,11 +140,11 @@ function GuidelinesPanel({ type }: { type: Tab }) {
 
   if (type === 'One-Time Room') {
     return (
-      <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-[#f0f6ff]">One-Time/Multiple Booking Guidelines</h2>
+      <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-fg">One-Time/Multiple Booking Guidelines</h2>
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-[#93b8d8] uppercase tracking-wide">Timelines</h3>
-          <p className="text-xs text-[#6a96bb] leading-relaxed">
+          <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Timelines</h3>
+          <p className="text-xs text-fg-3 leading-relaxed">
             Rooms cannot be guaranteed by the Curry Operations team closer than ten days from the requested reservation date. As such, Operational Affairs asks that you book your rooms at least two weeks in advance. We will make our best efforts to honor all requests, but not everything can be guaranteed.
           </p>
         </div>
@@ -156,7 +156,7 @@ function GuidelinesPanel({ type }: { type: Tab }) {
   if (type === 'Weekly Room') {
     return (
       <div className="bg-[#2a1a00] border border-amber-600/50 rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-[#f0f6ff]">Weekly Booking Guidelines</h2>
+        <h2 className="text-sm font-semibold text-fg">Weekly Booking Guidelines</h2>
         <div className="space-y-2">
           <h3 className="text-xs font-semibold text-amber-400 uppercase tracking-wide">Warning</h3>
           <p className="text-xs text-amber-200/80 leading-relaxed">
@@ -176,9 +176,9 @@ function GuidelinesPanel({ type }: { type: Tab }) {
 
   if (type === CALL_TAB) {
     return (
-      <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-[#f0f6ff]">Call for Programs</h2>
-        <p className="text-xs text-[#6a96bb] leading-relaxed">
+      <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-fg">Call for Programs</h2>
+        <p className="text-xs text-fg-3 leading-relaxed">
           Operational Affairs books every body&apos;s weekly room for the semester at once. Tell us now whether yours should stay as it was or move, so it can be requested with the rest.
         </p>
         {emailLine}
@@ -188,11 +188,11 @@ function GuidelinesPanel({ type }: { type: Tab }) {
 
   // Tabling
   return (
-    <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-xl p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-[#f0f6ff]">Tabling Booking Guidelines</h2>
+    <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
+      <h2 className="text-sm font-semibold text-fg">Tabling Booking Guidelines</h2>
       <div className="space-y-2">
-        <h3 className="text-xs font-semibold text-[#93b8d8] uppercase tracking-wide">Timeline</h3>
-        <p className="text-xs text-[#6a96bb] leading-relaxed">
+        <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Timeline</h3>
+        <p className="text-xs text-fg-3 leading-relaxed">
           Tabling bookings must be made at least three weeks in advance to be given priority, and two weeks in advance to be honored.
         </p>
       </div>
@@ -216,17 +216,17 @@ function formatDate(date: string) {
 }
 
 const requestStatusBarColors: Record<string, string> = {
-  [OPS_REVIEW]: 'bg-[#fbbf24]',
+  [OPS_REVIEW]: 'bg-warning',
   [AWAITING_CSC]: 'bg-[#a78bfa]',
-  'Fulfilled': 'bg-[#4ade80]',
-  'Denied': 'bg-[#f87171]',
+  'Fulfilled': 'bg-success',
+  'Denied': 'bg-danger',
 }
 
 const requestStatusTextColors: Record<string, string> = {
-  [OPS_REVIEW]: 'text-[#fbbf24]',
+  [OPS_REVIEW]: 'text-warning',
   [AWAITING_CSC]: 'text-[#a78bfa]',
-  'Fulfilled': 'text-[#4ade80]',
-  'Denied': 'text-[#f87171]',
+  'Fulfilled': 'text-success',
+  'Denied': 'text-danger',
 }
 
 function getMinDate(days: number): string {
@@ -510,11 +510,11 @@ export default function RequestPage() {
 
   if (submitted) return (
     <div className="max-w-xl">
-      <h1 className="text-2xl font-bold text-[#f0f6ff] mb-2">Request Submitted</h1>
-      <p className="text-[#93b8d8] text-sm mb-6">Your request has been submitted. Please allow up to 48 hours for an update from the Operational Affairs team.</p>
+      <h1 className="text-2xl font-bold text-fg mb-2">Request Submitted</h1>
+      <p className="text-fg-2 text-sm mb-6">Your request has been submitted. Please allow up to 48 hours for an update from the Operational Affairs team.</p>
       <button
         onClick={resetForm}
-        className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors"
+        className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors"
       >
         Submit Another Request
       </button>
@@ -523,7 +523,7 @@ export default function RequestPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#f0f6ff]">Request a Booking</h1>
+      <h1 className="text-2xl font-bold text-fg">Request a Booking</h1>
 
     <div className="flex gap-8 items-start">
       {/* Form — left column */}
@@ -531,15 +531,15 @@ export default function RequestPage() {
       {/* Type selector -- horizontally scrollable so the toggle stays reachable on narrow
           screens instead of overflowing off-screen (issue #24), matching the Administrator
           tab bar's established pattern. */}
-      <div className="flex gap-1 border-b border-[#1e5080] overflow-x-auto overflow-y-hidden">
+      <div className="flex gap-1 border-b border-line overflow-x-auto overflow-y-hidden">
         {([...(['One-Time Room', 'Weekly Room', 'Tabling'] as Tab[]), ...(showCallTab ? [CALL_TAB] : [])] as Tab[]).map(t => (
           <button
             key={t}
             onClick={() => setType(t)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
               type === t
-                ? 'border-[#c8102e] text-[#f0f6ff] font-semibold'
-                : 'border-transparent text-[#93b8d8] hover:text-[#c8102e]'
+                ? 'border-brand text-fg font-semibold'
+                : 'border-transparent text-fg-2 hover:text-brand'
             }`}
           >
             {t === 'One-Time Room' ? 'One-Time/Multiple Room' : t}
@@ -547,7 +547,7 @@ export default function RequestPage() {
         ))}
         {type !== CALL_TAB && (
         <label className="ml-auto flex items-center gap-2.5 cursor-pointer pb-2 pl-3 select-none flex-shrink-0">
-          <span className={`text-sm font-medium whitespace-nowrap transition-colors ${showMyRequests ? 'text-[#f0f6ff]' : 'text-[#93b8d8]'}`}>
+          <span className={`text-sm font-medium whitespace-nowrap transition-colors ${showMyRequests ? 'text-fg' : 'text-fg-2'}`}>
             Viewing Previous Requests
           </span>
           <button
@@ -558,8 +558,8 @@ export default function RequestPage() {
               setShowMyRequests(next)
               if (next && myRequests.length === 0) fetchMyRequests()
             }}
-            className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8102e] ${
-              showMyRequests ? 'bg-[#c8102e]' : 'bg-[#1e5080]'
+            className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              showMyRequests ? 'bg-brand' : 'bg-line'
             }`}
           >
             <span
@@ -578,7 +578,7 @@ export default function RequestPage() {
         <div className="space-y-3">
           {requestsLoading ? (
             [0, 1, 2].map(i => (
-              <div key={i} className="rounded-xl border border-[#1e5080] bg-[#184073] animate-pulse p-4 space-y-2">
+              <div key={i} className="rounded-xl border border-line bg-card animate-pulse p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-4 w-16" />
@@ -588,9 +588,9 @@ export default function RequestPage() {
               </div>
             ))
           ) : myRequests.filter(r => r.type === type).length === 0 ? (
-            <p className="text-[#6a96bb] text-sm">No {type === 'One-Time Room' ? 'One-Time/Multiple Room' : type} requests submitted yet.</p>
+            <p className="text-fg-3 text-sm">No {type === 'One-Time Room' ? 'One-Time/Multiple Room' : type} requests submitted yet.</p>
           ) : (
-            <div className="divide-y divide-[#1e5080] border border-[#1e5080] rounded-xl overflow-hidden bg-[#184073]">
+            <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
               {myRequests.filter(r => r.type === type).map(req => {
                 const isExpanded = expandedRequestId === req.id
                 const firstDetail = req.room_request_details?.[0]
@@ -605,12 +605,12 @@ export default function RequestPage() {
                   <div key={req.id}>
                     <div
                       onClick={() => setExpandedRequestId(isExpanded ? null : req.id)}
-                      className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#1a4d8a] transition-colors cursor-pointer"
+                      className="flex items-center gap-4 px-5 py-3.5 hover:bg-card-hover transition-colors cursor-pointer"
                     >
-                      <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${requestStatusBarColors[req.status] || 'bg-[#1e5080]'}`} />
+                      <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${requestStatusBarColors[req.status] || 'bg-line'}`} />
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-[#f0f6ff] truncate">{req.purpose}</p>
-                        <p className="text-sm text-[#6a96bb]">
+                        <p className="font-semibold text-fg truncate">{req.purpose}</p>
+                        <p className="text-sm text-fg-3">
                           <ScopeLabel
                             row={req}
                             linkedBodies={(req.room_request_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))}
@@ -618,26 +618,26 @@ export default function RequestPage() {
                           {dateLabel ? ` · ${dateLabel}` : ''}
                         </p>
                       </div>
-                      <span className="hidden md:inline text-xs text-[#6a96bb] flex-shrink-0">
+                      <span className="hidden md:inline text-xs text-fg-3 flex-shrink-0">
                         {req.type === 'One-Time Room' ? 'One-Time/Multiple Room' : req.type}
                       </span>
-                      <span className={`text-xs font-semibold flex-shrink-0 ${requestStatusTextColors[req.status] || 'text-[#93b8d8]'}`}>
+                      <span className={`text-xs font-semibold flex-shrink-0 ${requestStatusTextColors[req.status] || 'text-fg-2'}`}>
                         {req.status}
                       </span>
                     </div>
 
                     {isExpanded && (
-                      <div className="bg-[#0f2a4a] rounded-b-xl px-5 py-4 space-y-2 border-t border-[#1e5080]">
+                      <div className="bg-surface rounded-b-xl px-5 py-4 space-y-2 border-t border-line">
                         {/* Where an open request is waiting -- with SGA or with CSC (issue #128). */}
                         {isOpenRequestStatus(req.status) && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Status</span>
-                            <p className="text-sm text-[#f0f6ff]">{OPEN_STATUS_DESCRIPTIONS[req.status]}</p>
+                            <span className="text-xs font-medium text-fg-2">Status</span>
+                            <p className="text-sm text-fg">{OPEN_STATUS_DESCRIPTIONS[req.status]}</p>
                           </div>
                         )}
                         <div>
-                          <span className="text-xs font-medium text-[#93b8d8]">Body</span>
-                          <p className="text-sm text-[#f0f6ff]">
+                          <span className="text-xs font-medium text-fg-2">Body</span>
+                          <p className="text-sm text-fg">
                             <ScopeLabel
                               row={req}
                               linkedBodies={(req.room_request_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))}
@@ -645,30 +645,30 @@ export default function RequestPage() {
                           </p>
                         </div>
                         <div>
-                          <span className="text-xs font-medium text-[#93b8d8]">Type</span>
-                          <p className="text-sm text-[#f0f6ff]">{req.type === 'One-Time Room' ? 'One-Time/Multiple Room' : req.type}</p>
+                          <span className="text-xs font-medium text-fg-2">Type</span>
+                          <p className="text-sm text-fg">{req.type === 'One-Time Room' ? 'One-Time/Multiple Room' : req.type}</p>
                         </div>
                         {req.type !== 'Tabling' && req.capacity != null && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Expected Attendance</span>
-                            <p className="text-sm text-[#f0f6ff]">
+                            <span className="text-xs font-medium text-fg-2">Expected Attendance</span>
+                            <p className="text-sm text-fg">
                               {req.capacity} {req.capacity === 1 ? 'person' : 'people'}
                             </p>
                           </div>
                         )}
                         <div>
-                          <span className="text-xs font-medium text-[#93b8d8]">Submitted</span>
-                          <p className="text-sm text-[#f0f6ff]">
+                          <span className="text-xs font-medium text-fg-2">Submitted</span>
+                          <p className="text-sm text-fg">
                             {new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </p>
                         </div>
 
                         {req.room_request_details && req.room_request_details.length > 0 && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Sessions</span>
+                            <span className="text-xs font-medium text-fg-2">Sessions</span>
                             <div className="mt-1 space-y-0.5">
                               {req.room_request_details.map((d, i) => (
-                                <p key={i} className="text-sm text-[#f0f6ff]">
+                                <p key={i} className="text-sm text-fg">
                                   {d.room_name ? `${d.room_name} · ` : ''}
                                   {d.end_date && d.end_date !== d.start_date
                                     ? `${formatDate(d.start_date)} – ${formatDate(d.end_date)}`
@@ -683,17 +683,17 @@ export default function RequestPage() {
 
                         {req.tabling_request_sessions && req.tabling_request_sessions.length > 0 && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Sessions</span>
+                            <span className="text-xs font-medium text-fg-2">Sessions</span>
                             <div className="mt-1 space-y-0.5">
                               {/* Location and table count are omitted rather than
                                   shown blank when they were never asked for --
                                   a Slack request, or one predating issue #164. */}
                               {req.tabling_request_sessions.map((s, i) => (
-                                <p key={i} className="text-sm text-[#f0f6ff]">
+                                <p key={i} className="text-sm text-fg">
                                   {s.location && <span>{s.location} · </span>}
                                   {formatDate(s.session_date)} · {formatTime(s.start_time)} – {formatTime(s.end_time)}
                                   {s.tables != null && (
-                                    <span className="text-[#93b8d8]"> · {s.tables} {s.tables === 1 ? 'table' : 'tables'}</span>
+                                    <span className="text-fg-2"> · {s.tables} {s.tables === 1 ? 'table' : 'tables'}</span>
                                   )}
                                 </p>
                               ))}
@@ -703,15 +703,15 @@ export default function RequestPage() {
 
                         {req.status === 'Fulfilled' && req.notes && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Admin Notes</span>
-                            <p className="text-sm text-[#f0f6ff]">{req.notes}</p>
+                            <span className="text-xs font-medium text-fg-2">Admin Notes</span>
+                            <p className="text-sm text-fg">{req.notes}</p>
                           </div>
                         )}
 
                         {req.status === 'Denied' && req.user_alerts?.[0]?.denial_reason && (
                           <div>
-                            <span className="text-xs font-medium text-[#93b8d8]">Denial Reason</span>
-                            <p className="text-sm text-[#f0f6ff]">{req.user_alerts[0].denial_reason}</p>
+                            <span className="text-xs font-medium text-fg-2">Denial Reason</span>
+                            <p className="text-sm text-fg">{req.user_alerts[0].denial_reason}</p>
                           </div>
                         )}
                       </div>
@@ -729,7 +729,7 @@ export default function RequestPage() {
             {bodiesLoading ? (
               <div>
                 <label className={labelCls}>Body *</label>
-                <Skeleton className="h-10 w-full animate-pulse bg-[#0f2a4a] border border-[#1e5080]" />
+                <Skeleton className="h-10 w-full animate-pulse bg-surface border border-line" />
               </div>
             ) : (
               <BookingScopeSelector
@@ -776,23 +776,23 @@ export default function RequestPage() {
             {type === 'One-Time Room' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#f0f6ff]">Sessions</span>
+                  <span className="text-sm font-semibold text-fg">Sessions</span>
                   <button
                     onClick={() => setOneTimeSessions(prev => [...prev, emptyOneTimeSession()])}
-                    className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                    className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                   >
                     + Add Session
                   </button>
                 </div>
 
                 {oneTimeSessions.map((s, i) => (
-                  <div key={i} className="border border-[#1e5080] rounded-xl p-4 space-y-3 bg-[#0f2a4a]">
+                  <div key={i} className="border border-line rounded-xl p-4 space-y-3 bg-surface">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#6a96bb] uppercase tracking-wide">Session {i + 1}</span>
+                      <span className="text-xs font-semibold text-fg-3 uppercase tracking-wide">Session {i + 1}</span>
                       {oneTimeSessions.length > 1 && (
                         <button
                           onClick={() => setOneTimeSessions(prev => prev.filter((_, idx) => idx !== i))}
-                          className="text-xs text-[#6a96bb] hover:text-[#c8102e] transition-colors"
+                          className="text-xs text-fg-3 hover:text-brand transition-colors"
                         >
                           Remove
                         </button>
@@ -806,14 +806,14 @@ export default function RequestPage() {
                           onClick={() => setPickerFor(i)}
                           disabled={!s.session_date || s.start_time >= s.end_time}
                           title={!s.session_date ? 'Pick a date first' : s.start_time >= s.end_time ? 'End time must be after start time' : undefined}
-                          className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors disabled:text-[#6a96bb] disabled:cursor-not-allowed"
+                          className="text-xs text-brand hover:text-brand-hover font-medium transition-colors disabled:text-fg-3 disabled:cursor-not-allowed"
                         >
                           Find a room
                         </button>
                       </div>
                       <input id={`ot-room-${i}`} type="text" placeholder="Optional" value={s.room_name} onChange={e => updateOneTimeSession(i, 'room_name', e.target.value)} className={inputCls} />
                       {s.room_source && (
-                        <p className="text-[11px] text-[#6a96bb] mt-1">
+                        <p className="text-[11px] text-fg-3 mt-1">
                           Picked from {SOURCE_LABEL[s.room_source]}
                           {s.room_source === 'registrar' ? ' · Operational Affairs will ask the Registrar for it' : ''}
                         </p>
@@ -862,7 +862,7 @@ export default function RequestPage() {
                         of them, so an in-between start cannot be granted as asked
                         (issue #163). The end time keeps the finer steps. */}
                     <TimePicker interval={30} value={form.start_time} onChange={v => setForm({ ...form, start_time: v })} />
-                    <p className="text-xs text-[#6a96bb] mt-1">Weekly bookings start on the hour or the half hour.</p>
+                    <p className="text-xs text-fg-3 mt-1">Weekly bookings start on the hour or the half hour.</p>
                   </div>
                   <div className="flex-1 min-w-0">
                     <label className={labelCls}>End Time *</label>
@@ -876,23 +876,23 @@ export default function RequestPage() {
             {type === 'Tabling' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#f0f6ff]">Sessions</span>
+                  <span className="text-sm font-semibold text-fg">Sessions</span>
                   <button
                     onClick={() => setSessions(prev => [...prev, emptySession()])}
-                    className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                    className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                   >
                     + Add Session
                   </button>
                 </div>
 
                 {sessions.map((s, i) => (
-                  <div key={i} className="border border-[#1e5080] rounded-xl p-4 space-y-3 bg-[#0f2a4a]">
+                  <div key={i} className="border border-line rounded-xl p-4 space-y-3 bg-surface">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#6a96bb] uppercase tracking-wide">Session {i + 1}</span>
+                      <span className="text-xs font-semibold text-fg-3 uppercase tracking-wide">Session {i + 1}</span>
                       {sessions.length > 1 && (
                         <button
                           onClick={() => setSessions(prev => prev.filter((_, idx) => idx !== i))}
-                          className="text-xs text-[#6a96bb] hover:text-[#c8102e] transition-colors"
+                          className="text-xs text-fg-3 hover:text-brand transition-colors"
                         >
                           Remove
                         </button>
@@ -959,12 +959,12 @@ export default function RequestPage() {
             </div>
           </div>
 
-          {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+          {error && <p className="text-brand text-sm">{error}</p>}
 
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-6 py-2.5 bg-[#c8102e] hover:bg-[#a00d24] hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
+            className="px-6 py-2.5 bg-brand hover:bg-brand-hover hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
           >
             {submitting ? 'Submitting...' : 'Submit Request'}
           </button>

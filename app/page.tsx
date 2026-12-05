@@ -112,9 +112,9 @@ function statusNote(split: SplitStatus): { text: string; tone: 'cancelled' | 'ch
 }
 
 const TONE_CLASSES = {
-  cancelled: 'bg-[#3d0f0f] text-[#f87171]',
-  changed: 'bg-[#3d2a00] text-[#fbbf24]',
-  virtual: 'bg-[#1e3a5f] text-[#93b8d8]',
+  cancelled: 'bg-danger-bg text-danger',
+  changed: 'bg-[#3d2a00] text-warning',
+  virtual: 'bg-info-bg text-fg-2',
 } as const
 
 function StatusPill({ split }: { split: SplitStatus }) {
@@ -131,30 +131,30 @@ function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now
   const cancelled = isCancelled(meeting.split)
   const virtual = isVirtual(meeting.split)
   return (
-    <li className="flex gap-4 py-3 border-b border-[#1e5080]/60 last:border-b-0">
+    <li className="flex gap-4 py-3 border-b border-line/60 last:border-b-0">
       <div className="w-20 flex-shrink-0 text-right">
         {showDate && (
-          <p className="text-xs text-[#6a96bb]">{formatDay(meeting.date, { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+          <p className="text-xs text-fg-3">{formatDay(meeting.date, { weekday: 'short', month: 'short', day: 'numeric' })}</p>
         )}
-        <p className={`text-sm font-semibold tabular-nums ${cancelled ? 'text-[#6a96bb] line-through' : 'text-[#f0f6ff]'}`}>
+        <p className={`text-sm font-semibold tabular-nums ${cancelled ? 'text-fg-3 line-through' : 'text-fg'}`}>
           {formatTime(meeting.meetingTime)}
         </p>
-        {now && <p className="text-xs font-semibold text-[#4ade80] mt-0.5">Now</p>}
+        {now && <p className="text-xs font-semibold text-success mt-0.5">Now</p>}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className={`font-semibold ${cancelled ? 'text-[#93b8d8] line-through decoration-[#f87171]' : 'text-[#f0f6ff]'}`}>
+          <p className={`font-semibold ${cancelled ? 'text-fg-2 line-through decoration-danger' : 'text-fg'}`}>
             {meeting.bodyName}
           </p>
           {meeting.isEvent && (
-            <span className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">
+            <span className="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-event-bg text-event">
               Event
             </span>
           )}
           <StatusPill split={meeting.split} />
         </div>
-        {meeting.purpose && !cancelled && <p className="text-sm text-[#93b8d8] mt-0.5">{meeting.purpose}</p>}
-        <p className={`text-sm mt-0.5 ${cancelled ? 'text-[#6a96bb] line-through' : 'text-[#93b8d8]'}`}>
+        {meeting.purpose && !cancelled && <p className="text-sm text-fg-2 mt-0.5">{meeting.purpose}</p>}
+        <p className={`text-sm mt-0.5 ${cancelled ? 'text-fg-3 line-through' : 'text-fg-2'}`}>
           {virtual ? 'Online' : meeting.roomName || 'Room to be confirmed'}
         </p>
       </div>
@@ -171,25 +171,25 @@ function standingLine(s: StandingMeeting): string {
 function CommitteeCard({ committee, today }: { committee: DirectoryCommittee; today: string }) {
   const next = committee.next
   return (
-    <li className="bg-[#184073] border border-[#1e5080] rounded-xl p-4 flex flex-col gap-2">
+    <li className="bg-card border border-line rounded-xl p-4 flex flex-col gap-2">
       <div>
-        <p className="font-semibold text-[#f0f6ff]">{committee.name}</p>
-        <p className="text-xs text-[#6a96bb]">{committee.division}</p>
+        <p className="font-semibold text-fg">{committee.name}</p>
+        <p className="text-xs text-fg-3">{committee.division}</p>
       </div>
       {committee.standing.length ? (
         <ul className="space-y-0.5">
           {committee.standing.map((s, i) => (
-            <li key={i} className="text-sm text-[#93b8d8]">{standingLine(s)}</li>
+            <li key={i} className="text-sm text-fg-2">{standingLine(s)}</li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-[#6a96bb]">No regular meeting scheduled</p>
+        <p className="text-sm text-fg-3">No regular meeting scheduled</p>
       )}
-      <div className="mt-auto pt-2 border-t border-[#1e5080]/60 flex flex-wrap items-center gap-2 text-sm">
+      <div className="mt-auto pt-2 border-t border-line/60 flex flex-wrap items-center gap-2 text-sm">
         {next ? (
           <>
-            <span className="text-[#6a96bb]">Next:</span>
-            <span className={isCancelled(next.split) ? 'text-[#93b8d8] line-through' : 'text-[#f0f6ff]'}>
+            <span className="text-fg-3">Next:</span>
+            <span className={isCancelled(next.split) ? 'text-fg-2 line-through' : 'text-fg'}>
               {dayHeading(next.date, today)}
               {next.date !== today && next.date !== addDays(today, 1)
                 ? `, ${formatDay(next.date, { month: 'short', day: 'numeric' })}`
@@ -199,7 +199,7 @@ function CommitteeCard({ committee, today }: { committee: DirectoryCommittee; to
             <StatusPill split={next.split} />
           </>
         ) : (
-          <span className="text-[#6a96bb]">Nothing in the next two weeks</span>
+          <span className="text-fg-3">Nothing in the next two weeks</span>
         )}
       </div>
     </li>
@@ -211,12 +211,12 @@ export default async function LandingPage() {
   const sgauthUrl = sgauthPublicBase()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#112244] via-[#0a1628] to-[#060e1a]">
-      <header className="sticky top-0 z-20 bg-[#0a1628]/90 backdrop-blur border-b border-white/10">
+    <div className="min-h-screen bg-gradient-to-br from-[#112244] via-shell to-[#060e1a]">
+      <header className="sticky top-0 z-20 bg-shell/90 backdrop-blur border-b border-white/10">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <span className="text-[#c8102e] font-bold text-2xl tracking-tight">Chambers</span>
-            <p className="text-[#93b8d8] text-xs truncate">Northeastern Student Government Association</p>
+            <span className="font-display text-brand font-bold text-2xl tracking-tight">Chambers</span>
+            <p className="text-fg-2 text-xs truncate">Northeastern Student Government Association</p>
           </div>
           <SignInButton sgauthUrl={sgauthUrl} />
         </div>
@@ -224,17 +224,17 @@ export default async function LandingPage() {
 
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-10">
         {!data ? (
-          <p className="text-[#f87171] text-sm bg-[#3d0f0f]/60 border border-[#f87171]/30 rounded-lg px-4 py-3">
+          <p className="text-danger text-sm bg-danger-bg/60 border border-danger/30 rounded-lg px-4 py-3">
             Chambers couldn&apos;t load the meeting schedule just now. Please try again in a minute.
           </p>
         ) : (
           <>
             <section aria-labelledby="today-heading" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-              <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-2xl p-5">
-                <h2 id="today-heading" className="text-[#f0f6ff] font-semibold text-lg">
+              <div className="bg-surface border border-line rounded-2xl p-5">
+                <h2 id="today-heading" className="text-fg font-semibold text-lg">
                   {data.featured ? dayHeading(data.featured.date, data.today) : 'Today'}
                   {data.featured && (
-                    <span className="text-[#6a96bb] font-normal text-sm ml-2">
+                    <span className="text-fg-3 font-normal text-sm ml-2">
                       {formatDay(data.featured.date, { weekday: 'long', month: 'long', day: 'numeric' })}
                     </span>
                   )}
@@ -246,12 +246,12 @@ export default async function LandingPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[#93b8d8] text-sm mt-3">No committee meetings in the next two weeks.</p>
+                  <p className="text-fg-2 text-sm mt-3">No committee meetings in the next two weeks.</p>
                 )}
               </div>
 
-              <div className="bg-[#0f2a4a] border border-[#1e5080] rounded-2xl p-5">
-                <h2 className="text-[#f0f6ff] font-semibold text-lg">Coming up</h2>
+              <div className="bg-surface border border-line rounded-2xl p-5">
+                <h2 className="text-fg font-semibold text-lg">Coming up</h2>
                 {data.comingUp.length ? (
                   <ul className="mt-2">
                     {data.comingUp.map(m => (
@@ -259,15 +259,15 @@ export default async function LandingPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[#93b8d8] text-sm mt-3">Nothing else in the next two weeks.</p>
+                  <p className="text-fg-2 text-sm mt-3">Nothing else in the next two weeks.</p>
                 )}
               </div>
             </section>
 
             <section aria-labelledby="committees-heading" className="space-y-4">
               <div>
-                <h2 id="committees-heading" className="text-[#f0f6ff] font-semibold text-lg">Committees</h2>
-                <p className="text-sm text-[#93b8d8]">When and where each SGA committee meets.</p>
+                <h2 id="committees-heading" className="text-fg font-semibold text-lg">Committees</h2>
+                <p className="text-sm text-fg-2">When and where each SGA committee meets.</p>
               </div>
               {data.committees.length ? (
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -276,7 +276,7 @@ export default async function LandingPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-[#93b8d8] text-sm">No committees are listed yet.</p>
+                <p className="text-fg-2 text-sm">No committees are listed yet.</p>
               )}
             </section>
           </>
@@ -285,11 +285,11 @@ export default async function LandingPage() {
 
       <footer className="max-w-5xl mx-auto px-4 py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-4">
-          <Link href="/faq" className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition">FAQ</Link>
-          <Link href="/legal#privacy" className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition">Privacy Policy</Link>
-          <Link href="/legal#terms" className="text-xs text-[#6a96bb] hover:text-[#93b8d8] transition">Terms of Service</Link>
+          <Link href="/faq" className="text-xs text-fg-3 hover:text-fg-2 transition">FAQ</Link>
+          <Link href="/legal#privacy" className="text-xs text-fg-3 hover:text-fg-2 transition">Privacy Policy</Link>
+          <Link href="/legal#terms" className="text-xs text-fg-3 hover:text-fg-2 transition">Terms of Service</Link>
         </div>
-        <span className="text-xs text-[#6a96bb]">© 2026 NUSGA</span>
+        <span className="text-xs text-fg-3">© 2026 NUSGA</span>
       </footer>
     </div>
   )

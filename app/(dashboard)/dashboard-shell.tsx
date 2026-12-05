@@ -238,7 +238,7 @@ export default function DashboardShell({
         className={`group relative flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium overflow-hidden transition-colors ${
           isActive
             ? 'bg-white/15 text-white'
-            : 'text-slate-400 hover:text-[#c8102e]'
+            : 'text-slate-400 hover:text-brand'
           }`}
       >
         {!isActive && (
@@ -246,7 +246,7 @@ export default function DashboardShell({
         )}
         <span className="relative z-10">{label}</span>
         {badge ? (
-          <span className="relative z-10 bg-[#c8102e] text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+          <span className="relative z-10 bg-brand text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
             {badge}
           </span>
         ) : null}
@@ -266,7 +266,7 @@ export default function DashboardShell({
 
       {/* Mobile hamburger button */}
       <button
-        className="fixed top-4 right-4 z-50 md:hidden bg-[#0a1628] p-2 rounded-lg text-white border border-white/10"
+        className="fixed top-4 right-4 z-50 md:hidden bg-shell p-2 rounded-lg text-white border border-white/10"
         onClick={() => setSidebarOpen(o => !o)}
         aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
       >
@@ -282,11 +282,11 @@ export default function DashboardShell({
       </button>
 
       <div className="flex h-screen">
-        <nav className={`fixed inset-y-0 left-0 z-40 w-56 bg-[#0a1628] flex flex-col flex-shrink-0 transition-transform duration-300 md:relative md:translate-x-0 md:inset-auto md:z-30 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <nav className={`fixed inset-y-0 left-0 z-40 w-56 bg-shell flex flex-col flex-shrink-0 transition-transform duration-300 md:relative md:translate-x-0 md:inset-auto md:z-30 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           {/* Brand */}
           <div className="px-5 py-5 border-b border-white/10">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[#c8102e] font-bold text-xl tracking-tight">Chambers</span>
+              <span className="font-display text-brand font-bold text-xl tracking-tight">Chambers</span>
             </div>
             <p className="text-slate-500 text-xs mt-0.5">NU Student Gov. Association</p>
             <p className="text-slate-600 text-xs mt-1">v{APP_VERSION}</p>
@@ -340,7 +340,7 @@ export default function DashboardShell({
             )}
             <button
               onClick={handleLogout}
-              className="w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-[#c8102e] transition-all text-left"
+              className="w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-brand transition-all text-left"
             >
               Sign Out
             </button>
@@ -355,7 +355,7 @@ export default function DashboardShell({
 
         {/* pt-20 on mobile clears the fixed hamburger button (top-4, ~40px tall) so page
             content -- e.g. My Rooms' filter row -- doesn't render underneath it (issue #24) */}
-        <main className="flex-1 bg-gradient-to-br from-[#112244] via-[#0a1628] to-[#060e1a] p-8 pt-20 md:pt-8 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 bg-gradient-to-br from-[#112244] via-shell to-[#060e1a] p-8 pt-20 md:pt-8 overflow-y-auto overflow-x-hidden">
           {/* No auth gate here any more: the server layout above resolved the
               session before this component was ever sent, so `children` is safe
               to render immediately -- there is nothing left to wait for. */}

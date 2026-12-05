@@ -11,9 +11,9 @@ function BodiesTabSkeleton() {
       <div className="flex justify-end">
         <Skeleton className="h-9 w-24 rounded-lg animate-pulse" />
       </div>
-      <div className="border border-[#1e5080] rounded-xl overflow-hidden bg-[#184073] animate-pulse">
+      <div className="border border-line rounded-xl overflow-hidden bg-card animate-pulse">
         {[0, 1, 2, 3].map(i => (
-          <div key={i} className={`flex items-center justify-between p-4 ${i !== 0 ? 'border-t border-[#1e5080]' : ''}`}>
+          <div key={i} className={`flex items-center justify-between p-4 ${i !== 0 ? 'border-t border-line' : ''}`}>
             <div className="space-y-1.5">
               <Skeleton className="h-4 w-40" />
               <Skeleton className="h-3.5 w-28" />
@@ -153,7 +153,7 @@ export default function BodiesTab() {
 
   if (loading) return <BodiesTabSkeleton />
 
-  const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
+  const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
 
   return (
     <div className="space-y-4">
@@ -161,7 +161,7 @@ export default function BodiesTab() {
       <div className="flex justify-end">
         <button
           onClick={() => setShowCreateForm(!showCreateForm)}
-          className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors"
+          className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors"
         >
           + New Body
         </button>
@@ -169,8 +169,8 @@ export default function BodiesTab() {
 
       {/* Create form */}
       {showCreateForm && (
-        <div className="border border-[#1e5080] rounded-xl p-5 bg-[#0f2a4a] space-y-3">
-          <h3 className="font-semibold text-[#f0f6ff]">Create New Body</h3>
+        <div className="border border-line rounded-xl p-5 bg-surface space-y-3">
+          <h3 className="font-semibold text-fg">Create New Body</h3>
           <input
             type="text"
             placeholder="Body Name"
@@ -201,13 +201,13 @@ export default function BodiesTab() {
             <button
               onClick={createBody}
               disabled={creating || !newBody.name || !newBody.division}
-              className="px-4 py-2 bg-[#0a1628] hover:bg-[#0f2040] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+              className="px-4 py-2 bg-shell hover:bg-shell-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
             >
               {creating ? 'Creating...' : 'Create'}
             </button>
             <button
               onClick={() => setShowCreateForm(false)}
-              className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+              className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
             >
               Cancel
             </button>
@@ -217,11 +217,11 @@ export default function BodiesTab() {
 
       {/* Bodies list */}
       {bodies.length === 0 ? (
-        <p className="text-[#6a96bb] text-sm">No bodies found.</p>
+        <p className="text-fg-3 text-sm">No bodies found.</p>
       ) : (
-        <div className="border border-[#1e5080] rounded-xl overflow-hidden bg-[#184073]">
+        <div className="border border-line rounded-xl overflow-hidden bg-card">
           {bodies.map((b, i) => (
-            <div key={b.id} className={`p-4 ${i !== 0 ? 'border-t border-[#1e5080]' : ''}`}>
+            <div key={b.id} className={`p-4 ${i !== 0 ? 'border-t border-line' : ''}`}>
               {editingId === b.id ? (
                 <div className="space-y-2">
                   <input
@@ -253,9 +253,9 @@ export default function BodiesTab() {
                       type: a board or working group that meets weekly wants
                       these as much as a committee does. A body that wants none
                       simply has no channel linked. */}
-                  <div className="space-y-2 border border-[#1e5080] rounded-lg p-3">
+                  <div className="space-y-2 border border-line rounded-lg p-3">
                     <div>
-                      <label htmlFor={`slack-${b.id}`} className="block text-xs font-medium text-[#93b8d8] mb-1">
+                      <label htmlFor={`slack-${b.id}`} className="block text-xs font-medium text-fg-2 mb-1">
                         Slack channel ID
                       </label>
                       <input
@@ -266,7 +266,7 @@ export default function BodiesTab() {
                         onChange={e => setEditValues({ ...editValues, slack_channel_id: e.target.value })}
                         className={inputCls}
                       />
-                      <p className="text-xs text-[#6a96bb] mt-1">
+                      <p className="text-xs text-fg-3 mt-1">
                         In Slack, open the channel, choose View channel details, and copy the ID at the bottom.
                         Invite the Chambers bot to the channel or it cannot post. Leave blank for no reminders.
                       </p>
@@ -278,22 +278,22 @@ export default function BodiesTab() {
                         onChange={e => setEditValues({ ...editValues, slack_reminders_enabled: e.target.checked })}
                         id={`reminders-${b.id}`}
                       />
-                      <label htmlFor={`reminders-${b.id}`} className="text-sm text-[#f0f6ff]">
+                      <label htmlFor={`reminders-${b.id}`} className="text-sm text-fg">
                         Post meeting reminders the day before
                       </label>
                     </div>
-                    <p className="text-xs text-[#6a96bb]">
+                    <p className="text-xs text-fg-3">
                       Covers this body&apos;s own weekly bookings and any divisional or shared booking it is part of,
                       which is why a channel can be reminded about a meeting another body booked.
                     </p>
-                    <p className="text-xs text-[#6a96bb]">
+                    <p className="text-xs text-fg-3">
                       Leadership of this body can also turn this off themselves with
-                      {' '}<code className="text-[#93b8d8]">/chambers-reminders off</code> in the channel.
+                      {' '}<code className="text-fg-2">/chambers-reminders off</code> in the channel.
                     </p>
                   </div>
 
                   <div>
-                    <label htmlFor={`sga-emails-${b.id}`} className="block text-xs font-medium text-[#93b8d8] mb-1">
+                    <label htmlFor={`sga-emails-${b.id}`} className="block text-xs font-medium text-fg-2 mb-1">
                       SGA email(s)
                     </label>
                     <input
@@ -304,7 +304,7 @@ export default function BodiesTab() {
                       onChange={e => setEditValues({ ...editValues, sga_emails: e.target.value })}
                       className={inputCls}
                     />
-                    <p className="text-xs text-[#6a96bb] mt-1">
+                    <p className="text-xs text-fg-3 mt-1">
                       Leadership of this body can choose to receive SGA Spaces confirmations here.
                       Separate several with commas; each is offered as its own choice. Leave blank for none.
                     </p>
@@ -317,21 +317,21 @@ export default function BodiesTab() {
                       onChange={e => setEditValues({ ...editValues, is_active: e.target.checked })}
                       id={`active-${b.id}`}
                     />
-                    <label htmlFor={`active-${b.id}`} className="text-sm text-[#f0f6ff]">Active</label>
+                    <label htmlFor={`active-${b.id}`} className="text-sm text-fg">Active</label>
                   </div>
                   {saveError && (
-                    <p className="text-sm text-[#f87171]">{saveError}</p>
+                    <p className="text-sm text-danger">{saveError}</p>
                   )}
                   <div className="flex gap-2">
                     <button
                       onClick={() => saveEdit(b.id)}
-                      className="px-3 py-1.5 bg-[#0a1628] hover:bg-[#0f2040] text-white text-sm rounded-lg font-medium transition-colors"
+                      className="px-3 py-1.5 bg-shell hover:bg-shell-hover text-white text-sm rounded-lg font-medium transition-colors"
                     >
                       Save
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
-                      className="px-3 py-1.5 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+                      className="px-3 py-1.5 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
                     >
                       Cancel
                     </button>
@@ -341,10 +341,10 @@ export default function BodiesTab() {
                 <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#f0f6ff]">{b.name}</p>
-                    <p className="text-sm text-[#93b8d8]">{b.division} · {b.body_type}</p>
+                    <p className="font-semibold text-fg">{b.name}</p>
+                    <p className="text-sm text-fg-2">{b.division} · {b.body_type}</p>
                     {b.sga_emails?.length > 0 && (
-                      <p className="text-xs text-[#6a96bb] break-all">{b.sga_emails.join(', ')}</p>
+                      <p className="text-xs text-fg-3 break-all">{b.sga_emails.join(', ')}</p>
                     )}
                     {positionMap && editingPositionsId !== b.id && (
                       <BodyPositionsSummary seats={seatsFor(b.id)} names={positionNames} />
@@ -354,24 +354,24 @@ export default function BodiesTab() {
                     {/* Only ever shown for a body that could actually be
                         posted to, so its absence is not ambiguous. */}
                     {b.slack_channel_id && (
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${b.slack_reminders_enabled ? 'bg-[#062f3b] text-[#22d3ee]' : 'bg-[#1e3a5f] text-[#93b8d8]'}`}>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${b.slack_reminders_enabled ? 'bg-event-bg text-event' : 'bg-info-bg text-fg-2'}`}>
                         {b.slack_reminders_enabled ? 'Slack on' : 'Slack off'}
                       </span>
                     )}
-                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${b.is_active ? 'bg-[#0f3d20] text-[#4ade80]' : 'bg-[#3d0f0f] text-[#f87171]'}`}>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${b.is_active ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger'}`}>
                       {b.is_active ? 'Active' : 'Inactive'}
                     </span>
                     {positionMap && (
                       <button
                         onClick={() => setEditingPositionsId(editingPositionsId === b.id ? null : b.id)}
-                        className="text-sm text-[#93b8d8] hover:text-[#c8102e] font-medium transition-colors"
+                        className="text-sm text-fg-2 hover:text-brand font-medium transition-colors"
                       >
                         Positions
                       </button>
                     )}
                     <button
                       onClick={() => startEdit(b)}
-                      className="text-sm text-[#93b8d8] hover:text-[#c8102e] font-medium transition-colors"
+                      className="text-sm text-fg-2 hover:text-brand font-medium transition-colors"
                     >
                       Edit
                     </button>

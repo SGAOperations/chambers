@@ -121,11 +121,11 @@ function sortForms(forms: EventForm[]): EventForm[] {
 }
 
 const inputCls =
-  'bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-2.5 py-1.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition'
+  'bg-surface border border-line rounded-lg px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition'
 const linkBtnCls =
-  'text-xs text-[#6a96bb] hover:text-[#93b8d8] underline underline-offset-2 transition cursor-pointer'
+  'text-xs text-fg-3 hover:text-fg-2 underline underline-offset-2 transition cursor-pointer'
 const primaryBtnCls =
-  'text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[#c8102e] text-white hover:bg-[#a60d26] disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer'
+  'text-xs font-medium px-2.5 py-1.5 rounded-lg bg-brand text-white hover:bg-[#a60d26] disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer'
 
 /** What one submission of the editor below carries. */
 interface FormDraft {
@@ -227,7 +227,7 @@ function FormEditor({
         className={`${inputCls} w-full max-w-xs`}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 text-xs text-[#93b8d8]">
+        <label className="flex items-center gap-2 text-xs text-fg-2">
           Due
           <input
             type="number"
@@ -247,7 +247,7 @@ function FormEditor({
           Cancel
         </button>
       </div>
-      {preview && <p className="text-xs text-[#6a96bb]">That is {formatDate(preview)}.</p>}
+      {preview && <p className="text-xs text-fg-3">That is {formatDate(preview)}.</p>}
     </div>
   )
 }
@@ -293,12 +293,12 @@ function ChecklistRow({
   // A waived form is struck out like a completed one, but muted rather than
   // green: it is settled, not done, and the two should not read alike.
   const labelCls = form.waived
-    ? 'text-[#6a96bb] line-through'
+    ? 'text-fg-3 line-through'
     : form.checked
-      ? 'text-[#4ade80] line-through'
+      ? 'text-success line-through'
       : danger
         ? 'pa-text-danger'
-        : 'text-[#f0f6ff] group-hover:text-white'
+        : 'text-fg group-hover:text-white'
 
   return (
     <div className="space-y-2">
@@ -311,15 +311,15 @@ function ChecklistRow({
             // disabled rather than swapped out, so the line keeps its shape.
             disabled={form.waived}
             onChange={e => onToggle(e.target.checked)}
-            className={`w-4 h-4 mt-0.5 rounded border border-[#1e5080] bg-[#0f2a4a] accent-[#c8102e] ${form.waived ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+            className={`w-4 h-4 mt-0.5 rounded border border-line bg-surface accent-brand ${form.waived ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           />
           <span className="flex flex-col min-w-0">
             <span className={`text-sm transition-colors ${labelCls}`}>{form.label}</span>
             {form.waived ? (
-              <span className="text-xs text-[#6a96bb]">Not required for this event</span>
+              <span className="text-xs text-fg-3">Not required for this event</span>
             ) : (
               !form.checked &&
-              form.due_date && <span className="text-xs text-[#6a96bb]">Due {formatDate(form.due_date)}</span>
+              form.due_date && <span className="text-xs text-fg-3">Due {formatDate(form.due_date)}</span>
             )}
           </span>
         </label>
@@ -363,12 +363,12 @@ function BookingDetails({ booking }: { booking: EventBooking }) {
   if (booking.type === 'One-Time Room' && booking.one_time_room_bookings?.length) {
     const sessions = booking.one_time_room_bookings
     return (
-      <div className="text-sm text-[#93b8d8] space-y-1">
+      <div className="text-sm text-fg-2 space-y-1">
         {sessions.map((d, i) => (
-          <div key={i} className={sessions.length > 1 ? 'border-t border-[#1e5080] pt-1 first:border-0 first:pt-0' : ''}>
-            {d.room_name && <p><span className="font-medium text-[#f0f6ff]">Room:</span> {d.room_name}</p>}
-            <p><span className="font-medium text-[#f0f6ff]">Date:</span> {formatDate(d.booking_date)}</p>
-            <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(d.start_time)} – {formatTime(d.end_time)}</p>
+          <div key={i} className={sessions.length > 1 ? 'border-t border-line pt-1 first:border-0 first:pt-0' : ''}>
+            {d.room_name && <p><span className="font-medium text-fg">Room:</span> {d.room_name}</p>}
+            <p><span className="font-medium text-fg">Date:</span> {formatDate(d.booking_date)}</p>
+            <p><span className="font-medium text-fg">Time:</span> {formatTime(d.start_time)} – {formatTime(d.end_time)}</p>
           </div>
         ))}
       </div>
@@ -378,19 +378,19 @@ function BookingDetails({ booking }: { booking: EventBooking }) {
   if (booking.type === 'Weekly Room' && booking.weekly_room_bookings?.length) {
     const sessions = booking.weekly_room_bookings
     return (
-      <div className="text-sm text-[#93b8d8] space-y-1">
+      <div className="text-sm text-fg-2 space-y-1">
         {sessions.map((w, i) => (
-          <div key={i} className={sessions.length > 1 ? 'border-t border-[#1e5080] pt-1 first:border-0 first:pt-0' : ''}>
-            {w.room_name && <p><span className="font-medium text-[#f0f6ff]">Room:</span> {w.room_name}</p>}
+          <div key={i} className={sessions.length > 1 ? 'border-t border-line pt-1 first:border-0 first:pt-0' : ''}>
+            {w.room_name && <p><span className="font-medium text-fg">Room:</span> {w.room_name}</p>}
             {/* An occurrence event is one week, so a "Dates: Sep 1 – Sep 1" range
                 would be noise. The row carries occurrence_date precisely so this
                 can say Date instead. */}
             {booking.occurrence_date ? (
-              <p><span className="font-medium text-[#f0f6ff]">Date:</span> {formatDate(booking.occurrence_date)}</p>
+              <p><span className="font-medium text-fg">Date:</span> {formatDate(booking.occurrence_date)}</p>
             ) : (
-              <p><span className="font-medium text-[#f0f6ff]">Dates:</span> {formatDate(w.start_date)} – {formatDate(w.end_date)}</p>
+              <p><span className="font-medium text-fg">Dates:</span> {formatDate(w.start_date)} – {formatDate(w.end_date)}</p>
             )}
-            <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
+            <p><span className="font-medium text-fg">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
           </div>
         ))}
       </div>
@@ -400,12 +400,12 @@ function BookingDetails({ booking }: { booking: EventBooking }) {
   if (booking.type === 'Tabling' && booking.tabling_bookings?.[0]?.tabling_sessions?.length) {
     const sessions = booking.tabling_bookings[0].tabling_sessions
     return (
-      <div className="text-sm text-[#93b8d8] space-y-1">
+      <div className="text-sm text-fg-2 space-y-1">
         {sessions.map((s, i) => (
-          <div key={i} className={sessions.length > 1 ? 'border-t border-[#1e5080] pt-1 first:border-0 first:pt-0' : ''}>
-            <p><span className="font-medium text-[#f0f6ff]">Location:</span> {s.location}</p>
-            <p><span className="font-medium text-[#f0f6ff]">Date:</span> {formatDate(s.session_date)}</p>
-            <p><span className="font-medium text-[#f0f6ff]">Time:</span> {formatTime(s.start_time)} – {formatTime(s.end_time)}</p>
+          <div key={i} className={sessions.length > 1 ? 'border-t border-line pt-1 first:border-0 first:pt-0' : ''}>
+            <p><span className="font-medium text-fg">Location:</span> {s.location}</p>
+            <p><span className="font-medium text-fg">Date:</span> {formatDate(s.session_date)}</p>
+            <p><span className="font-medium text-fg">Time:</span> {formatTime(s.start_time)} – {formatTime(s.end_time)}</p>
           </div>
         ))}
       </div>
@@ -640,12 +640,12 @@ export default function EventsPage() {
   return (
     <EventsGuard>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#f0f6ff]">Events</h1>
+        <h1 className="text-2xl font-bold text-fg">Events</h1>
 
         {loading ? (
           <div className="space-y-4">
             {[0, 1].map(i => (
-              <div key={i} className="border border-[#1e5080] rounded-xl bg-[#184073] shadow-sm overflow-hidden animate-pulse">
+              <div key={i} className="border border-line rounded-xl bg-card shadow-sm overflow-hidden animate-pulse">
                 <div className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-2">
@@ -663,7 +663,7 @@ export default function EventsPage() {
                     <Skeleton className="h-3.5 w-40" />
                   </div>
                 </div>
-                <div className="border-t border-[#1e5080] px-5 py-4 bg-[#0f2a4a]/50 space-y-3">
+                <div className="border-t border-line px-5 py-4 bg-surface/50 space-y-3">
                   <Skeleton className="h-2.5 w-16" />
                   <Skeleton className="h-4 w-44" />
                   <Skeleton className="h-4 w-32" />
@@ -672,28 +672,28 @@ export default function EventsPage() {
             ))}
           </div>
         ) : bookings.length === 0 ? (
-          <p className="text-[#6a96bb] text-sm">No event bookings found.</p>
+          <p className="text-fg-3 text-sm">No event bookings found.</p>
         ) : (
           <div className="space-y-4">
             {bookings.map(b => (
               <div
                 key={b.id}
                 ref={registerOrigin(b.id)}
-                className={`border border-[#1e5080] rounded-xl bg-[#184073] shadow-sm overflow-hidden ${isDanger(b.id) ? 'pa-row-danger' : ''}`}
+                className={`border border-line rounded-xl bg-card shadow-sm overflow-hidden ${isDanger(b.id) ? 'pa-row-danger' : ''}`}
               >
                 {/* Header */}
                 <div className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-[#f0f6ff] pa-row-title">{b.purpose}</p>
-                      <p className="text-sm text-[#93b8d8]">{b.bodies?.name}</p>
+                      <p className="font-semibold text-fg pa-row-title">{b.purpose}</p>
+                      <p className="text-sm text-fg-2">{b.bodies?.name}</p>
                       {b.users?.full_name && (
-                        <p className="text-xs text-[#6a96bb] mt-0.5">Requested by {b.users.full_name}</p>
+                        <p className="text-xs text-fg-3 mt-0.5">Requested by {b.users.full_name}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">Event</span>
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#0f2a4a] text-[#93b8d8]">{b.type}</span>
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-surface text-fg-2">{b.type}</span>
                     </div>
                   </div>
 
@@ -701,8 +701,8 @@ export default function EventsPage() {
                 </div>
 
                 {/* Checklist */}
-                <div className="border-t border-[#1e5080] px-5 py-4 bg-[#0f2a4a]/50 space-y-3">
-                  <p className="text-xs font-semibold text-[#93b8d8] uppercase tracking-wide">Tracking</p>
+                <div className="border-t border-line px-5 py-4 bg-surface/50 space-y-3">
+                  <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Tracking</p>
 
                   {b.forms.map(form => (
                     <ChecklistRow
@@ -744,7 +744,7 @@ export default function EventsPage() {
                     </button>
                   )}
 
-                  {errors[b.id] && <p className="text-xs text-[#f87171]">{errors[b.id]}</p>}
+                  {errors[b.id] && <p className="text-xs text-danger">{errors[b.id]}</p>}
                 </div>
               </div>
             ))}

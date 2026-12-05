@@ -70,8 +70,8 @@ interface TablingFormProps {
   onSuccess: () => void
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 const emptySession = (): Session => ({
   location: '',
@@ -174,7 +174,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
       <div>
         <label className={labelCls}>Semester *</label>
         {semesters.length === 0 ? (
-          <p className="text-sm text-[#f87171]">No semesters available. Create one in Management → Other Settings.</p>
+          <p className="text-sm text-danger">No semesters available. Create one in Management → Other Settings.</p>
         ) : (
           <select
             value={semesterId}
@@ -223,23 +223,23 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
       {/* Sessions */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-[#f0f6ff]">Sessions</span>
+          <span className="text-sm font-semibold text-fg">Sessions</span>
           <button
             onClick={addSession}
-            className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
           >
             + Add Session
           </button>
         </div>
 
         {sessions.map((s, i) => (
-          <div key={i} className="border border-[#1e5080] rounded-xl p-4 space-y-3 bg-[#0f2a4a]">
+          <div key={i} className="border border-line rounded-xl p-4 space-y-3 bg-surface">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#6a96bb] uppercase tracking-wide">Session {i + 1}</span>
+              <span className="text-xs font-semibold text-fg-3 uppercase tracking-wide">Session {i + 1}</span>
               {sessions.length > 1 && (
                 <button
                   onClick={() => removeSession(i)}
-                  className="text-xs text-slate-400 hover:text-[#c8102e] transition-colors"
+                  className="text-xs text-slate-400 hover:text-brand transition-colors"
                 >
                   Remove
                 </button>
@@ -297,19 +297,19 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
         ))}
       </div>
 
-      {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+      {error && <p className="text-brand text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Create Booking'}
         </button>
         <button
           onClick={onClose}
-          className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+          className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
         >
           Cancel
         </button>
@@ -317,13 +317,13 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
       </div>
 
       <div className="w-96 shrink-0">
-        <div className="rounded-xl border border-[#1e5080] bg-[#0f2a4a] p-4 h-full">
+        <div className="rounded-xl border border-line bg-surface p-4 h-full">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <p className="text-xs font-semibold text-[#93b8d8] uppercase tracking-wide">Open Requests</p>
+            <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Open Requests</p>
             <select
               value={requestTypeFilter}
               onChange={e => setRequestTypeFilter(e.target.value as 'all' | BookingScope)}
-              className="text-xs bg-[#0a1f38] border border-[#1e5080] rounded-lg px-2 py-1 text-[#93b8d8] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e]"
+              className="text-xs bg-[#0a1f38] border border-line rounded-lg px-2 py-1 text-fg-2 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
             >
               <option value="all">All Types</option>
               <option value="single">Single Body</option>
@@ -332,32 +332,32 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
             </select>
           </div>
           {visibleRequests.length === 0 ? (
-            <p className="text-xs text-[#6a96bb]">No open requests</p>
+            <p className="text-xs text-fg-3">No open requests</p>
           ) : (
             <div className="space-y-2">
               {visibleRequests.map(r => (
-                <div key={r.id} className="rounded-lg bg-[#0a1f38] border border-[#1e5080]/60 px-3 py-2.5">
+                <div key={r.id} className="rounded-lg bg-[#0a1f38] border border-line/60 px-3 py-2.5">
                   <div className="flex items-baseline justify-between gap-2 mb-0.5">
                     <ScopeLabel
                       row={r}
                       linkedBodies={(r.room_request_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))}
-                      className="text-sm font-semibold text-[#f0f6ff]"
+                      className="text-sm font-semibold text-fg"
                     />
-                    <span className="text-xs text-[#6a96bb] shrink-0">{new Date(r.created_at).toLocaleDateString()}</span>
+                    <span className="text-xs text-fg-3 shrink-0">{new Date(r.created_at).toLocaleDateString()}</span>
                   </div>
-                  <p className="text-xs text-[#93b8d8] mb-1.5">{r.purpose}</p>
+                  <p className="text-xs text-fg-2 mb-1.5">{r.purpose}</p>
                   {/* What was asked for, beside when: the location is what the
                       Location field above is being filled in from, and the table
                       count is the other thing the booking has to honour (#164).
                       Both are omitted when the request never carried them. */}
                   {(r.tabling_request_sessions ?? []).map((s, i) => (
-                    <div key={i} className="text-xs text-[#6a96bb]">
+                    <div key={i} className="text-xs text-fg-3">
                       <div className="flex gap-3">
                         <span>{s.session_date ?? '—'}</span>
                         <span>{s.start_time?.slice(0, 5) ?? '—'} – {s.end_time?.slice(0, 5) ?? '—'}</span>
                         {s.tables != null && <span>{s.tables} {s.tables === 1 ? 'table' : 'tables'}</span>}
                       </div>
-                      {s.location && <div className="text-[#93b8d8]">Prefers {s.location}</div>}
+                      {s.location && <div className="text-fg-2">Prefers {s.location}</div>}
                     </div>
                   ))}
                 </div>

@@ -14,7 +14,7 @@ export type Position = { key: string; name: string; category: string | null }
 export type Seat = { body_id: string; position_key: string; role: 'Leadership' | 'Member' }
 
 const inputCls =
-  'w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition'
+  'w-full bg-surface border border-line rounded-lg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition'
 
 /** The read-only summary under a body: who its seats are, by position name. */
 export function BodyPositionsSummary({ seats, names }: { seats: Seat[]; names: Map<string, string> }) {
@@ -26,10 +26,10 @@ export function BodyPositionsSummary({ seats, names }: { seats: Seat[]; names: M
   return (
     <div className="text-xs mt-1 space-y-0.5">
       {leadership.length > 0 && (
-        <p className="text-[#fbbf24]">Leadership: <span className="text-[#93b8d8]">{leadership.join(', ')}</span></p>
+        <p className="text-warning">Leadership: <span className="text-fg-2">{leadership.join(', ')}</span></p>
       )}
       {member.length > 0 && (
-        <p className="text-[#93b8d8]">Members: {member.join(', ')}</p>
+        <p className="text-fg-2">Members: {member.join(', ')}</p>
       )}
     </div>
   )
@@ -86,7 +86,7 @@ export function BodyPositionsEditor({
 
   const chips = (keys: string[], remove: (k: string) => void, tone: string) =>
     keys.length === 0 ? (
-      <p className="text-xs text-[#6a96bb]">None</p>
+      <p className="text-xs text-fg-3">None</p>
     ) : (
       <div className="flex flex-wrap gap-1.5">
         {keys.map(k => (
@@ -95,7 +95,7 @@ export function BodyPositionsEditor({
             <button
               onClick={() => remove(k)}
               aria-label={`Remove ${names.get(k) ?? k}`}
-              className="text-[#6a96bb] hover:text-[#f87171] leading-none"
+              className="text-fg-3 hover:text-danger leading-none"
             >
               ×
             </button>
@@ -105,14 +105,14 @@ export function BodyPositionsEditor({
     )
 
   return (
-    <div className="space-y-3 border border-[#1e5080] rounded-lg p-3 mt-2">
+    <div className="space-y-3 border border-line rounded-lg p-3 mt-2">
       <div>
-        <p className="text-xs font-medium text-[#fbbf24] mb-1.5">Leadership</p>
-        {chips(leadership, k => setLeadership(leadership.filter(x => x !== k)), 'bg-[#3d2a00] text-[#fbbf24]')}
+        <p className="text-xs font-medium text-warning mb-1.5">Leadership</p>
+        {chips(leadership, k => setLeadership(leadership.filter(x => x !== k)), 'bg-[#3d2a00] text-warning')}
       </div>
       <div>
-        <p className="text-xs font-medium text-[#93b8d8] mb-1.5">Members</p>
-        {chips(member, k => setMember(member.filter(x => x !== k)), 'bg-[#1e3a5f] text-[#93b8d8]')}
+        <p className="text-xs font-medium text-fg-2 mb-1.5">Members</p>
+        {chips(member, k => setMember(member.filter(x => x !== k)), 'bg-info-bg text-fg-2')}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2">
@@ -140,29 +140,29 @@ export function BodyPositionsEditor({
         <button
           onClick={add}
           disabled={!picked}
-          className="flex-shrink-0 px-3 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors disabled:opacity-50"
+          className="flex-shrink-0 px-3 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors disabled:opacity-50"
         >
           Add
         </button>
       </div>
 
-      <p className="text-xs text-[#6a96bb]">
+      <p className="text-xs text-fg-3">
         Anyone holding one of these positions in their SGA account gets that role in this body. Holding Leadership is what lets
         someone book for it. To change who holds a position, update their SGA account.
       </p>
 
-      {error && <p className="text-sm text-[#f87171]">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
         <button
           onClick={save}
           disabled={saving}
-          className="px-3 py-1.5 bg-[#0a1628] hover:bg-[#0f2040] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="px-3 py-1.5 bg-shell hover:bg-shell-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save positions'}
         </button>
         <button
           onClick={onCancel}
-          className="px-3 py-1.5 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+          className="px-3 py-1.5 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
         >
           Cancel
         </button>
@@ -177,14 +177,14 @@ export function UnmappedPositions({ positions, seats, officeKeys }: { positions:
   const unmapped = positions.filter(p => !used.has(p.key))
   if (!unmapped.length) return null
   return (
-    <details className="border border-[#1e5080] rounded-xl bg-[#0f2a4a] px-4 py-3">
-      <summary className="text-sm text-[#93b8d8] cursor-pointer">
+    <details className="border border-line rounded-xl bg-surface px-4 py-3">
+      <summary className="text-sm text-fg-2 cursor-pointer">
         {unmapped.length} SGA position{unmapped.length === 1 ? '' : 's'} on no body
       </summary>
-      <p className="text-xs text-[#6a96bb] mt-2">
+      <p className="text-xs text-fg-3 mt-2">
         Holding one of these gives no body membership in Chambers. That is expected for offices with no body here.
       </p>
-      <ul className="text-xs text-[#93b8d8] mt-2 columns-1 sm:columns-2 gap-6">
+      <ul className="text-xs text-fg-2 mt-2 columns-1 sm:columns-2 gap-6">
         {unmapped.map(p => (
           <li key={p.key}>{p.name}</li>
         ))}

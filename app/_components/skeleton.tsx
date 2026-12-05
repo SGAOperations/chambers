@@ -15,10 +15,10 @@ export function PageSkeleton() {
       <Skeleton className="h-8 w-56" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[0, 1, 2].map(i => (
-          <Skeleton key={i} className="h-32 border border-[#1e5080]" />
+          <Skeleton key={i} className="h-32 border border-line" />
         ))}
       </div>
-      <Skeleton className="h-64 border border-[#1e5080]" />
+      <Skeleton className="h-64 border border-line" />
     </div>
   )
 }

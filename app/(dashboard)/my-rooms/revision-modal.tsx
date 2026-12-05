@@ -60,21 +60,21 @@ export default function RevisionModal({ booking, onClose, onSuccess }: RevisionM
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-[#184073] rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#f0f6ff]">Request Revision</h2>
-          <button onClick={onClose} className="text-[#6a96bb] hover:text-[#f0f6ff] text-lg leading-none transition-colors">✕</button>
+          <h2 className="text-xl font-bold text-fg">Request Revision</h2>
+          <button onClick={onClose} className="text-fg-3 hover:text-fg text-lg leading-none transition-colors">✕</button>
         </div>
 
         {/* Booking summary */}
-        <div className="bg-[#0f2a4a] rounded-lg px-4 py-3 space-y-1">
-          <p className="text-sm font-semibold text-[#f0f6ff]">{booking.bodyName} — {booking.location}</p>
-          <p className="text-xs text-[#93b8d8]">{booking.purpose} · {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}</p>
+        <div className="bg-surface rounded-lg px-4 py-3 space-y-1">
+          <p className="text-sm font-semibold text-fg">{booking.bodyName} — {booking.location}</p>
+          <p className="text-xs text-fg-2">{booking.purpose} · {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}</p>
         </div>
 
         {/* Change type selector */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[#93b8d8]">What would you like to change?</p>
+          <p className="text-xs font-medium text-fg-2">What would you like to change?</p>
           <div className="flex flex-col gap-2">
             {(['Time', 'Room', 'Both'] as const).map(opt => (
               <label
@@ -89,9 +89,9 @@ export default function RevisionModal({ booking, onClose, onSuccess }: RevisionM
                   value={opt}
                   checked={changeType === opt}
                   onChange={() => setChangeType(opt)}
-                  className="accent-[#c8102e]"
+                  className="accent-brand"
                 />
-                <span className="text-sm text-[#f0f6ff]">{opt === 'Both' ? 'Both Time and Room' : opt}</span>
+                <span className="text-sm text-fg">{opt === 'Both' ? 'Both Time and Room' : opt}</span>
               </label>
             ))}
           </div>
@@ -100,14 +100,14 @@ export default function RevisionModal({ booking, onClose, onSuccess }: RevisionM
         {/* Time fields */}
         {showTime && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#93b8d8]">Requested Time</p>
+            <p className="text-xs font-medium text-fg-2">Requested Time</p>
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1 min-w-0 space-y-1">
-                <label className="text-xs text-[#6a96bb]">Start</label>
+                <label className="text-xs text-fg-3">Start</label>
                 <TimePicker value={newStartTime} onChange={setNewStartTime} />
               </div>
               <div className="flex-1 min-w-0 space-y-1">
-                <label className="text-xs text-[#6a96bb]">End</label>
+                <label className="text-xs text-fg-3">End</label>
                 <TimePicker value={newEndTime} onChange={setNewEndTime} />
               </div>
             </div>
@@ -117,42 +117,42 @@ export default function RevisionModal({ booking, onClose, onSuccess }: RevisionM
         {/* Room field */}
         {showRoom && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#93b8d8]">Requested Room</p>
+            <p className="text-xs font-medium text-fg-2">Requested Room</p>
             <input
               type="text"
               value={newRoom}
               onChange={e => setNewRoom(e.target.value)}
               placeholder="Room name or preference"
-              className="w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2 text-sm text-[#f0f6ff] placeholder-[#3a6080] focus:outline-none focus:border-[#6a96bb]"
+              className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-sm text-fg placeholder-[#3a6080] focus:outline-none focus:border-fg-3"
             />
           </div>
         )}
 
         {/* More information */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[#93b8d8]">More Information <span className="text-[#c8102e]">*</span></p>
+          <p className="text-xs font-medium text-fg-2">More Information <span className="text-brand">*</span></p>
           <textarea
             value={moreInfo}
             onChange={e => setMoreInfo(e.target.value)}
             placeholder="Provide any additional context or reason for this revision..."
             rows={3}
-            className="w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2 text-sm text-[#f0f6ff] placeholder-[#3a6080] focus:outline-none focus:border-[#6a96bb] resize-none"
+            className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-sm text-fg placeholder-[#3a6080] focus:outline-none focus:border-fg-3 resize-none"
           />
         </div>
 
-        {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+        {error && <p className="text-brand text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover hover:scale-105 text-white text-sm rounded-lg font-medium transition-all disabled:opacity-50"
           >
             {submitting ? 'Submitting...' : 'Submit Request'}
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+            className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
           >
             Cancel
           </button>
