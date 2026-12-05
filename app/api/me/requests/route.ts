@@ -5,6 +5,12 @@ import { getAuthedUser } from '@/lib/auth'
 
 const adminSupabase = db
 
+/**
+ * The signed-in user's requests, every type, newest first, for "My requests"
+ * on Request a Booking. A fulfilled request carries the booking it became
+ * (bookings.request_id), so the page can show what was asked for against what
+ * was granted (issue #307).
+ */
 export async function GET() {
   const supabase = db
 
@@ -22,7 +28,12 @@ export async function GET() {
       room_request_details(room_name, start_date, start_time, end_time, end_date),
       tabling_request_sessions(session_date, start_time, end_time, location, tables),
       user_alerts(denial_reason),
-      room_request_bodies(body_id, bodies(name))
+      room_request_bodies(body_id, bodies(name)),
+      bookings(id,
+        one_time_room_bookings(room_name, booking_date, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status),
+        weekly_room_bookings(room_name, start_date, end_date, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status),
+        tabling_bookings(tabling_sessions(location, session_date, start_time, end_time, meeting_time, meeting_status, is_virtual, ops_status))
+      )
     `)
     .eq('requested_by', user.id)
     .order('created_at', { ascending: false })

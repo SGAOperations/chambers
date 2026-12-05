@@ -3,23 +3,18 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useIdentity } from '../identity-context'
-import TimePicker from '../bookings/time-picker'
+import TimeField from '@/app/_components/time-field'
 import DateField from '@/app/_components/date-field'
 import { Skeleton } from '@/app/_components/skeleton'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
-import ScopeLabel from '@/app/_components/scope-label'
-import type { Division, BookingScope } from '@/lib/booking-scope'
-import {
-  AWAITING_CSC,
-  OPEN_STATUS_DESCRIPTIONS,
-  OPS_REVIEW,
-  isOpenRequestStatus,
-  type RoomRequestStatus,
-} from '@/lib/request-status'
+import type { Division } from '@/lib/booking-scope'
+import { leadTimeNote, type LeadTimeKind } from '@/lib/request-lead-time'
+import { todayInAppZone } from '@/lib/app-zone'
 import { WEEKLY_START_TIME_ERROR, invalidWeeklyStartTime } from '@/lib/request-times'
 import { LOCATION_REQUIRED_ERROR, MAX_LOCATION, MAX_TABLES, TABLES_ERROR, invalidTableCount } from '@/lib/tabling-request'
 import { canWriteAdmin } from '@/lib/admin-roles'
 import CallForProgramsForm, { type CallState } from './call-for-programs-form'
+import MyRequests from './my-requests'
 import RoomPicker from '../browse/room-picker'
 import { SOURCE_LABEL, type DayRoom, type RoomSource } from '../browse/day-rooms'
 import { readRequestRoomPrefill } from '../browse/request-link'
@@ -27,49 +22,24 @@ import { readRequestRoomPrefill } from '../browse/request-link'
 type RequestType = 'One-Time Room' | 'Weekly Room' | 'Tabling'
 
 /**
- * The tabs: the three request types, and the call for programs as the last
- * one while a call is open. That one is not a room request -- it posts to
- * /api/call-for-programs and has its own form.
+ * The tabs (issue #307): Book a Room, Book a Table, the call for programs while
+ * a call is open, and My requests. A weekly room is still requested from Book a
+ * Room, behind a link: a leader asks for one about once every two semesters, so
+ * it does not earn a tab of its own. The call for programs is not a room
+ * request -- it posts to /api/call-for-programs and has its own form.
  */
-const CALL_TAB = 'Call for Programs' as const
-type Tab = RequestType | typeof CALL_TAB
+type Tab = 'room' | 'table' | 'programs' | 'mine'
+const TAB_LABELS: Record<Tab, string> = {
+  room: 'Book a Room',
+  table: 'Book a Table',
+  programs: 'Call for Programs',
+  mine: 'My requests',
+}
 
 interface Body {
   id: string
   name: string
   division: Division
-}
-
-interface MyRequest {
-  id: string
-  type: 'One-Time Room' | 'Weekly Room' | 'Tabling'
-  purpose: string
-  /** Null on tabling, and on room requests made before issue #76. */
-  capacity: number | null
-  status: RoomRequestStatus
-  notes: string | null
-  created_at: string
-  body_id: string
-  scope: BookingScope
-  division: Division | null
-  bodies: { name: string } | null
-  room_request_bodies: { body_id: string; bodies: { name: string } | null }[] | null
-  room_request_details: {
-    room_name: string | null
-    start_date: string
-    start_time: string
-    end_time: string
-    end_date: string | null
-  }[] | null
-  tabling_request_sessions: {
-    session_date: string
-    start_time: string
-    end_time: string
-    /** Null when not asked for -- a Slack request, or one predating issue #164. */
-    location: string | null
-    tables: number | null
-  }[] | null
-  user_alerts: { denial_reason: string | null }[] | null
 }
 
 interface TablingSession {
@@ -126,107 +96,40 @@ const emptyOneTimeSession = (): OneTimeSession => ({
   room_ref: null,
 })
 
-function GuidelinesPanel({ type }: { type: Tab }) {
-  const email = 'sgaOperations@northeastern.edu'
+const OPS_EMAIL = 'sgaOperations@northeastern.edu'
 
-  const emailLine = (
-    <p className="text-xs text-fg-3">
-      Questions? Email Operational Affairs at{' '}
-      <a href={`mailto:${email}`} className="text-fg-2 underline hover:text-fg transition-colors">
-        {email}
-      </a>
-    </p>
-  )
-
-  if (type === 'One-Time Room') {
-    return (
-      <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-fg">One-Time/Multiple Booking Guidelines</h2>
-        <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Timelines</h3>
-          <p className="text-xs text-fg-3 leading-relaxed">
-            Rooms cannot be guaranteed by the Curry Operations team closer than ten days from the requested reservation date. As such, Operational Affairs asks that you book your rooms at least two weeks in advance. We will make our best efforts to honor all requests, but not everything can be guaranteed.
-          </p>
-        </div>
-        {emailLine}
-      </div>
-    )
-  }
-
-  if (type === 'Weekly Room') {
-    return (
-      <div className="bg-[#2a1a00] border border-amber-600/50 rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-fg">Weekly Booking Guidelines</h2>
-        <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-amber-400 uppercase tracking-wide">Warning</h3>
-          <p className="text-xs text-amber-200/80 leading-relaxed">
-            <span className="font-bold text-amber-200">This is probably not the form you are looking to use.</span>{' '}
-            If you have not explicitly confirmed with the Comptroller or Vice President of Operational Affairs that you need this type of booking, do not fill out this form.
-          </p>
-        </div>
-        <p className="text-xs text-amber-200/60">
-          Questions? Email Operational Affairs at{' '}
-          <a href={`mailto:${email}`} className="text-amber-200/80 underline hover:text-amber-200 transition-colors">
-            {email}
-          </a>
-        </p>
-      </div>
-    )
-  }
-
-  if (type === CALL_TAB) {
-    return (
-      <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-fg">Call for Programs</h2>
-        <p className="text-xs text-fg-3 leading-relaxed">
-          Operational Affairs books every body&apos;s weekly room for the semester at once. Tell us now whether yours should stay as it was or move, so it can be requested with the rest.
-        </p>
-        {emailLine}
-      </div>
-    )
-  }
-
-  // Tabling
+/**
+ * The lead-time policy, at the top of the form where everyone sees it rather
+ * than in a sidebar phones never showed (issue #307). The line under each date
+ * field says what the policy means for the date picked.
+ */
+function PolicyNote({ type }: { type: RequestType }) {
+  const body = type === 'Tabling'
+    ? <>Ask <strong className="text-fg font-semibold">two weeks</strong> ahead for a table to be honored, and three weeks ahead for priority.</>
+    : type === 'Weekly Room'
+      ? <>A weekly room holds the same slot all semester. Only use this if the Comptroller or the VP of Operational Affairs asked you to.</>
+      : <>Ops asks for <strong className="text-fg font-semibold">two weeks&apos;</strong> notice. Rooms are guaranteed from 10 days out, and often findable with 3.</>
   return (
-    <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-fg">Tabling Booking Guidelines</h2>
-      <div className="space-y-2">
-        <h3 className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Timeline</h3>
-        <p className="text-xs text-fg-3 leading-relaxed">
-          Tabling bookings must be made at least three weeks in advance to be given priority, and two weeks in advance to be honored.
-        </p>
-      </div>
-      {emailLine}
+    <div className={`rounded-xl border px-4 py-3 text-sm leading-relaxed ${type === 'Weekly Room' ? 'border-warning/40 bg-warning/10 text-fg-2' : 'border-line bg-surface text-fg-2'}`}>
+      <p>{body}</p>
+      <p className="text-xs text-fg-3 mt-1">
+        Questions? <a href={`mailto:${OPS_EMAIL}`} className="underline underline-offset-2 hover:text-fg">{OPS_EMAIL}</a>
+      </p>
     </div>
   )
 }
 
-function formatTime(time: string) {
-  const [h, m] = time.split(':')
-  const hour = parseInt(h)
-  const ampm = hour >= 12 ? 'PM' : 'AM'
-  const displayHour = hour % 12 || 12
-  return `${displayHour}:${m} ${ampm}`
-}
+const LEAD_TONE = {
+  ok: 'text-fg-3',
+  caution: 'text-warning',
+  warn: 'text-caution',
+} as const
 
-function formatDate(date: string) {
-  return new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
-    weekday: 'short', month: 'short', day: 'numeric',
-  })
-}
-
-const requestStatusBarColors: Record<string, string> = {
-  [OPS_REVIEW]: 'bg-warning',
-  [AWAITING_CSC]: 'bg-[#a78bfa]',
-  'Fulfilled': 'bg-success',
-  'Denied': 'bg-danger',
-}
-
-const requestStatusTextColors: Record<string, string> = {
-  [OPS_REVIEW]: 'text-warning',
-  [AWAITING_CSC]: 'text-[#a78bfa]',
-  'Fulfilled': 'text-success',
-  'Denied': 'text-danger',
+/** What the lead-time policy says about this date, under its field. Never blocks. */
+function LeadTime({ kind, date, today }: { kind: LeadTimeKind; date: string; today: string }) {
+  const note = leadTimeNote(kind, date, today)
+  if (!note) return null
+  return <p aria-live="polite" className={`text-xs mt-1.5 ${LEAD_TONE[note.tone]}`}>{note.text}</p>
 }
 
 function getMinDate(days: number): string {
@@ -238,7 +141,11 @@ function getMinDate(days: number): string {
 export default function RequestPage() {
   const router = useRouter()
   const { isAdmin, adminRole } = useIdentity()
-  const [type, setType] = useState<Tab>('One-Time Room')
+  const [tab, setTab] = useState<Tab>('room')
+  // Book a Room asks for a one-time room unless the weekly link was followed.
+  const [weekly, setWeekly] = useState(false)
+  const type: RequestType = tab === 'table' ? 'Tabling' : weekly ? 'Weekly Room' : 'One-Time Room'
+  const [today] = useState(() => todayInAppZone())
   // The open call for programs and the bodies this user leads, if any.
   const [callState, setCallState] = useState<CallState>({ call: null, bodies: [] })
   const showCallTab = !!callState.call && callState.bodies.length > 0
@@ -253,10 +160,6 @@ export default function RequestPage() {
   const [error, setError] = useState('')
   const [minDaysRoom, setMinDaysRoom] = useState(0)
   const [minDaysTabling, setMinDaysTabling] = useState(0)
-  const [showMyRequests, setShowMyRequests] = useState(false)
-  const [myRequests, setMyRequests] = useState<MyRequest[]>([])
-  const [requestsLoading, setRequestsLoading] = useState(false)
-  const [expandedRequestId, setExpandedRequestId] = useState<string | null>(null)
 
   const [scopeValue, setScopeValue] = useState<BookingScopeValue>({
     scope: 'single',
@@ -308,7 +211,8 @@ export default function RequestPage() {
       // for that room on that day. The time is still the requester's to set.
       const prefill = readRequestRoomPrefill(window.location.search)
       if (prefill) {
-        setType('One-Time Room')
+        setTab('room')
+        setWeekly(false)
         setOneTimeSessions([{
           ...emptyOneTimeSession(),
           session_date: prefill.date,
@@ -326,18 +230,10 @@ export default function RequestPage() {
       setCallState(data)
       if (data.call && data.bodies.length > 0 &&
           new URLSearchParams(window.location.search).get('type') === 'programs') {
-        setType(CALL_TAB)
+        setTab('programs')
       }
     })
   }, [])
-
-  const fetchMyRequests = async () => {
-    setRequestsLoading(true)
-    const res = await fetch('/api/me/requests')
-    const data = await res.json()
-    setMyRequests(data.requests || [])
-    setRequestsLoading(false)
-  }
 
   const updateSession = (index: number, field: keyof TablingSession, value: string) => {
     setSessions(prev => prev.map((s, i) => i === index ? { ...s, [field]: value } : s))
@@ -511,220 +407,70 @@ export default function RequestPage() {
   if (submitted) return (
     <div className="max-w-xl">
       <h1 className="text-2xl font-bold text-fg mb-2">Request Submitted</h1>
-      <p className="text-fg-2 text-sm mb-6">Your request has been submitted. Please allow up to 48 hours for an update from the Operational Affairs team.</p>
-      <button
-        onClick={resetForm}
-        className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors"
-      >
-        Submit Another Request
-      </button>
+      <p className="text-fg-2 text-sm mb-6">Operational Affairs usually replies within 48 hours. You can follow it under My requests.</p>
+      <div className="flex flex-wrap gap-3">
+        <button
+          onClick={resetForm}
+          className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors"
+        >
+          Submit Another Request
+        </button>
+        <button
+          onClick={() => { resetForm(); setTab('mine') }}
+          className="px-4 py-2 border border-line bg-card hover:bg-card-hover text-fg text-sm rounded-lg font-medium transition-colors"
+        >
+          See My requests
+        </button>
+      </div>
     </div>
   )
 
+  const tabs: Tab[] = ['room', 'table', ...(showCallTab ? ['programs' as const] : []), 'mine']
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-bold text-fg">Request a Booking</h1>
 
-    <div className="flex gap-8 items-start">
-      {/* Form — left column */}
-      <div className="flex-1 space-y-6 min-w-0">
-      {/* Type selector -- horizontally scrollable so the toggle stays reachable on narrow
-          screens instead of overflowing off-screen (issue #24), matching the Administrator
-          tab bar's established pattern. */}
-      <div className="flex gap-1 border-b border-line overflow-x-auto overflow-y-hidden">
-        {([...(['One-Time Room', 'Weekly Room', 'Tabling'] as Tab[]), ...(showCallTab ? [CALL_TAB] : [])] as Tab[]).map(t => (
+      {/* Horizontally scrollable so every tab stays reachable on a phone (issue #24). */}
+      <div role="tablist" className="flex gap-1 border-b border-line overflow-x-auto overflow-y-hidden">
+        {tabs.map(t => (
           <button
             key={t}
-            onClick={() => setType(t)}
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => { setTab(t); setError('') }}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 ${
-              type === t
-                ? 'border-brand text-fg font-semibold'
-                : 'border-transparent text-fg-2 hover:text-fg'
-            }`}
+              tab === t ? 'border-brand text-fg font-semibold' : 'border-transparent text-fg-2 hover:text-fg'
+            } ${t === 'mine' ? 'ml-auto' : ''}`}
           >
-            {t === 'One-Time Room' ? 'One-Time/Multiple Room' : t}
+            {TAB_LABELS[t]}
           </button>
         ))}
-        {type !== CALL_TAB && (
-        <label className="ml-auto flex items-center gap-2.5 cursor-pointer pb-2 pl-3 select-none flex-shrink-0">
-          <span className={`text-sm font-medium whitespace-nowrap transition-colors ${showMyRequests ? 'text-fg' : 'text-fg-2'}`}>
-            Viewing Previous Requests
-          </span>
-          <button
-            role="switch"
-            aria-checked={showMyRequests}
-            onClick={() => {
-              const next = !showMyRequests
-              setShowMyRequests(next)
-              if (next && myRequests.length === 0) fetchMyRequests()
-            }}
-            className={`relative inline-flex h-5 w-9 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-              showMyRequests ? 'bg-brand' : 'bg-line'
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ${
-                showMyRequests ? 'translate-x-4' : 'translate-x-0'
-              }`}
-            />
-          </button>
-        </label>
-        )}
       </div>
 
-      {type === CALL_TAB ? (
-        <CallForProgramsForm state={callState} onSubmitted={() => fetchCall().then(data => { if (data) setCallState(data) })} />
-      ) : showMyRequests ? (
-        <div className="space-y-3">
-          {requestsLoading ? (
-            [0, 1, 2].map(i => (
-              <div key={i} className="rounded-xl border border-line bg-card animate-pulse p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <Skeleton className="h-4 w-40" />
-                  <Skeleton className="h-4 w-16" />
-                </div>
-                <Skeleton className="h-3 w-28" />
-                <Skeleton className="h-3 w-36" />
-              </div>
-            ))
-          ) : myRequests.filter(r => r.type === type).length === 0 ? (
-            <p className="text-fg-3 text-sm">No {type === 'One-Time Room' ? 'One-Time/Multiple Room' : type} requests submitted yet.</p>
-          ) : (
-            <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
-              {myRequests.filter(r => r.type === type).map(req => {
-                const isExpanded = expandedRequestId === req.id
-                const firstDetail = req.room_request_details?.[0]
-                const firstSession = req.tabling_request_sessions?.[0]
-                const dateLabel = firstDetail
-                  ? formatDate(firstDetail.start_date)
-                  : firstSession
-                  ? formatDate(firstSession.session_date)
-                  : null
-
-                return (
-                  <div key={req.id}>
-                    <div
-                      onClick={() => setExpandedRequestId(isExpanded ? null : req.id)}
-                      className="flex items-center gap-4 px-5 py-3.5 hover:bg-card-hover transition-colors cursor-pointer"
-                    >
-                      <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${requestStatusBarColors[req.status] || 'bg-line'}`} />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-fg truncate">{req.purpose}</p>
-                        <p className="text-sm text-fg-3">
-                          <ScopeLabel
-                            row={req}
-                            linkedBodies={(req.room_request_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))}
-                          />
-                          {dateLabel ? ` · ${dateLabel}` : ''}
-                        </p>
-                      </div>
-                      <span className="hidden md:inline text-xs text-fg-3 flex-shrink-0">
-                        {req.type === 'One-Time Room' ? 'One-Time/Multiple Room' : req.type}
-                      </span>
-                      <span className={`text-xs font-semibold flex-shrink-0 ${requestStatusTextColors[req.status] || 'text-fg-2'}`}>
-                        {req.status}
-                      </span>
-                    </div>
-
-                    {isExpanded && (
-                      <div className="bg-surface rounded-b-xl px-5 py-4 space-y-2 border-t border-line">
-                        {/* Where an open request is waiting -- with SGA or with CSC (issue #128). */}
-                        {isOpenRequestStatus(req.status) && (
-                          <div>
-                            <span className="text-xs font-medium text-fg-2">Status</span>
-                            <p className="text-sm text-fg">{OPEN_STATUS_DESCRIPTIONS[req.status]}</p>
-                          </div>
-                        )}
-                        <div>
-                          <span className="text-xs font-medium text-fg-2">Body</span>
-                          <p className="text-sm text-fg">
-                            <ScopeLabel
-                              row={req}
-                              linkedBodies={(req.room_request_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))}
-                            />
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-xs font-medium text-fg-2">Type</span>
-                          <p className="text-sm text-fg">{req.type === 'One-Time Room' ? 'One-Time/Multiple Room' : req.type}</p>
-                        </div>
-                        {req.type !== 'Tabling' && req.capacity != null && (
-                          <div>
-                            <span className="text-xs font-medium text-fg-2">Expected Attendance</span>
-                            <p className="text-sm text-fg">
-                              {req.capacity} {req.capacity === 1 ? 'person' : 'people'}
-                            </p>
-                          </div>
-                        )}
-                        <div>
-                          <span className="text-xs font-medium text-fg-2">Submitted</span>
-                          <p className="text-sm text-fg">
-                            {new Date(req.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                          </p>
-                        </div>
-
-                        {req.room_request_details && req.room_request_details.length > 0 && (
-                          <div>
-                            <span className="text-xs font-medium text-fg-2">Sessions</span>
-                            <div className="mt-1 space-y-0.5">
-                              {req.room_request_details.map((d, i) => (
-                                <p key={i} className="text-sm text-fg">
-                                  {d.room_name ? `${d.room_name} · ` : ''}
-                                  {d.end_date && d.end_date !== d.start_date
-                                    ? `${formatDate(d.start_date)} – ${formatDate(d.end_date)}`
-                                    : formatDate(d.start_date)
-                                  }
-                                  {' · '}{formatTime(d.start_time)} – {formatTime(d.end_time)}
-                                </p>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {req.tabling_request_sessions && req.tabling_request_sessions.length > 0 && (
-                          <div>
-                            <span className="text-xs font-medium text-fg-2">Sessions</span>
-                            <div className="mt-1 space-y-0.5">
-                              {/* Location and table count are omitted rather than
-                                  shown blank when they were never asked for --
-                                  a Slack request, or one predating issue #164. */}
-                              {req.tabling_request_sessions.map((s, i) => (
-                                <p key={i} className="text-sm text-fg">
-                                  {s.location && <span>{s.location} · </span>}
-                                  {formatDate(s.session_date)} · {formatTime(s.start_time)} – {formatTime(s.end_time)}
-                                  {s.tables != null && (
-                                    <span className="text-fg-2"> · {s.tables} {s.tables === 1 ? 'table' : 'tables'}</span>
-                                  )}
-                                </p>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {req.status === 'Fulfilled' && req.notes && (
-                          <div>
-                            <span className="text-xs font-medium text-fg-2">Admin Notes</span>
-                            <p className="text-sm text-fg">{req.notes}</p>
-                          </div>
-                        )}
-
-                        {req.status === 'Denied' && req.user_alerts?.[0]?.denial_reason && (
-                          <div>
-                            <span className="text-xs font-medium text-fg-2">Denial Reason</span>
-                            <p className="text-sm text-fg">{req.user_alerts[0].denial_reason}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
+      {tab === 'programs' ? (
+        <div className="space-y-4">
+          <p className="text-sm text-fg-2 leading-relaxed">
+            Operational Affairs books every body&apos;s weekly room for the semester at once. Tell us whether yours should stay as it was or move, so it can be requested with the rest.
+          </p>
+          <CallForProgramsForm state={callState} onSubmitted={() => fetchCall().then(data => { if (data) setCallState(data) })} />
         </div>
+      ) : tab === 'mine' ? (
+        <MyRequests />
       ) : (
         <>
-          {/* Common fields */}
+          <PolicyNote type={type} />
+
+          {tab === 'room' && (
+            <p className="text-sm text-fg-2 -mt-2">
+              {weekly ? (
+                <>Requesting a weekly room for the semester. <button type="button" onClick={() => { setWeekly(false); setError('') }} className="underline underline-offset-2 hover:text-fg">Back to a one-time room</button></>
+              ) : (
+                <>Need the same room every week? <button type="button" onClick={() => { setWeekly(true); setError('') }} className="underline underline-offset-2 hover:text-fg">Request a weekly room</button></>
+              )}
+            </p>
+          )}
+
           <div className="space-y-3">
             {bodiesLoading ? (
               <div>
@@ -822,15 +568,16 @@ export default function RequestPage() {
                     <div>
                       <label className={labelCls}>Date *</label>
                       <DateField value={s.session_date} min={minDaysRoom > 0 ? getMinDate(minDaysRoom) : undefined} onChange={v => updateOneTimeSession(i, 'session_date', v)} />
+                      <LeadTime kind="room" date={s.session_date} today={today} />
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 min-w-0">
                         <label className={labelCls}>Start Time *</label>
-                        <TimePicker value={s.start_time} onChange={v => updateOneTimeSession(i, 'start_time', v)} />
+                        <TimeField value={s.start_time} onChange={v => updateOneTimeSession(i, 'start_time', v)} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <label className={labelCls}>End Time *</label>
-                        <TimePicker value={s.end_time} onChange={v => updateOneTimeSession(i, 'end_time', v)} />
+                        <TimeField value={s.end_time} onChange={v => updateOneTimeSession(i, 'end_time', v)} />
                       </div>
                     </div>
                   </div>
@@ -845,10 +592,11 @@ export default function RequestPage() {
                   <label className={labelCls}>Preferred Room</label>
                   <input type="text" placeholder="Optional" value={form.room_name} onChange={e => setForm({ ...form, room_name: e.target.value })} className={inputCls} />
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1 min-w-0">
                     <label className={labelCls}>Start Date *</label>
                     <DateField value={form.start_date} min={minDaysRoom > 0 ? getMinDate(minDaysRoom) : undefined} onChange={v => setForm({ ...form, start_date: v })} />
+                    <LeadTime kind="room" date={form.start_date} today={today} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <label className={labelCls}>End Date *</label>
@@ -861,12 +609,12 @@ export default function RequestPage() {
                     {/* Half hours only: a weekly slot is scheduled against a grid
                         of them, so an in-between start cannot be granted as asked
                         (issue #163). The end time keeps the finer steps. */}
-                    <TimePicker interval={30} value={form.start_time} onChange={v => setForm({ ...form, start_time: v })} />
+                    <TimeField interval={30} value={form.start_time} onChange={v => setForm({ ...form, start_time: v })} />
                     <p className="text-xs text-fg-3 mt-1">Weekly bookings start on the hour or the half hour.</p>
                   </div>
                   <div className="flex-1 min-w-0">
                     <label className={labelCls}>End Time *</label>
-                    <TimePicker value={form.end_time} onChange={v => setForm({ ...form, end_time: v })} />
+                    <TimeField value={form.end_time} onChange={v => setForm({ ...form, end_time: v })} />
                   </div>
                 </div>
               </>
@@ -917,6 +665,7 @@ export default function RequestPage() {
                     <div>
                       <label className={labelCls}>Date *</label>
                       <DateField value={s.session_date} min={minDaysTabling > 0 ? getMinDate(minDaysTabling) : undefined} onChange={v => updateSession(i, 'session_date', v)} />
+                      <LeadTime kind="tabling" date={s.session_date} today={today} />
                     </div>
 
                     <div>
@@ -935,11 +684,11 @@ export default function RequestPage() {
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 min-w-0">
                         <label className={labelCls}>Start Time *</label>
-                        <TimePicker value={s.start_time} onChange={v => updateSession(i, 'start_time', v)} />
+                        <TimeField value={s.start_time} onChange={v => updateSession(i, 'start_time', v)} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <label className={labelCls}>End Time *</label>
-                        <TimePicker value={s.end_time} onChange={v => updateSession(i, 'end_time', v)} />
+                        <TimeField value={s.end_time} onChange={v => updateSession(i, 'end_time', v)} />
                       </div>
                     </div>
                   </div>
@@ -970,13 +719,6 @@ export default function RequestPage() {
           </button>
         </>
       )}
-      </div>
-
-      {/* Guidelines — right column, hidden on small screens */}
-      <div className="hidden lg:block w-72 flex-shrink-0 space-y-4 pt-1 ml-auto">
-        <GuidelinesPanel type={type} />
-      </div>
-    </div>
 
       {pickerFor !== null && oneTimeSessions[pickerFor] && (
         <RoomPicker
