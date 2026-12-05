@@ -10,16 +10,19 @@
  * enforced separately (min_days_advance_room / _tabling).
  *
  * The numbers are Operational Affairs' own:
- *   Rooms    guaranteed with 10 days' notice; two weeks asked for; often
- *            findable with 3.
+ *   Rooms    nothing is formally guaranteed, but three weeks' notice gets a
+ *            room in practice; under that Ops can often still find one, and
+ *            under 3 days rarely.
  *   Tables   honored with two weeks' notice; priority with three.
+ *
+ * The old "guaranteed from 10 days, book two weeks ahead" wording dated from
+ * when backup rooms were found a different way, and is gone.
  */
 
 export type LeadTimeTone = 'ok' | 'caution' | 'warn'
 export type LeadTimeKind = 'room' | 'tabling'
 
-export const ROOM_GUARANTEE_DAYS = 10
-export const ROOM_ASK_DAYS = 14
+export const ROOM_RELIABLE_DAYS = 21
 export const ROOM_LIKELY_DAYS = 3
 export const TABLING_HONOR_DAYS = 14
 export const TABLING_PRIORITY_DAYS = 21
@@ -37,6 +40,12 @@ function away(days: number): string {
   return `That's ${days} days away.`
 }
 
+/** Shown under an empty date field, so the policy is there before a date is. */
+export const LEAD_TIME_HINT: Record<LeadTimeKind, string> = {
+  room: "Three weeks' notice gets a room in practice. Shorter notice can still work.",
+  tabling: "Two weeks' notice for a table to be honored; three weeks for priority.",
+}
+
 export function leadTimeNote(
   kind: LeadTimeKind,
   date: string,
@@ -50,13 +59,10 @@ export function leadTimeNote(
     if (days < ROOM_LIKELY_DAYS) {
       return { tone: 'warn', text: `${away(days)} With under ${ROOM_LIKELY_DAYS} days' notice, Ops usually can't find a room, but you can still ask.` }
     }
-    if (days < ROOM_GUARANTEE_DAYS) {
-      return { tone: 'caution', text: `${away(days)} Ops can't guarantee rooms under ${ROOM_GUARANTEE_DAYS} days, but can often find one with ${ROOM_LIKELY_DAYS} days' notice.` }
+    if (days < ROOM_RELIABLE_DAYS) {
+      return { tone: 'caution', text: `${away(days)} Rooms aren't guaranteed under three weeks' notice, but Ops can often find one.` }
     }
-    if (days < ROOM_ASK_DAYS) {
-      return { tone: 'ok', text: `${away(days)} Rooms are guaranteed from ${ROOM_GUARANTEE_DAYS} days out, though Ops asks for two weeks.` }
-    }
-    return { tone: 'ok', text: `${away(days)} Plenty of notice.` }
+    return { tone: 'ok', text: `${away(days)} Three weeks or more, so you should get a room.` }
   }
 
   if (days < TABLING_HONOR_DAYS) {

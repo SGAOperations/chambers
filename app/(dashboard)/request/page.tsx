@@ -8,7 +8,7 @@ import DateField from '@/app/_components/date-field'
 import { Skeleton } from '@/app/_components/skeleton'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import type { Division } from '@/lib/booking-scope'
-import { leadTimeNote, type LeadTimeKind } from '@/lib/request-lead-time'
+import { LEAD_TIME_HINT, leadTimeNote, type LeadTimeKind } from '@/lib/request-lead-time'
 import { todayInAppZone } from '@/lib/app-zone'
 import { WEEKLY_START_TIME_ERROR, invalidWeeklyStartTime } from '@/lib/request-times'
 import { LOCATION_REQUIRED_ERROR, MAX_LOCATION, MAX_TABLES, TABLES_ERROR, invalidTableCount } from '@/lib/tabling-request'
@@ -98,37 +98,20 @@ const emptyOneTimeSession = (): OneTimeSession => ({
 
 const OPS_EMAIL = 'sgaOperations@northeastern.edu'
 
-/**
- * The lead-time policy, at the top of the form where everyone sees it rather
- * than in a sidebar phones never showed (issue #307). The line under each date
- * field says what the policy means for the date picked.
- */
-function PolicyNote({ type }: { type: RequestType }) {
-  const body = type === 'Tabling'
-    ? <>Ask <strong className="text-fg font-semibold">two weeks</strong> ahead for a table to be honored, and three weeks ahead for priority.</>
-    : type === 'Weekly Room'
-      ? <>A weekly room holds the same slot all semester. Only use this if the Comptroller or the VP of Operational Affairs asked you to.</>
-      : <>Ops asks for <strong className="text-fg font-semibold">two weeks&apos;</strong> notice. Rooms are guaranteed from 10 days out, and often findable with 3.</>
-  return (
-    <div className={`rounded-xl border px-4 py-3 text-sm leading-relaxed ${type === 'Weekly Room' ? 'border-warning/40 bg-warning/10 text-fg-2' : 'border-line bg-surface text-fg-2'}`}>
-      <p>{body}</p>
-      <p className="text-xs text-fg-3 mt-1">
-        Questions? <a href={`mailto:${OPS_EMAIL}`} className="underline underline-offset-2 hover:text-fg">{OPS_EMAIL}</a>
-      </p>
-    </div>
-  )
-}
-
 const LEAD_TONE = {
   ok: 'text-fg-3',
   caution: 'text-warning',
   warn: 'text-caution',
 } as const
 
-/** What the lead-time policy says about this date, under its field. Never blocks. */
+/**
+ * The lead-time policy, under the date it applies to (issue #307): a standing
+ * hint until a date is picked, then what the policy means for that date.
+ * Never blocks.
+ */
 function LeadTime({ kind, date, today }: { kind: LeadTimeKind; date: string; today: string }) {
   const note = leadTimeNote(kind, date, today)
-  if (!note) return null
+  if (!note) return <p className="text-xs mt-1.5 text-fg-3">{LEAD_TIME_HINT[kind]}</p>
   return <p aria-live="polite" className={`text-xs mt-1.5 ${LEAD_TONE[note.tone]}`}>{note.text}</p>
 }
 
@@ -459,12 +442,10 @@ export default function RequestPage() {
         <MyRequests />
       ) : (
         <>
-          <PolicyNote type={type} />
-
           {tab === 'room' && (
-            <p className="text-sm text-fg-2 -mt-2">
+            <p className="text-sm text-fg-2">
               {weekly ? (
-                <>Requesting a weekly room for the semester. <button type="button" onClick={() => { setWeekly(false); setError('') }} className="underline underline-offset-2 hover:text-fg">Back to a one-time room</button></>
+                <>Requesting a weekly room for the semester. Only use this if the Comptroller or the VP of Operational Affairs asked you to. <button type="button" onClick={() => { setWeekly(false); setError('') }} className="underline underline-offset-2 hover:text-fg">Back to a one-time room</button></>
               ) : (
                 <>Need the same room every week? <button type="button" onClick={() => { setWeekly(true); setError('') }} className="underline underline-offset-2 hover:text-fg">Request a weekly room</button></>
               )}
@@ -717,6 +698,9 @@ export default function RequestPage() {
           >
             {submitting ? 'Submitting...' : 'Submit Request'}
           </button>
+          <p className="text-xs text-fg-3">
+            Questions? <a href={`mailto:${OPS_EMAIL}`} className="underline underline-offset-2 hover:text-fg">{OPS_EMAIL}</a>
+          </p>
         </>
       )}
 

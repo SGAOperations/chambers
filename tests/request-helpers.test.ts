@@ -15,9 +15,9 @@ describe('leadTimeNote', () => {
   it('reads the room policy against the date', () => {
     expect(at('2026-12-04')?.tone).toBe('warn')
     expect(at('2026-12-06')).toMatchObject({ tone: 'warn', text: expect.stringMatching(/^That's tomorrow\./) })
-    expect(at('2026-12-10')).toEqual({ tone: 'caution', text: "That's 5 days away. Ops can't guarantee rooms under 10 days, but can often find one with 3 days' notice." })
-    expect(at('2026-12-15')?.tone).toBe('ok')
-    expect(at('2026-12-19')).toEqual({ tone: 'ok', text: "That's 14 days away. Plenty of notice." })
+    expect(at('2026-12-10')).toEqual({ tone: 'caution', text: "That's 5 days away. Rooms aren't guaranteed under three weeks' notice, but Ops can often find one." })
+    expect(at('2026-12-25')?.tone).toBe('caution')
+    expect(at('2026-12-26')).toEqual({ tone: 'ok', text: "That's 21 days away. Three weeks or more, so you should get a room." })
   })
 
   it('reads the tabling policy against the date', () => {
