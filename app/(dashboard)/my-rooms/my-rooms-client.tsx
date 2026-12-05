@@ -29,16 +29,16 @@ function MyRoomsSkeleton() {
     <div className="space-y-10">
       <section>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold text-[#f0f6ff]">My Upcoming Spaces</h2>
+          <h2 className="text-xl font-bold text-fg">My Upcoming Spaces</h2>
           <div className="flex gap-2">
             {[0, 1, 2].map(i => (
-              <Skeleton key={i} className="h-8 w-24 animate-pulse border border-[#1e5080]" />
+              <Skeleton key={i} className="h-8 w-24 animate-pulse border border-line" />
             ))}
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[0, 1, 2].map(i => (
-            <div key={i} className="rounded-xl p-5 border border-[#1e5080] bg-[#184073] animate-pulse">
+            <div key={i} className="rounded-xl p-5 border border-line bg-card animate-pulse">
               <div className="flex items-center justify-between mb-2">
                 <Skeleton className="h-2.5 w-24" />
                 <Skeleton className="h-2.5 w-16" />
@@ -53,10 +53,10 @@ function MyRoomsSkeleton() {
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-[#f0f6ff] mb-5">All Bookings</h2>
+        <h2 className="text-xl font-bold text-fg mb-5">All Bookings</h2>
         <div className="space-y-2">
           <Skeleton className="h-3.5 w-36 animate-pulse" />
-          <div className="divide-y divide-[#1e5080] border border-[#1e5080] rounded-xl overflow-hidden bg-[#184073] animate-pulse">
+          <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card animate-pulse">
             {[0, 1, 2, 3].map(i => (
               <div key={i} className="flex items-center gap-4 px-5 py-3.5">
                 <Skeleton className="w-1.5 h-8 rounded-full flex-shrink-0" />
@@ -174,7 +174,7 @@ export default function MyRoomsClient({
       <section>
         <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold text-[#f0f6ff]">My Upcoming Spaces</h2>
+            <h2 className="text-xl font-bold text-fg">My Upcoming Spaces</h2>
             <NotificationBell />
           </div>
           <div className="flex gap-2">
@@ -185,7 +185,7 @@ export default function MyRoomsClient({
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${
                   filter === d
                     ? 'bg-white/20 text-white border-white/30'
-                    : 'border-[#1e5080] text-[#93b8d8] hover:border-[#6a96bb] bg-[#184073]'
+                    : 'border-line text-fg-2 hover:border-fg-3 bg-card'
                 }`}
               >
                 Next {d} Day{d > 1 ? 's' : ''}
@@ -195,7 +195,7 @@ export default function MyRoomsClient({
         </div>
 
         {filteredUpcoming.length === 0 ? (
-          <p className="text-[#6a96bb] text-sm">No upcoming spaces in this range.</p>
+          <p className="text-fg-3 text-sm">No upcoming spaces in this range.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredUpcoming.map(b => {
@@ -218,11 +218,11 @@ export default function MyRoomsClient({
                     }
                   }}
                   aria-label={`${bookingTitle(b)}, ${formatDate(b.date)}`}
-                  className={`rounded-xl p-5 shadow-sm border cursor-pointer transition hover:ring-2 hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${statusCardClasses[b.status] || 'bg-[#184073] border-[#1e5080]'}`}
+                  className={`rounded-xl p-5 shadow-sm border cursor-pointer transition hover:ring-2 hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${statusCardClasses[b.status] || 'bg-card border-line'}`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-[#6a96bb]">{b.type === 'One-Time Room' ? 'One-Time/Multiple Room' : b.type}</span>
-                    <span className={`text-xs font-semibold ${statusTextClasses[b.status] || 'text-[#93b8d8]'}`}>{b.status}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-fg-3">{b.type === 'One-Time Room' ? 'One-Time/Multiple Room' : b.type}</span>
+                    <span className={`text-xs font-semibold ${statusTextClasses[b.status] || 'text-fg-2'}`}>{b.status}</span>
                   </div>
 
                   {/*
@@ -235,7 +235,7 @@ export default function MyRoomsClient({
                     card is the same height it was (issue #78).
                   */}
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-semibold text-[#f0f6ff] truncate min-w-0" title={bookingTitle(b)}>{bookingTitle(b)}</p>
+                    <p className="font-semibold text-fg truncate min-w-0" title={bookingTitle(b)}>{bookingTitle(b)}</p>
 
                     {/*
                       Was the whole card: every Senate booking was an anchor to
@@ -261,17 +261,17 @@ export default function MyRoomsClient({
                         onClick={e => e.stopPropagation()}
                         onKeyDown={e => e.stopPropagation()}
                         aria-label="Go to SenatePortal (opens in a new tab)"
-                        className="flex-shrink-0 whitespace-nowrap text-sm font-semibold text-[#93b8d8] underline underline-offset-2 hover:text-[#f0f6ff] transition-colors"
+                        className="flex-shrink-0 whitespace-nowrap text-sm font-semibold text-fg-2 underline underline-offset-2 hover:text-fg transition-colors"
                       >
                         Go to SenatePortal
                       </a>
                     )}
                   </div>
-                  <p className="text-sm text-[#93b8d8] mt-0.5 truncate" title={`${b.scopeLabel} · ${b.location}`}>
+                  <p className="text-sm text-fg-2 mt-0.5 truncate" title={`${b.scopeLabel} · ${b.location}`}>
                     {b.scopeLabel} <span className="text-[#4a7ba7]">·</span> {b.location}
                   </p>
                   <div className="flex items-center justify-between gap-2 mt-1">
-                    <p className="text-sm text-[#6a96bb]">{formatDate(b.date)}</p>
+                    <p className="text-sm text-fg-3">{formatDate(b.date)}</p>
                     {b.senateType && (
                       <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${senateTypeBadgeColors[b.senateType] || DEFAULT_SENATE_BADGE}`}>{b.senateType}</span>
                     )}
@@ -288,10 +288,10 @@ export default function MyRoomsClient({
                     every card in the grid has the same shape.
                   */}
                   <dl className="mt-0.5 text-sm grid grid-cols-[auto_1fr] gap-x-2">
-                    <dt className="text-[#6a96bb]">Start Time</dt>
-                    <dd className="text-[#93b8d8]">{formatTime(b.meetingTime)}</dd>
-                    <dt className="text-[#6a96bb]">Reserved</dt>
-                    <dd className="text-[#93b8d8]">{formatTime(b.startTime)} – {formatTime(b.endTime)}</dd>
+                    <dt className="text-fg-3">Start Time</dt>
+                    <dd className="text-fg-2">{formatTime(b.meetingTime)}</dd>
+                    <dt className="text-fg-3">Reserved</dt>
+                    <dd className="text-fg-2">{formatTime(b.startTime)} – {formatTime(b.endTime)}</dd>
                   </dl>
                 </div>
               )
@@ -309,11 +309,11 @@ export default function MyRoomsClient({
             still want to know what the statuses mean (issue #228).
           */}
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-xl font-bold text-[#f0f6ff]">All Bookings</h2>
+            <h2 className="text-xl font-bold text-fg">All Bookings</h2>
             <button
               type="button"
               onClick={() => setGlossaryOpen(true)}
-              className="text-sm text-[#93b8d8] underline underline-offset-2 hover:text-[#f0f6ff] transition-colors"
+              className="text-sm text-fg-2 underline underline-offset-2 hover:text-fg transition-colors"
             >
               What do these statuses mean?
             </button>
@@ -326,7 +326,7 @@ export default function MyRoomsClient({
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all capitalize ${
                   viewMode === mode
                     ? 'bg-white/20 text-white border-white/30'
-                    : 'border-[#1e5080] text-[#93b8d8] hover:border-[#6a96bb] bg-[#184073]'
+                    : 'border-line text-fg-2 hover:border-fg-3 bg-card'
                 }`}
               >
                 {mode}
@@ -336,7 +336,7 @@ export default function MyRoomsClient({
         </div>
 
         {all.length === 0 ? (
-          <p className="text-[#6a96bb] text-sm">No bookings found.</p>
+          <p className="text-fg-3 text-sm">No bookings found.</p>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -345,12 +345,12 @@ export default function MyRoomsClient({
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search by room, purpose, or body…"
-                className="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-[#0e2f4f] border border-[#1e5080] text-sm text-[#f0f6ff] placeholder:text-[#4a6b8a] focus:outline-none focus:border-[#4285f4]"
+                className="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-field border border-line text-sm text-fg placeholder:text-[#4a6b8a] focus:outline-none focus:border-focus"
               />
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg bg-[#0e2f4f] border border-[#1e5080] text-sm text-[#f0f6ff] focus:outline-none focus:border-[#4285f4]"
+                className="px-3 py-2 rounded-lg bg-field border border-line text-sm text-fg focus:outline-none focus:border-focus"
               >
                 {statusOptions.map(s => (
                   <option key={s} value={s}>{s === 'All' ? 'All Statuses' : s}</option>
@@ -359,7 +359,7 @@ export default function MyRoomsClient({
               {filtersActive && (
                 <button
                   onClick={() => { setSearch(''); setStatusFilter('All') }}
-                  className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium"
+                  className="text-xs text-brand hover:text-brand-hover font-medium"
                 >
                   Clear filters
                 </button>
@@ -367,7 +367,7 @@ export default function MyRoomsClient({
             </div>
 
             {visibleAll.length === 0 ? (
-              <p className="text-[#6a96bb] text-sm">No bookings match your filters.</p>
+              <p className="text-fg-3 text-sm">No bookings match your filters.</p>
             ) : viewMode === 'calendar' ? (
               <CalendarView bookings={visibleAll} onSelect={setDetailBooking} today={today} />
             ) : (() => {
@@ -393,24 +393,24 @@ export default function MyRoomsClient({
                 <div className="space-y-6">
                   {groups.map(group => (
                     <div key={group.bodyId} className="space-y-2">
-                      <h3 className="text-sm font-semibold text-[#93b8d8] uppercase tracking-wider">
+                      <h3 className="text-sm font-semibold text-fg-2 uppercase tracking-wider">
                         {group.bodyName}
                         {group.isLeadership && (
-                          <span className="ml-1 text-[#c8102e] normal-case tracking-normal"> (Leadership)</span>
+                          <span className="ml-1 text-brand normal-case tracking-normal"> (Leadership)</span>
                         )}
                       </h3>
-                      <div className="divide-y divide-[#1e5080] border border-[#1e5080] rounded-xl overflow-hidden bg-[#184073]">
+                      <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
                         {group.bookings.map(b => (
-                          <div key={b.id} onClick={() => setDetailBooking(b)} className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#1a4d8a] transition-colors cursor-pointer">
-                            <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${statusBarClasses[b.status] || 'bg-[#1e5080]'}`} />
+                          <div key={b.id} onClick={() => setDetailBooking(b)} className="flex items-center gap-4 px-5 py-3.5 hover:bg-card-hover transition-colors cursor-pointer">
+                            <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${statusBarClasses[b.status] || 'bg-line'}`} />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 min-w-0">
-                                <p className="font-semibold text-[#f0f6ff] truncate">{bookingTitle(b)}</p>
+                                <p className="font-semibold text-fg truncate">{bookingTitle(b)}</p>
                                 {b.senateType && (
                                   <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${senateTypeBadgeColors[b.senateType] || DEFAULT_SENATE_BADGE}`}>{b.senateType}</span>
                                 )}
                               </div>
-                              <p className="text-sm text-[#6a96bb]">
+                              <p className="text-sm text-fg-3">
                                 {b.location} · {formatDate(b.date)} ·{' '}
                                 {meetingTimeMatchesStart(b.meetingTime, b.startTime) ? (
                                   <>{formatTime(b.startTime)} – {formatTime(b.endTime)}</>
@@ -420,8 +420,8 @@ export default function MyRoomsClient({
                                 )}
                               </p>
                             </div>
-                            <span className="hidden md:inline text-xs text-[#6a96bb] flex-shrink-0">{b.type === 'One-Time Room' ? 'One-Time/Multiple Room' : b.type}</span>
-                            <span className={`hidden md:inline text-xs font-semibold flex-shrink-0 ${statusTextClasses[b.status] || 'text-[#93b8d8]'}`}>{b.status}</span>
+                            <span className="hidden md:inline text-xs text-fg-3 flex-shrink-0">{b.type === 'One-Time Room' ? 'One-Time/Multiple Room' : b.type}</span>
+                            <span className={`hidden md:inline text-xs font-semibold flex-shrink-0 ${statusTextClasses[b.status] || 'text-fg-2'}`}>{b.status}</span>
                           </div>
                         ))}
                       </div>

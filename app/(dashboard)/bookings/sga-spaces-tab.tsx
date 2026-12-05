@@ -8,14 +8,14 @@ import { getJsonArray } from '@/lib/fetch-json'
 
 function TableSkeleton({ cols }: { cols: number }) {
   return (
-    <div className="rounded-xl border border-[#1e5080] overflow-hidden animate-pulse">
-      <div className="border-b border-[#1e5080] px-4 py-3 flex gap-6">
+    <div className="rounded-xl border border-line overflow-hidden animate-pulse">
+      <div className="border-b border-line px-4 py-3 flex gap-6">
         {Array.from({ length: cols }, (_, i) => (
           <Skeleton key={i} className="h-3 w-20" />
         ))}
       </div>
       {[0, 1, 2].map(i => (
-        <div key={i} className="border-b border-[#1e5080]/50 last:border-0 px-4 py-3 flex gap-6">
+        <div key={i} className="border-b border-line/50 last:border-0 px-4 py-3 flex gap-6">
           <Skeleton className="h-3.5 w-16" />
           <Skeleton className="h-3.5 w-32" />
           <Skeleton className="h-3.5 w-28" />
@@ -157,8 +157,8 @@ function todayDateStr(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-const inputCls = "bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition w-full"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition w-full"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 export default function SGASpacesTab() {
   const [subTab, setSubTab] = useState<SubTab>('Bookings')
@@ -170,15 +170,15 @@ export default function SGASpacesTab() {
 
   return (
     <div className="space-y-5">
-      <div className="flex gap-1 border-b border-[#1e5080]">
+      <div className="flex gap-1 border-b border-line">
         {(['Bookings', 'Blackouts', 'Limit Overrides'] as SubTab[]).map(t => (
           <button
             key={t}
             onClick={() => setSubTab(t)}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               subTab === t
-                ? 'border-[#c8102e] text-[#f0f6ff] font-semibold'
-                : 'border-transparent text-[#93b8d8] hover:text-[#c8102e]'
+                ? 'border-brand text-fg font-semibold'
+                : 'border-transparent text-fg-2 hover:text-brand'
             }`}
           >
             {t}
@@ -271,7 +271,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-xs text-[#93b8d8]">{RANGE_DESCRIPTIONS[range]} Force-cancelling sends email to creator and all attendees.</p>
+        <p className="text-xs text-fg-2">{RANGE_DESCRIPTIONS[range]} Force-cancelling sends email to creator and all attendees.</p>
         <div className="flex gap-1 shrink-0">
           {(['week', 'month', 'semester', 'all'] as BookingRange[]).map(r => (
             <button
@@ -279,8 +279,8 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
               onClick={() => setRange(r)}
               className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
                 range === r
-                  ? 'bg-[#c8102e] text-white'
-                  : 'bg-[#0f2a4a] border border-[#1e5080] text-[#93b8d8] hover:text-[#f0f6ff] hover:border-[#93b8d8]'
+                  ? 'bg-brand text-white'
+                  : 'bg-surface border border-line text-fg-2 hover:text-fg hover:border-fg-2'
               }`}
             >
               {RANGE_LABELS[r]}
@@ -289,12 +289,12 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
         </div>
       </div>
       {bookings.length === 0 ? (
-        <div className="text-[#93b8d8] text-sm">No space bookings for this period.</div>
+        <div className="text-fg-2 text-sm">No space bookings for this period.</div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#1e5080]">
+        <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#1e5080] text-[#93b8d8] text-xs">
+              <tr className="border-b border-line text-fg-2 text-xs">
                 <th className="px-4 py-3 text-left font-medium">Space</th>
                 <th className="px-4 py-3 text-left font-medium">Title</th>
                 <th className="px-4 py-3 text-left font-medium">Creator</th>
@@ -306,21 +306,21 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
             </thead>
             <tbody>
               {bookings.map(b => (
-                <tr key={b.id} className="border-b border-[#1e5080]/50 last:border-0 hover:bg-white/5">
-                  <td className="px-4 py-3 text-[#f0f6ff]">{b.spaces?.name ?? '—'}</td>
-                  <td className="px-4 py-3 text-[#f0f6ff] font-medium">
+                <tr key={b.id} className="border-b border-line/50 last:border-0 hover:bg-white/5">
+                  <td className="px-4 py-3 text-fg">{b.spaces?.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-fg font-medium">
                     {b.title}
-                    {b.series_id && <span className="ml-1.5 text-xs font-normal text-[#93b8d8]">↻ Weekly</span>}
+                    {b.series_id && <span className="ml-1.5 text-xs font-normal text-fg-2">↻ Weekly</span>}
                   </td>
-                  <td className="px-4 py-3 text-[#93b8d8]">{b.creator_name ?? '—'}</td>
-                  <td className="px-4 py-3 text-[#93b8d8] whitespace-nowrap">{formatDateTime(b.start_time)}</td>
-                  <td className="px-4 py-3 text-[#93b8d8] whitespace-nowrap">{formatDateTime(b.end_time)}</td>
-                  <td className="px-4 py-3 text-[#93b8d8]">{(b.attendee_ids ?? []).length + (b.external_attendees ?? []).length + 1}</td>
+                  <td className="px-4 py-3 text-fg-2">{b.creator_name ?? '—'}</td>
+                  <td className="px-4 py-3 text-fg-2 whitespace-nowrap">{formatDateTime(b.start_time)}</td>
+                  <td className="px-4 py-3 text-fg-2 whitespace-nowrap">{formatDateTime(b.end_time)}</td>
+                  <td className="px-4 py-3 text-fg-2">{(b.attendee_ids ?? []).length + (b.external_attendees ?? []).length + 1}</td>
                   <td className="px-4 py-3">
                     <button
                       onClick={() => cancelBooking(b.id)}
                       disabled={cancellingId === b.id}
-                      className="text-xs text-[#c8102e] hover:text-[#f87171] disabled:opacity-50 font-medium transition-colors"
+                      className="text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors"
                     >
                       {cancellingId === b.id ? 'Cancelling…' : 'Force Cancel'}
                     </button>
@@ -328,7 +328,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
                       <button
                         onClick={() => cancelSeries(b.series_id!)}
                         disabled={cancellingSeriesId === b.series_id}
-                        className="block mt-1 text-xs text-[#c8102e] hover:text-[#f87171] disabled:opacity-50 font-medium transition-colors whitespace-nowrap"
+                        className="block mt-1 text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors whitespace-nowrap"
                       >
                         {cancellingSeriesId === b.series_id ? 'Cancelling…' : 'Force Cancel Series'}
                       </button>
@@ -476,8 +476,8 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
   return (
     <div className="space-y-6">
       {/* Create form */}
-      <form onSubmit={handleCreate} className="bg-[#0f2a4a] border border-[#1e5080] rounded-xl p-5 space-y-4">
-        <h3 className="text-sm font-semibold text-[#f0f6ff]">Create Blackout Window</h3>
+      <form onSubmit={handleCreate} className="bg-surface border border-line rounded-xl p-5 space-y-4">
+        <h3 className="text-sm font-semibold text-fg">Create Blackout Window</h3>
         <div>
           <label className={labelCls}>{onlySpace ? 'Space' : 'Space (leave blank for all spaces)'}</label>
           <select
@@ -510,13 +510,13 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
         </div>
 
         {formError && (
-          <div className="bg-[#c8102e]/10 border border-[#c8102e]/30 rounded-lg px-3 py-2 text-sm text-[#f87171]">{formError}</div>
+          <div className="bg-brand/10 border border-brand/30 rounded-lg px-3 py-2 text-sm text-danger">{formError}</div>
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="py-2.5 px-5 bg-[#c8102e] hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
+          className="py-2.5 px-5 bg-brand hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
         >
           {submitting ? 'Creating…' : 'Create Blackout'}
         </button>
@@ -524,16 +524,16 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
 
       {/* Existing blackouts */}
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-[#f0f6ff]">Active Blackouts</h3>
+        <h3 className="text-sm font-semibold text-fg">Active Blackouts</h3>
         {loading ? (
           <TableSkeleton cols={4} />
         ) : blackouts.length === 0 ? (
-          <div className="text-sm text-[#93b8d8]">No blackouts configured.</div>
+          <div className="text-sm text-fg-2">No blackouts configured.</div>
         ) : (
-          <div className="rounded-xl border border-[#1e5080] overflow-x-auto">
+          <div className="rounded-xl border border-line overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e5080] text-[#93b8d8] text-xs">
+                <tr className="border-b border-line text-fg-2 text-xs">
                   <th className="px-4 py-3 text-left font-medium">Space</th>
                   <th className="px-4 py-3 text-left font-medium">Start</th>
                   <th className="px-4 py-3 text-left font-medium">End</th>
@@ -542,24 +542,24 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
               </thead>
               <tbody>
                 {blackouts.map(bl => (
-                  <tr key={bl.id} className="border-b border-[#1e5080]/50 last:border-0 hover:bg-white/5">
-                    <td className="px-4 py-3 text-[#f0f6ff]">{bl.spaces?.name ?? 'All Spaces'}</td>
-                    <td className="px-4 py-3 text-[#93b8d8] whitespace-nowrap">{formatDateTime(bl.start_time)}</td>
-                    <td className="px-4 py-3 text-[#93b8d8] whitespace-nowrap">{formatDateTime(bl.end_time)}</td>
+                  <tr key={bl.id} className="border-b border-line/50 last:border-0 hover:bg-white/5">
+                    <td className="px-4 py-3 text-fg">{bl.spaces?.name ?? 'All Spaces'}</td>
+                    <td className="px-4 py-3 text-fg-2 whitespace-nowrap">{formatDateTime(bl.start_time)}</td>
+                    <td className="px-4 py-3 text-fg-2 whitespace-nowrap">{formatDateTime(bl.end_time)}</td>
                     <td className="px-4 py-3">
                       {/* Absent on an older response, which only an admin could get. */}
                       {bl.can_manage !== false && (
                       <div className="flex items-center gap-3">
                         <button
                           onClick={() => openEdit(bl)}
-                          className="text-xs text-[#93b8d8] hover:text-[#f0f6ff] font-medium transition-colors"
+                          className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => deleteBlackout(bl.id)}
                           disabled={deletingId === bl.id}
-                          className="text-xs text-[#c8102e] hover:text-[#f87171] disabled:opacity-50 font-medium transition-colors"
+                          className="text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors"
                         >
                           {deletingId === bl.id ? 'Deleting…' : 'Delete'}
                         </button>
@@ -577,10 +577,10 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
       {/* Edit blackout modal */}
       {editForm && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setEditForm(null)}>
-          <div className="bg-[#0a1628] border border-[#1e5080] rounded-xl shadow-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-5 border-b border-[#1e5080]">
-              <h3 className="text-base font-semibold text-[#f0f6ff]">Edit Blackout</h3>
-              <button onClick={() => setEditForm(null)} className="text-[#93b8d8] hover:text-[#f0f6ff] transition-colors">
+          <div className="bg-shell border border-line rounded-xl shadow-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-5 border-b border-line">
+              <h3 className="text-base font-semibold text-fg">Edit Blackout</h3>
+              <button onClick={() => setEditForm(null)} className="text-fg-2 hover:text-fg transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
@@ -611,11 +611,11 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
                 </div>
               </div>
               {editError && (
-                <div className="bg-[#c8102e]/10 border border-[#c8102e]/30 rounded-lg px-3 py-2 text-sm text-[#f87171]">{editError}</div>
+                <div className="bg-brand/10 border border-brand/30 rounded-lg px-3 py-2 text-sm text-danger">{editError}</div>
               )}
               <div className="flex gap-3 pt-1">
-                <button type="button" onClick={() => setEditForm(null)} className="flex-1 py-2.5 border border-[#1e5080] text-[#93b8d8] text-sm font-medium rounded-lg hover:text-[#f0f6ff] hover:border-[#93b8d8] transition-colors">Cancel</button>
-                <button type="submit" disabled={editSubmitting} className="flex-1 py-2.5 bg-[#c8102e] hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors">
+                <button type="button" onClick={() => setEditForm(null)} className="flex-1 py-2.5 border border-line text-fg-2 text-sm font-medium rounded-lg hover:text-fg hover:border-fg-2 transition-colors">Cancel</button>
+                <button type="submit" disabled={editSubmitting} className="flex-1 py-2.5 bg-brand hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors">
                   {editSubmitting ? 'Saving…' : 'Save Changes'}
                 </button>
               </div>
@@ -695,19 +695,19 @@ function AdminLimitOverridesPanel() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="bg-[#0f2a4a] border border-[#1e5080] rounded-xl p-5 space-y-4">
-        <h3 className="text-sm font-semibold text-[#f0f6ff]">Set Weekly Hour Override</h3>
-        <p className="text-xs text-[#93b8d8]">Default limit is 18 hrs/week Sun–Sat. Overrides replace that limit for the specified user.</p>
+      <form onSubmit={handleSubmit} className="bg-surface border border-line rounded-xl p-5 space-y-4">
+        <h3 className="text-sm font-semibold text-fg">Set Weekly Hour Override</h3>
+        <p className="text-xs text-fg-2">Default limit is 18 hrs/week Sun–Sat. Overrides replace that limit for the specified user.</p>
 
         <div>
           <label className={labelCls}>User</label>
           {selectedUser ? (
-            <div className="flex items-center justify-between bg-[#0a1628] border border-[#1e5080] rounded-lg px-3 py-2.5">
+            <div className="flex items-center justify-between bg-shell border border-line rounded-lg px-3 py-2.5">
               <div>
-                <div className="text-sm text-[#f0f6ff] font-medium">{selectedUser.full_name}</div>
-                <div className="text-xs text-[#93b8d8]">{selectedUser.email}</div>
+                <div className="text-sm text-fg font-medium">{selectedUser.full_name}</div>
+                <div className="text-xs text-fg-2">{selectedUser.email}</div>
               </div>
-              <button type="button" onClick={() => { setSelectedUser(null); setUserSearch('') }} className="text-[#93b8d8] hover:text-[#c8102e] transition-colors text-xs">Change</button>
+              <button type="button" onClick={() => { setSelectedUser(null); setUserSearch('') }} className="text-fg-2 hover:text-brand transition-colors text-xs">Change</button>
             </div>
           ) : (
             <div className="relative">
@@ -720,7 +720,7 @@ function AdminLimitOverridesPanel() {
                 autoComplete="off"
               />
               {userResults.length > 0 && (
-                <div className="absolute z-10 mt-1 w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg shadow-xl overflow-hidden">
+                <div className="absolute z-10 mt-1 w-full bg-surface border border-line rounded-lg shadow-xl overflow-hidden">
                   {userResults.map(u => (
                     <button
                       key={u.id}
@@ -728,8 +728,8 @@ function AdminLimitOverridesPanel() {
                       onClick={() => { setSelectedUser(u); setUserSearch(''); setUserResults([]) }}
                       className="w-full text-left px-3 py-2 hover:bg-white/10 transition-colors"
                     >
-                      <div className="text-sm text-[#f0f6ff] font-medium">{u.full_name}</div>
-                      <div className="text-xs text-[#93b8d8]">{u.email}</div>
+                      <div className="text-sm text-fg font-medium">{u.full_name}</div>
+                      <div className="text-xs text-fg-2">{u.email}</div>
                     </button>
                   ))}
                 </div>
@@ -753,29 +753,29 @@ function AdminLimitOverridesPanel() {
         </div>
 
         {formError && (
-          <div className="bg-[#c8102e]/10 border border-[#c8102e]/30 rounded-lg px-3 py-2 text-sm text-[#f87171]">{formError}</div>
+          <div className="bg-brand/10 border border-brand/30 rounded-lg px-3 py-2 text-sm text-danger">{formError}</div>
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="py-2.5 px-5 bg-[#c8102e] hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
+          className="py-2.5 px-5 bg-brand hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
         >
           {submitting ? 'Saving…' : 'Save Override'}
         </button>
       </form>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-[#f0f6ff]">Existing Overrides</h3>
+        <h3 className="text-sm font-semibold text-fg">Existing Overrides</h3>
         {loading ? (
           <TableSkeleton cols={4} />
         ) : overrides.length === 0 ? (
-          <div className="text-sm text-[#93b8d8]">No overrides set. All users are subject to the 18 hr/week default.</div>
+          <div className="text-sm text-fg-2">No overrides set. All users are subject to the 18 hr/week default.</div>
         ) : (
-          <div className="rounded-xl border border-[#1e5080] overflow-hidden">
+          <div className="rounded-xl border border-line overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e5080] text-[#93b8d8] text-xs">
+                <tr className="border-b border-line text-fg-2 text-xs">
                   <th className="px-4 py-3 text-left font-medium">User</th>
                   <th className="px-4 py-3 text-left font-medium">Email</th>
                   <th className="px-4 py-3 text-left font-medium">Weekly Limit</th>
@@ -784,15 +784,15 @@ function AdminLimitOverridesPanel() {
               </thead>
               <tbody>
                 {overrides.map(o => (
-                  <tr key={o.id} className="border-b border-[#1e5080]/50 last:border-0 hover:bg-white/5">
-                    <td className="px-4 py-3 text-[#f0f6ff] font-medium">{o.users?.full_name ?? '—'}</td>
-                    <td className="px-4 py-3 text-[#93b8d8]">{o.users?.email ?? '—'}</td>
-                    <td className="px-4 py-3 text-[#f0f6ff]">{o.weekly_hours_limit} hrs</td>
+                  <tr key={o.id} className="border-b border-line/50 last:border-0 hover:bg-white/5">
+                    <td className="px-4 py-3 text-fg font-medium">{o.users?.full_name ?? '—'}</td>
+                    <td className="px-4 py-3 text-fg-2">{o.users?.email ?? '—'}</td>
+                    <td className="px-4 py-3 text-fg">{o.weekly_hours_limit} hrs</td>
                     <td className="px-4 py-3">
                       <button
                         onClick={() => deleteOverride(o.id)}
                         disabled={deletingId === o.id}
-                        className="text-xs text-[#c8102e] hover:text-[#f87171] disabled:opacity-50 font-medium transition-colors"
+                        className="text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors"
                       >
                         {deletingId === o.id ? 'Removing…' : 'Remove'}
                       </button>

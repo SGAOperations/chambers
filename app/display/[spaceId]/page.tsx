@@ -252,24 +252,24 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
 
   if (accessDenied) {
     return (
-      <div className={`h-screen w-screen flex items-center justify-center bg-[#0a1628] ${spaceGrotesk.className}`}>
-        <p className="text-[#f87171] text-2xl font-semibold">Access denied</p>
+      <div className={`h-screen w-screen flex items-center justify-center bg-shell ${spaceGrotesk.className}`}>
+        <p className="text-danger text-2xl font-semibold">Access denied</p>
       </div>
     )
   }
 
   if (loading) {
     return (
-      <div className={`h-screen w-screen flex items-center justify-center bg-[#0a1628] ${spaceGrotesk.className}`}>
-        <p className="text-[#93b8d8] text-xl">Loading...</p>
+      <div className={`h-screen w-screen flex items-center justify-center bg-shell ${spaceGrotesk.className}`}>
+        <p className="text-fg-2 text-xl">Loading...</p>
       </div>
     )
   }
 
   if (notFound) {
     return (
-      <div className={`h-screen w-screen flex items-center justify-center bg-[#0a1628] ${spaceGrotesk.className}`}>
-        <p className="text-[#93b8d8] text-xl">Space not found</p>
+      <div className={`h-screen w-screen flex items-center justify-center bg-shell ${spaceGrotesk.className}`}>
+        <p className="text-fg-2 text-xl">Space not found</p>
       </div>
     )
   }
@@ -283,10 +283,10 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
         <div className="w-1/2 flex flex-col px-12 py-10">
           {/* Space name + capacity + clock */}
           <div>
-            <p className="text-2xl font-semibold text-[#93b8d8]">{space?.name}</p>
-            <p className="text-sm text-[#6a96bb]">Capacity: {space?.capacity}</p>
-            <p className="text-6xl font-bold text-[#f0f6ff] tabular-nums mt-6">{formatClock(now)}</p>
-            <p className="text-sm text-[#93b8d8] mt-1">{formatDate(now)}</p>
+            <p className="text-2xl font-semibold text-fg-2">{space?.name}</p>
+            <p className="text-sm text-fg-3">Capacity: {space?.capacity}</p>
+            <p className="text-6xl font-bold text-fg tabular-nums mt-6">{formatClock(now)}</p>
+            <p className="text-sm text-fg-2 mt-1">{formatDate(now)}</p>
           </div>
 
           {/* Horizontal timeline block — fills remaining height */}
@@ -309,7 +309,7 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
               return (
                 <div
                   key={b.id}
-                  className="absolute top-0 h-full bg-[#c8102e]/70 rounded-sm"
+                  className="absolute top-0 h-full bg-brand/70 rounded-sm"
                   style={{ left: `${startPct}%`, width: `${widthPct}%` }}
                 />
               )
@@ -343,7 +343,7 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
               {HOUR_LABELS.map(({ label, hour }) => (
                 <span
                   key={hour}
-                  className="absolute text-xs text-[#6a96bb] -translate-x-1/2"
+                  className="absolute text-xs text-fg-3 -translate-x-1/2"
                   style={{ left: `${toBarPercent(hour * 60)}%` }}
                 >
                   {label}
@@ -359,26 +359,26 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
           <div className="flex-shrink-0">
             {isBlackedOut ? (
               <>
-                <p className="text-5xl font-bold text-[#f87171]">Unavailable</p>
-                <p className="text-sm text-[#93b8d8] mt-1">
+                <p className="text-5xl font-bold text-danger">Unavailable</p>
+                <p className="text-sm text-fg-2 mt-1">
                   {(() => { const { start, end } = blackoutMins(activeBlackout!); return `${formatMins(start)} – ${formatMins(end)}` })()}
                 </p>
               </>
             ) : isOccupied ? (
               <>
-                <p className="text-5xl font-bold text-[#f87171]">Reserved</p>
-                <p className="text-xl text-[#f0f6ff] mt-1">{currentBooking!.title}</p>
-                <p className="text-sm text-[#93b8d8]">
+                <p className="text-5xl font-bold text-danger">Reserved</p>
+                <p className="text-xl text-fg mt-1">{currentBooking!.title}</p>
+                <p className="text-sm text-fg-2">
                   {formatTimeRange(currentBooking!.start_time, currentBooking!.end_time)}
                 </p>
               </>
             ) : (
               <>
-                <p className="text-5xl font-bold text-[#4ade80]">Available</p>
+                <p className="text-5xl font-bold text-success">Available</p>
                 {nextUnavailableMins !== null ? (
-                  <p className="text-xl text-[#93b8d8] mt-1">until {formatMins(nextUnavailableMins)}</p>
+                  <p className="text-xl text-fg-2 mt-1">until {formatMins(nextUnavailableMins)}</p>
                 ) : (
-                  <p className="text-xl text-[#93b8d8] mt-1">for the rest of the day</p>
+                  <p className="text-xl text-fg-2 mt-1">for the rest of the day</p>
                 )}
               </>
             )}
@@ -389,10 +389,10 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
             {!isBlackedOut && isOccupied && (
               <>
                 {currentBooking!.creator_name && (
-                  <p className="text-sm text-[#93b8d8]">{currentBooking!.creator_name}</p>
+                  <p className="text-sm text-fg-2">{currentBooking!.creator_name}</p>
                 )}
                 {(currentBooking!.attendee_names?.length ?? 0) > 0 && (
-                  <p className="text-sm text-[#6a96bb] mt-1">
+                  <p className="text-sm text-fg-3 mt-1">
                     {currentBooking!.attendee_names?.join(', ')}
                   </p>
                 )}
@@ -400,16 +400,16 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
             )}
             {nextBooking && (
               <div className={!isBlackedOut && isOccupied ? 'mt-6 border-t border-white/10 pt-6' : ''}>
-                <p className="text-xs font-medium text-[#6a96bb] uppercase tracking-widest">Next:</p>
-                <p className="text-lg text-[#93b8d8]">{nextBooking.title}</p>
-                <p className="text-sm text-[#6a96bb]">
+                <p className="text-xs font-medium text-fg-3 uppercase tracking-widest">Next:</p>
+                <p className="text-lg text-fg-2">{nextBooking.title}</p>
+                <p className="text-sm text-fg-3">
                   {formatTimeRange(nextBooking.start_time, nextBooking.end_time)}
                 </p>
                 {nextBooking.creator_name && (
-                  <p className="text-sm text-[#6a96bb] mt-3">{nextBooking.creator_name}</p>
+                  <p className="text-sm text-fg-3 mt-3">{nextBooking.creator_name}</p>
                 )}
                 {(nextBooking.attendee_names?.length ?? 0) > 0 && (
-                  <p className="text-sm text-[#6a96bb]/70 mt-1">
+                  <p className="text-sm text-fg-3/70 mt-1">
                     {nextBooking.attendee_names?.join(', ')}
                   </p>
                 )}
@@ -417,16 +417,16 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
             )}
             {upcomingBookings.length > 0 && (
               <div className="mt-6 border-t border-white/10 pt-6">
-                <p className="text-xs font-medium text-[#6a96bb] uppercase tracking-widest">Upcoming:</p>
+                <p className="text-xs font-medium text-fg-3 uppercase tracking-widest">Upcoming:</p>
                 {upcomingBookings.map((b) => (
                   <div key={b.id} className="mt-4">
-                    <p className="text-lg text-[#93b8d8]">{b.title}</p>
-                    <p className="text-sm text-[#6a96bb]">{formatTimeRange(b.start_time, b.end_time)}</p>
+                    <p className="text-lg text-fg-2">{b.title}</p>
+                    <p className="text-sm text-fg-3">{formatTimeRange(b.start_time, b.end_time)}</p>
                     {b.creator_name && (
-                      <p className="text-sm text-[#6a96bb] mt-1">{b.creator_name}</p>
+                      <p className="text-sm text-fg-3 mt-1">{b.creator_name}</p>
                     )}
                     {(b.attendee_names?.length ?? 0) > 0 && (
-                      <p className="text-sm text-[#6a96bb]/70">{b.attendee_names?.join(', ')}</p>
+                      <p className="text-sm text-fg-3/70">{b.attendee_names?.join(', ')}</p>
                     )}
                   </div>
                 ))}
@@ -438,8 +438,8 @@ function DisplayContent({ spaceId }: { spaceId: string }) {
 
       {/* Footer strip */}
       <div className="h-8 flex items-center justify-between px-12 border-t border-white/10 flex-shrink-0">
-        <span className="text-xs text-[#6a96bb]">Chambers · Northeastern SGA</span>
-        <span className="text-xs text-[#6a96bb]">chambers.northeasternsga.com</span>
+        <span className="text-xs text-fg-3">Chambers · Northeastern SGA</span>
+        <span className="text-xs text-fg-3">chambers.northeasternsga.com</span>
       </div>
     </div>
   )
@@ -450,8 +450,8 @@ export default function DisplayPage({ params }: { params: Promise<{ spaceId: str
   return (
     <Suspense
       fallback={
-        <div className={`h-screen w-screen flex items-center justify-center bg-[#0a1628] ${spaceGrotesk.className}`}>
-          <p className="text-[#93b8d8] text-xl">Loading...</p>
+        <div className={`h-screen w-screen flex items-center justify-center bg-shell ${spaceGrotesk.className}`}>
+          <p className="text-fg-2 text-xl">Loading...</p>
         </div>
       }
     >

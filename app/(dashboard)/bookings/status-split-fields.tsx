@@ -121,9 +121,9 @@ export default function StatusSplitFields({ value, onChange, inherited, labelCls
         </div>
       </div>
       {shown && (
-        <p className="text-xs text-[#93b8d8]">
+        <p className="text-xs text-fg-2">
           Members see{' '}
-          <span className={`font-semibold px-2 py-0.5 rounded-full ${statusPillClasses[shown] ?? 'bg-[#0f2a4a] text-[#93b8d8]'}`}>
+          <span className={`font-semibold px-2 py-0.5 rounded-full ${statusPillClasses[shown] ?? 'bg-surface text-fg-2'}`}>
             {shown}
           </span>
         </p>

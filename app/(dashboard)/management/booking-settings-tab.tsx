@@ -33,8 +33,8 @@ function BookingSettingsTabSkeleton() {
   )
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 // Pending-action thresholds (issue #38). Display fallbacks only -- the server's
 // DEFAULT_PA_SETTINGS in lib/pending-actions.ts is authoritative; keep in sync.
@@ -330,7 +330,7 @@ export default function BookingSettingsTab() {
     <div className="max-w-md space-y-8">
       {/* Advance Notice Requirements */}
       <div>
-        <h2 className="text-sm font-semibold text-[#f0f6ff] mb-4">Advance Notice Requirements</h2>
+        <h2 className="text-sm font-semibold text-fg mb-4">Advance Notice Requirements</h2>
         <div className="space-y-4">
           <div>
             <label className={labelCls}>Minimum Days Advance Notice — Room</label>
@@ -364,13 +364,13 @@ export default function BookingSettingsTab() {
           </div>
         </div>
 
-        {error && <p className="text-[#c8102e] text-sm mt-3">{error}</p>}
+        {error && <p className="text-brand text-sm mt-3">{error}</p>}
         {success && <p className="text-green-400 text-sm mt-3">Settings saved.</p>}
 
         <button
           onClick={handleSave}
           disabled={saving}
-          className="mt-4 px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="mt-4 px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Save'}
         </button>
@@ -378,8 +378,8 @@ export default function BookingSettingsTab() {
 
       {/* Pending Action Thresholds (issue #38) */}
       <div>
-        <h2 className="text-sm font-semibold text-[#f0f6ff] mb-1">Pending Action Thresholds</h2>
-        <p className="text-xs text-[#6a96bb] mb-4">
+        <h2 className="text-sm font-semibold text-fg mb-1">Pending Action Thresholds</h2>
+        <p className="text-xs text-fg-3 mb-4">
           How close to a deadline a pending action turns yellow (warning) then red (danger).
           Values are whole days out from the relevant date. Danger persists once the range is entered.
         </p>
@@ -403,7 +403,7 @@ export default function BookingSettingsTab() {
               <label className={labelCls}>{label} — danger range (days out)</label>
               <div className="flex items-center gap-2">
                 <input type="number" min={0} value={pa[startKey]} onChange={setPaField(startKey)} className={inputCls} />
-                <span className="text-xs text-[#6a96bb]">to</span>
+                <span className="text-xs text-fg-3">to</span>
                 <input type="number" min={0} value={pa[endKey]} onChange={setPaField(endKey)} className={inputCls} />
               </div>
             </div>
@@ -411,13 +411,13 @@ export default function BookingSettingsTab() {
         </div>
 
         {paMsg && (
-          <p className={`text-sm mt-3 ${paMsg.ok ? 'text-green-400' : 'text-[#c8102e]'}`}>{paMsg.text}</p>
+          <p className={`text-sm mt-3 ${paMsg.ok ? 'text-green-400' : 'text-brand'}`}>{paMsg.text}</p>
         )}
 
         <button
           onClick={handlePaSave}
           disabled={paSaving}
-          className="mt-4 px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="mt-4 px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {paSaving ? 'Saving...' : 'Save'}
         </button>
@@ -425,8 +425,8 @@ export default function BookingSettingsTab() {
 
       {/* Sunday weekly-room cancellation reminder */}
       <div>
-        <h2 className="text-sm font-semibold text-[#f0f6ff] mb-1">Weekly Cancellation Reminder</h2>
-        <p className="text-xs text-[#6a96bb] mb-4">
+        <h2 className="text-sm font-semibold text-fg mb-1">Weekly Cancellation Reminder</h2>
+        <p className="text-xs text-fg-3 mb-4">
           Every Sunday at noon, SGAssist reminds this Slack channel to cancel any weekly rooms that won&apos;t be used
           in the coming week. It only posts when the active semester has weekly rooms reserved for that week. Use the
           channel ID, not its name (in Slack, open the channel&apos;s details; the ID is at the bottom). The bot has
@@ -442,13 +442,13 @@ export default function BookingSettingsTab() {
         />
 
         {reminderMsg && (
-          <p className={`text-sm mt-3 ${reminderMsg.ok ? 'text-green-400' : 'text-[#c8102e]'}`}>{reminderMsg.text}</p>
+          <p className={`text-sm mt-3 ${reminderMsg.ok ? 'text-green-400' : 'text-brand'}`}>{reminderMsg.text}</p>
         )}
 
         <button
           onClick={handleReminderSave}
           disabled={reminderSaving}
-          className="mt-4 px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="mt-4 px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {reminderSaving ? 'Saving...' : 'Save'}
         </button>
@@ -459,37 +459,37 @@ export default function BookingSettingsTab() {
 
       {/* Semester Management */}
       <div>
-        <h2 className="text-sm font-semibold text-[#f0f6ff] mb-4">Semester Management</h2>
+        <h2 className="text-sm font-semibold text-fg mb-4">Semester Management</h2>
 
         {semesterLoading ? (
-          <p className="text-[#93b8d8] text-sm">Loading semesters...</p>
+          <p className="text-fg-2 text-sm">Loading semesters...</p>
         ) : (
           <div className="space-y-2 mb-4">
             {semesters.length === 0 && (
-              <p className="text-[#6a96bb] text-sm">No semesters yet.</p>
+              <p className="text-fg-3 text-sm">No semesters yet.</p>
             )}
             {semesters.map(sem => (
-              <div key={sem.id} className="border border-[#1e5080] rounded-lg px-3 py-2.5 bg-[#0f2a4a] space-y-2">
+              <div key={sem.id} className="border border-line rounded-lg px-3 py-2.5 bg-surface space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-sm text-[#f0f6ff]">{sem.name}</span>
+                  <span className="text-sm text-fg">{sem.name}</span>
                   {sem.is_active ? (
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#0f3d20] text-[#4ade80]">Active</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success">Active</span>
                   ) : (
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#1e3a5f] text-[#6a96bb]">Inactive</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-info-bg text-fg-3">Inactive</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => { setPendingActivateId(sem.id); setActivateError(''); setShowActivateModal(true) }}
-                    className="text-xs text-[#93b8d8] hover:text-[#f0f6ff] font-medium transition-colors"
+                    className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
                   >
                     Activate
                   </button>
                   {isVP && (
                     <button
                       onClick={() => { setPendingDeleteId(sem.id); setDeleteError(''); setShowDeleteModal(true) }}
-                      className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                      className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                     >
                       Delete
                     </button>
@@ -497,30 +497,30 @@ export default function BookingSettingsTab() {
                 </div>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <label htmlFor={`sem-end-${sem.id}`} className="text-xs text-[#93b8d8]">Ends</label>
+                <label htmlFor={`sem-end-${sem.id}`} className="text-xs text-fg-2">Ends</label>
                 <input
                   id={`sem-end-${sem.id}`}
                   type="date"
                   value={sem.end_date ?? ''}
                   onChange={e => saveEndDate(sem.id, e.target.value || null)}
-                  className="bg-[#0a1628] border border-[#1e5080] rounded-md px-2 py-1 text-xs text-[#f0f6ff] [color-scheme:dark] focus:outline-none focus:border-[#c8102e]"
+                  className="bg-shell border border-line rounded-md px-2 py-1 text-xs text-fg [color-scheme:dark] focus:outline-none focus:border-brand"
                 />
-                <label htmlFor={`sem-term-${sem.id}`} className="text-xs text-[#93b8d8] ml-2">Term</label>
+                <label htmlFor={`sem-term-${sem.id}`} className="text-xs text-fg-2 ml-2">Term</label>
                 <select
                   id={`sem-term-${sem.id}`}
                   value={sem.term ?? ''}
                   onChange={e => saveTerm(sem.id, e.target.value || null)}
-                  className="bg-[#0a1628] border border-[#1e5080] rounded-md px-2 py-1 text-xs text-[#f0f6ff] focus:outline-none focus:border-[#c8102e]"
+                  className="bg-shell border border-line rounded-md px-2 py-1 text-xs text-fg focus:outline-none focus:border-brand"
                 >
                   <option value="">—</option>
                   {SEMESTER_TERMS.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
                 {sem.is_active && !sem.end_date && (
-                  <span className="text-xs text-[#fbbf24]">Weekly SGA Space bookings are off until this is set.</span>
+                  <span className="text-xs text-warning">Weekly SGA Space bookings are off until this is set.</span>
                 )}
               </div>
               {endDateError?.id === sem.id && (
-                <p className="text-xs text-[#f87171]">{endDateError.text}</p>
+                <p className="text-xs text-danger">{endDateError.text}</p>
               )}
               </div>
             ))}
@@ -540,37 +540,37 @@ export default function BookingSettingsTab() {
           <button
             onClick={handleCreateSemester}
             disabled={creatingState === 'saving' || !newSemesterName.trim()}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             {creatingState === 'saving' ? 'Creating...' : 'Create'}
           </button>
         </div>
-        {createError && <p className="text-[#c8102e] text-xs mt-1.5">{createError}</p>}
+        {createError && <p className="text-brand text-xs mt-1.5">{createError}</p>}
       </div>
 
       {/* Activate Modal */}
       {showActivateModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-[#184073] rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
+          <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[#f0f6ff]">Change Active Semester</h2>
-              <button onClick={() => { setShowActivateModal(false); setPendingActivateId(null) }} className="text-[#6a96bb] hover:text-[#f0f6ff] text-lg leading-none transition-colors">✕</button>
+              <h2 className="text-xl font-bold text-fg">Change Active Semester</h2>
+              <button onClick={() => { setShowActivateModal(false); setPendingActivateId(null) }} className="text-fg-3 hover:text-fg text-lg leading-none transition-colors">✕</button>
             </div>
-            <p className="text-sm text-[#f0f6ff] leading-relaxed">
+            <p className="text-sm text-fg leading-relaxed">
               WARNING: You are about to change the active semester. New bookings will be created under the new semester name and previous bookings will be archived. Only make this change with permission from the Vice President of Operational Affairs.
             </p>
-            {activateError && <p className="text-[#c8102e] text-sm">{activateError}</p>}
+            {activateError && <p className="text-brand text-sm">{activateError}</p>}
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => { setShowActivateModal(false); setPendingActivateId(null) }}
-                className="px-4 py-2 text-sm text-[#93b8d8] hover:text-[#f0f6ff] font-medium transition-colors"
+                className="px-4 py-2 text-sm text-fg-2 hover:text-fg font-medium transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleActivateConfirm}
                 disabled={activating}
-                className="px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {activating ? 'Activating...' : 'Confirm'}
               </button>
@@ -582,7 +582,7 @@ export default function BookingSettingsTab() {
       {/* Delete Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-[#2d0810] border border-[#c8102e]/40 rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
+          <div className="bg-[#2d0810] border border-brand/40 rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-[#ff6b6b]">Delete Semester</h2>
               <button onClick={() => { setShowDeleteModal(false); setPendingDeleteId(null); setDeletePermissionChecked(false) }} className="text-[#ff6b6b]/60 hover:text-[#ff6b6b] text-lg leading-none transition-colors">✕</button>
@@ -598,7 +598,7 @@ export default function BookingSettingsTab() {
                   onChange={e => setDeletePermissionChecked(e.target.checked)}
                   className="sr-only"
                 />
-                <div className={`h-4 w-4 rounded border-2 border-[#c8102e] transition-colors flex items-center justify-center ${deletePermissionChecked ? 'bg-[#c8102e]' : 'bg-transparent'}`}>
+                <div className={`h-4 w-4 rounded border-2 border-brand transition-colors flex items-center justify-center ${deletePermissionChecked ? 'bg-brand' : 'bg-transparent'}`}>
                   {deletePermissionChecked && (
                     <svg className="h-2.5 w-2.5 text-white" viewBox="0 0 10 8" fill="none">
                       <path d="M1 4l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -626,7 +626,7 @@ export default function BookingSettingsTab() {
               <button
                 onClick={handleDeleteConfirm}
                 disabled={deleting || !deletePermissionChecked}
-                className="px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>

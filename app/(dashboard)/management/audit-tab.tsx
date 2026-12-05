@@ -122,21 +122,21 @@ function AdminRoleBadge({ role }: { role: string | null | undefined }) {
   }
   if (role === 'Comptroller') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f87171] text-[#450a0a]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger text-[#450a0a]">
         Comptroller
       </span>
     )
   }
   if (role === 'Vice President of Operational Affairs') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#22d3ee] text-[#0c4a6e]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-event text-[#0c4a6e]">
         Vice President
       </span>
     )
   }
   if (role === 'Information Manager') {
     return (
-      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#fbbf24] text-[#451a03]">
+      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warning text-[#451a03]">
         Info Manager
       </span>
     )
@@ -144,7 +144,7 @@ function AdminRoleBadge({ role }: { role: string | null | undefined }) {
   return null
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
 
 export default function AuditTab() {
   const [bookings, setBookings] = useState<BookingOption[]>([])
@@ -216,7 +216,7 @@ export default function AuditTab() {
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-xs font-medium text-[#93b8d8] mb-1">Select Booking</label>
+        <label className="block text-xs font-medium text-fg-2 mb-1">Select Booking</label>
         <select
           value={selectedId ?? ''}
           onChange={e => setSelectedId(e.target.value || null)}
@@ -230,13 +230,13 @@ export default function AuditTab() {
       </div>
 
       {!selectedId && (
-        <p className="text-[#6a96bb] text-sm">Select a booking to view its audit log.</p>
+        <p className="text-fg-3 text-sm">Select a booking to view its audit log.</p>
       )}
 
       {selectedId && loadingLogs && (
         <div className="space-y-2">
           {[0, 1, 2].map(i => (
-            <div key={i} className="border border-[#1e5080] rounded-xl px-5 py-4 bg-[#184073] flex items-center justify-between animate-pulse">
+            <div key={i} className="border border-line rounded-xl px-5 py-4 bg-card flex items-center justify-between animate-pulse">
               <div className="space-y-1.5">
                 <Skeleton className="h-4 w-36" />
                 <Skeleton className="h-3 w-24" />
@@ -251,7 +251,7 @@ export default function AuditTab() {
       )}
 
       {selectedId && !loadingLogs && logs.length === 0 && (
-        <p className="text-[#6a96bb] text-sm">
+        <p className="text-fg-3 text-sm">
           No audit log entries for this booking.
         </p>
       )}
@@ -261,21 +261,21 @@ export default function AuditTab() {
           {groupEntries(logs).map(group => (
             <div
               key={group.key}
-              className="border border-[#1e5080] rounded-xl bg-[#184073] overflow-hidden"
+              className="border border-line rounded-xl bg-card overflow-hidden"
             >
-              <div className="px-5 py-3 flex items-center justify-between gap-3 flex-wrap border-b border-[#1e5080]">
+              <div className="px-5 py-3 flex items-center justify-between gap-3 flex-wrap border-b border-line">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-semibold text-[#f0f6ff]">{group.users?.full_name ?? 'Unknown'}</p>
-                  <p className="text-xs text-[#93b8d8]">{formatTimestamp(group.created_at)}</p>
+                  <p className="text-sm font-semibold text-fg">{group.users?.full_name ?? 'Unknown'}</p>
+                  <p className="text-xs text-fg-2">{formatTimestamp(group.created_at)}</p>
                 </div>
                 <AdminRoleBadge role={groupRole(group)} />
               </div>
 
-              <ul className="divide-y divide-[#1e5080]">
+              <ul className="divide-y divide-line">
                 {group.entries.map(entry => (
                   <li key={entry.id} className="px-5 py-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <p className="text-sm text-[#f0f6ff]">
+                      <p className="text-sm text-fg">
                         {/*
                           Every entry leads with the booking's purpose. The tab is
                           already scoped to one booking, so this repeats -- that is
@@ -284,7 +284,7 @@ export default function AuditTab() {
                         */}
                         {purpose && <span className="font-semibold">{purpose}{' · '}</span>}
                         <span className="font-medium">{targetLabel(entry)}</span>
-                        <span className="text-[#93b8d8]">
+                        <span className="text-fg-2">
                           {' · '}
                           {entry.action ? ACTION_LABELS[entry.action] : 'Status set'}
                         </span>
@@ -299,7 +299,7 @@ export default function AuditTab() {
                             })}
                           />
                         ) : entry.new_status ? (
-                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[entry.new_status] ?? 'bg-[#0f2a4a] text-[#93b8d8]'}`}>
+                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusPillClasses[entry.new_status] ?? 'bg-surface text-fg-2'}`}>
                             {entry.new_status}
                           </span>
                         ) : null}
@@ -310,10 +310,10 @@ export default function AuditTab() {
                       <dl className="text-xs grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
                         {entry.changes.map((c, i) => (
                           <div key={i} className="contents">
-                            <dt className="text-[#93b8d8]">{c.label}</dt>
-                            <dd className="text-[#f0f6ff] min-w-0 break-words">
-                              <span className="text-[#6a96bb] line-through">{c.from}</span>
-                              <span className="text-[#6a96bb]"> → </span>
+                            <dt className="text-fg-2">{c.label}</dt>
+                            <dd className="text-fg min-w-0 break-words">
+                              <span className="text-fg-3 line-through">{c.from}</span>
+                              <span className="text-fg-3"> → </span>
                               {c.to}
                             </dd>
                           </div>
@@ -322,7 +322,7 @@ export default function AuditTab() {
                     )}
 
                     {entry.action === 'updated' && entry.changes?.length === 0 && (
-                      <p className="text-xs text-[#6a96bb]">Saved with no changes.</p>
+                      <p className="text-xs text-fg-3">Saved with no changes.</p>
                     )}
 
                     {/*
@@ -332,7 +332,7 @@ export default function AuditTab() {
                       specific as the entries around them.
                     */}
                     {!entry.target && (
-                      <p className="text-xs text-[#6a96bb]">
+                      <p className="text-xs text-fg-3">
                         Recorded before per-session detail: this is one status for the booking as a whole.
                       </p>
                     )}

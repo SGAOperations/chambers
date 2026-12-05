@@ -10,7 +10,7 @@ interface FormTemplate {
 }
 
 const inputCls =
-  'w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition'
+  'w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition'
 
 /** Longest lead time first, the order the Events tab lists forms in. */
 function sortTemplates(list: FormTemplate[]) {
@@ -154,19 +154,19 @@ export default function EventFormsSection() {
 
   return (
     <div>
-      <h2 className="text-sm font-semibold text-[#f0f6ff] mb-1">Saved Event Forms</h2>
-      <p className="text-xs text-[#6a96bb] mb-4">
+      <h2 className="text-sm font-semibold text-fg mb-1">Saved Event Forms</h2>
+      <p className="text-xs text-fg-3 mb-4">
         Extra tracking forms the Events tab offers when adding one to an event, so a deadline used
         over and over is picked rather than retyped. A deadline is whole days before the event.
         Changing one here only affects events that add it afterwards.
       </p>
 
       {loading ? (
-        <p className="text-[#93b8d8] text-sm">Loading saved forms...</p>
+        <p className="text-fg-2 text-sm">Loading saved forms...</p>
       ) : (
         <div className="space-y-2 mb-4">
           {templates.length === 0 && (
-            <p className="text-[#6a96bb] text-sm">No saved forms yet.</p>
+            <p className="text-fg-3 text-sm">No saved forms yet.</p>
           )}
           {templates.map(t => {
             const d = draftFor(t)
@@ -174,7 +174,7 @@ export default function EventFormsSection() {
             return (
               <div
                 key={t.id}
-                className="border border-[#1e5080] rounded-lg px-3 py-2.5 bg-[#0f2a4a] space-y-2"
+                className="border border-line rounded-lg px-3 py-2.5 bg-surface space-y-2"
               >
                 <input
                   type="text"
@@ -184,22 +184,22 @@ export default function EventFormsSection() {
                   className={inputCls}
                 />
                 <div className="flex items-center gap-2 flex-wrap">
-                  <label className="text-xs text-[#93b8d8]">Due</label>
+                  <label className="text-xs text-fg-2">Due</label>
                   <input
                     type="number"
                     min={0}
                     max={MAX_DUE_DAYS}
                     value={d.due_days}
                     onChange={e => editRow(t, { due_days: e.target.value })}
-                    className="w-24 bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
+                    className="w-24 bg-surface border border-line rounded-lg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
                   />
-                  <span className="text-xs text-[#93b8d8]">days before the event</span>
+                  <span className="text-xs text-fg-2">days before the event</span>
 
                   <div className="flex items-center gap-3 ml-auto">
                     <button
                       onClick={() => saveRow(t)}
                       disabled={!canSave || busyId === t.id}
-                      className="text-xs text-[#93b8d8] hover:text-[#f0f6ff] font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="text-xs text-fg-2 hover:text-fg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {busyId === t.id ? 'Saving...' : 'Save'}
                     </button>
@@ -210,13 +210,13 @@ export default function EventFormsSection() {
                         <button
                           onClick={() => deleteRow(t)}
                           disabled={busyId === t.id}
-                          className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors disabled:opacity-40"
+                          className="text-xs text-brand hover:text-brand-hover font-medium transition-colors disabled:opacity-40"
                         >
                           Confirm
                         </button>
                         <button
                           onClick={() => setConfirmingDelete(null)}
-                          className="text-xs text-[#6a96bb] hover:text-[#93b8d8] font-medium transition-colors"
+                          className="text-xs text-fg-3 hover:text-fg-2 font-medium transition-colors"
                         >
                           Cancel
                         </button>
@@ -224,7 +224,7 @@ export default function EventFormsSection() {
                     ) : (
                       <button
                         onClick={() => { setMsg(null); setConfirmingDelete(t.id) }}
-                        className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+                        className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
                       >
                         Delete
                       </button>
@@ -247,28 +247,28 @@ export default function EventFormsSection() {
           className={inputCls}
         />
         <div className="flex items-center gap-2 flex-wrap">
-          <label className="text-xs text-[#93b8d8]">Due</label>
+          <label className="text-xs text-fg-2">Due</label>
           <input
             type="number"
             min={0}
             max={MAX_DUE_DAYS}
             value={newDays}
             onChange={e => { setMsg(null); setNewDays(e.target.value) }}
-            className="w-24 bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
+            className="w-24 bg-surface border border-line rounded-lg px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
           />
-          <span className="text-xs text-[#93b8d8]">days before the event</span>
+          <span className="text-xs text-fg-2">days before the event</span>
         </div>
         <button
           onClick={addTemplate}
           disabled={adding || !newLabel.trim() || !validDays(newDays)}
-          className="px-5 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-5 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {adding ? 'Adding...' : 'Add saved form'}
         </button>
       </div>
 
       {msg && (
-        <p className={`text-sm mt-3 ${msg.ok ? 'text-green-400' : 'text-[#c8102e]'}`}>{msg.text}</p>
+        <p className={`text-sm mt-3 ${msg.ok ? 'text-green-400' : 'text-brand'}`}>{msg.text}</p>
       )}
     </div>
   )

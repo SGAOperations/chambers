@@ -69,8 +69,8 @@ interface EditWeeklyFormProps {
   onSuccess: () => void
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 function formatDate(date: string) {
   return new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
@@ -262,7 +262,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
             onChange={v => setForm({ ...form, meeting_time: v })}
           />
         </div>
-        <p className="text-xs text-[#6a96bb] mt-1">
+        <p className="text-xs text-fg-3 mt-1">
           When the meeting itself starts. Leave it on the start time unless the room is held early for setup.
         </p>
       </div>
@@ -282,7 +282,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
 
       {/* Occurrences */}
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-[#f0f6ff]">Occurrences</p>
+        <p className="text-sm font-semibold text-fg">Occurrences</p>
         {getWeeklyDates(form.start_date, form.end_date).map(date => {
           const occ = occurrences.find(o => o.occurrence_date === date)
           // `hidden != null` because false is an override, not an absence.
@@ -296,23 +296,23 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
             <div
               key={date}
               ref={date === initialExpandedOcc ? initialOccRef : undefined}
-              className="border border-[#1e5080] rounded-xl overflow-hidden"
+              className="border border-line rounded-xl overflow-hidden"
             >
               <div
-                className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-[#1a4d8a]"
+                className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-card-hover"
                 onClick={() => setExpandedOcc(isExpanded ? null : date)}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-[#f0f6ff]">{formatDate(date)}</span>
+                  <span className="text-sm text-fg">{formatDate(date)}</span>
                   {hasOverride && (
-                    <span className="text-xs bg-[#c8102e]/10 text-[#c8102e] px-2 py-0.5 rounded-full font-medium">Overridden</span>
+                    <span className="text-xs bg-brand/10 text-brand px-2 py-0.5 rounded-full font-medium">Overridden</span>
                   )}
                 </div>
                 <span className="text-slate-400 text-xs">{isExpanded ? '▲' : '▼'}</span>
               </div>
 
               {isExpanded && occ && (
-                <div className="px-4 pb-4 space-y-3 border-t border-[#1e5080] pt-3 bg-[#0f2a4a]">
+                <div className="px-4 pb-4 space-y-3 border-t border-line pt-3 bg-surface">
                   <div>
                     <label className={labelCls}>Room Override</label>
                     <input
@@ -431,9 +431,9 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                       type="checkbox"
                       checked={occ.is_event}
                       onChange={e => updateOccurrence(occ.id, 'is_event', e.target.checked)}
-                      className="accent-[#c8102e]"
+                      className="accent-brand"
                     />
-                    <span className="text-sm text-[#f0f6ff]">Mark this date as an Event</span>
+                    <span className="text-sm text-fg">Mark this date as an Event</span>
                   </label>
 
                   {isSenate && (
@@ -455,7 +455,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                   {hasOverride && (
                     <button
                       onClick={() => clearOverride(occ.id)}
-                      className="text-xs text-slate-400 hover:text-[#c8102e] transition-colors"
+                      className="text-xs text-slate-400 hover:text-brand transition-colors"
                     >
                       Clear all overrides for this date
                     </button>
@@ -467,19 +467,19 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
         })}
       </div>
 
-      {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+      {error && <p className="text-brand text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
         <button
           onClick={onClose}
-          className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+          className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
         >
           Cancel
         </button>

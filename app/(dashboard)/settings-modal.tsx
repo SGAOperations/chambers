@@ -36,7 +36,7 @@ interface SettingsModalProps {
 }
 
 const inputCls =
-  'w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition'
+  'w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition'
 
 export default function SettingsModal({ onClose, cachedSettings, onSettingsLoaded }: SettingsModalProps) {
   const [settings, setSettings] = useState<Settings | null>(cachedSettings ?? null)
@@ -144,15 +144,15 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-[#184073] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 space-y-6">
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#f0f6ff]">Settings</h2>
-          <button onClick={onClose} className="text-[#6a96bb] hover:text-[#f0f6ff] text-lg leading-none transition-colors">✕</button>
+          <h2 className="text-xl font-bold text-fg">Settings</h2>
+          <button onClick={onClose} className="text-fg-3 hover:text-fg text-lg leading-none transition-colors">✕</button>
         </div>
 
         {/* Display Name */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[#93b8d8]">Display Name</p>
+          <p className="text-xs font-medium text-fg-2">Display Name</p>
           {loading ? (
             <Skeleton className="h-9 w-full animate-pulse" />
           ) : (
@@ -167,19 +167,19 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
               <button
                 onClick={saveName}
                 disabled={nameSaving || !nameValue.trim()}
-                className="flex-shrink-0 bg-[#c8102e] hover:bg-[#a00d24] text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-50"
+                className="flex-shrink-0 bg-brand hover:bg-brand-hover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-50"
               >
                 {nameSaving ? 'Saving…' : 'Save'}
               </button>
-              {nameStatus === 'saved' && <span className="text-[#4ade80] text-xs flex-shrink-0">Saved</span>}
-              {nameStatus === 'error' && <span className="text-[#f87171] text-xs flex-shrink-0">Failed</span>}
+              {nameStatus === 'saved' && <span className="text-success text-xs flex-shrink-0">Saved</span>}
+              {nameStatus === 'error' && <span className="text-danger text-xs flex-shrink-0">Failed</span>}
             </div>
           )}
         </div>
 
         {/* Bodies */}
         <div className="space-y-3">
-          <p className="text-xs font-medium text-[#93b8d8]">Your Bodies</p>
+          <p className="text-xs font-medium text-fg-2">Your Bodies</p>
           {loading ? (
             <div className="space-y-2">
               <Skeleton className="h-9 w-full animate-pulse" />
@@ -195,10 +195,10 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
                       return (a.bodies?.name ?? '').localeCompare(b.bodies?.name ?? '')
                     })
                     .map(m => (
-                      <div key={m.id} className="flex items-center justify-between px-3 py-2 bg-[#0f2a4a] border border-[#1e5080] rounded-lg">
+                      <div key={m.id} className="flex items-center justify-between px-3 py-2 bg-surface border border-line rounded-lg">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm text-[#f0f6ff]">{m.bodies?.name ?? '—'}</span>
-                          <span className={`text-xs font-medium ${m.role === 'Leadership' ? 'text-[#fbbf24]' : 'text-[#93b8d8]'}`}>
+                          <span className="text-sm text-fg">{m.bodies?.name ?? '—'}</span>
+                          <span className={`text-xs font-medium ${m.role === 'Leadership' ? 'text-warning' : 'text-fg-2'}`}>
                             {m.role}
                           </span>
                         </div>
@@ -206,10 +206,10 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
                     ))}
                 </div>
               ) : (
-                <p className="text-[#6a96bb] text-sm">No body memberships found.</p>
+                <p className="text-fg-3 text-sm">No body memberships found.</p>
               )}
 
-              <p className="text-xs text-[#6a96bb]">
+              <p className="text-xs text-fg-3">
                 Your bodies come from your positions in your SGA account. If one is missing or wrong, ask an SGA account admin to update your positions.
               </p>
 
@@ -221,8 +221,8 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         {!loading && isSenateMember && (
           <div className="space-y-3">
             <div>
-              <p className="text-xs font-medium text-[#93b8d8]">Senate Session Types You Follow</p>
-              <p className="text-xs text-[#6a96bb] mt-1">
+              <p className="text-xs font-medium text-fg-2">Senate Session Types You Follow</p>
+              <p className="text-xs text-fg-3 mt-1">
                 Deselected types are hidden from My Rooms, and Chambers stops emailing and alerting you about them.
               </p>
             </div>
@@ -231,11 +231,11 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
                 <label key={type} className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
-                    className="accent-[#c8102e] w-4 h-4 flex-shrink-0"
+                    className="accent-brand w-4 h-4 flex-shrink-0"
                     checked={settings?.senate_type_preferences?.[type] ?? true}
                     onChange={e => toggleSenateType(type, e.target.checked)}
                   />
-                  <span className="text-sm text-[#f0f6ff]">{type}</span>
+                  <span className="text-sm text-fg">{type}</span>
                 </label>
               ))}
             </div>
@@ -255,8 +255,8 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         {!loading && isLeadership && settings && (
           <div className="space-y-3">
             <div>
-              <p className="text-xs font-medium text-[#93b8d8]">Send Booking Confirmations To</p>
-              <p className="text-xs text-[#6a96bb] mt-1">
+              <p className="text-xs font-medium text-fg-2">Send Booking Confirmations To</p>
+              <p className="text-xs text-fg-3 mt-1">
                 Applies to room and SGA Spaces confirmation, update and cancellation emails,
                 including their calendar invites.
               </p>
@@ -292,23 +292,23 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
               )}
             </div>
             {sgaOptions.length === 0 ? (
-              <p className="text-xs text-[#6a96bb]">
+              <p className="text-xs text-fg-3">
                 None of the bodies you lead has an SGA email, so booking emails go to {settings.personal_email}.
               </p>
             ) : spacesChoiceLapsed ? (
-              <p className="text-xs text-[#fbbf24]">
+              <p className="text-xs text-warning">
                 The SGA email you chose is no longer available to you, so booking emails go to {settings.personal_email}.
               </p>
             ) : spacesDestination === 'personal' ? (
-              <p className="text-xs text-[#6a96bb]">Sent to {settings.personal_email}.</p>
+              <p className="text-xs text-fg-3">Sent to {settings.personal_email}.</p>
             ) : (
-              <p className="text-xs text-[#6a96bb]">
+              <p className="text-xs text-fg-3">
                 {spacesDestination === 'both' ? `Sent to ${settings.personal_email} and ` : 'Sent to '}
                 {chosenSgaOption?.email} ({chosenSgaOption?.bodies.join(', ')}).
               </p>
             )}
             {spacesEmailError && (
-              <p className="text-xs text-[#f87171]">Could not save that choice.</p>
+              <p className="text-xs text-danger">Could not save that choice.</p>
             )}
           </div>
         )}
@@ -316,17 +316,17 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         {/* Email Notifications */}
         {!loading && eligibleKeys.length > 0 && (
           <div className="space-y-3">
-            <p className="text-xs font-medium text-[#93b8d8]">Email Notifications</p>
+            <p className="text-xs font-medium text-fg-2">Email Notifications</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {eligibleKeys.map(key => (
                 <label key={key} className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
-                    className="accent-[#c8102e] w-4 h-4 flex-shrink-0"
+                    className="accent-brand w-4 h-4 flex-shrink-0"
                     checked={settings?.email_preferences?.[key] ?? true}
                     onChange={e => toggleEmailPref(key, e.target.checked)}
                   />
-                  <span className="text-sm text-[#f0f6ff]">{EMAIL_PREF_LABELS[key]}</span>
+                  <span className="text-sm text-fg">{EMAIL_PREF_LABELS[key]}</span>
                 </label>
               ))}
             </div>

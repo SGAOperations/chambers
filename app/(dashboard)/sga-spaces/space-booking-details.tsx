@@ -81,18 +81,18 @@ export default function SpaceBookingDetails({ booking, spaceName, onClose }: Spa
         role="dialog"
         aria-modal="true"
         aria-labelledby="space-booking-details-title"
-        className="bg-[#0a1628] border border-[#1e5080] rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-shell border border-line rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 p-5 border-b border-[#1e5080]">
+        <div className="flex items-start justify-between gap-3 p-5 border-b border-line">
           <div className="min-w-0">
             {/* The whole title, wrapped: this view exists because the calendar can't fit it. */}
-            <h2 id="space-booking-details-title" className="text-lg font-semibold text-[#f0f6ff] break-words">
+            <h2 id="space-booking-details-title" className="text-lg font-semibold text-fg break-words">
               {booking.title}
             </h2>
-            <p className="text-xs text-[#93b8d8] mt-0.5">{spaceName}</p>
+            <p className="text-xs text-fg-2 mt-0.5">{spaceName}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-[#93b8d8] hover:text-[#f0f6ff] transition-colors flex-shrink-0">
+          <button onClick={onClose} aria-label="Close" className="text-fg-2 hover:text-fg transition-colors flex-shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -101,33 +101,33 @@ export default function SpaceBookingDetails({ booking, spaceName, onClose }: Spa
 
         <dl className="p-5 space-y-3 text-sm">
           <div className="flex gap-3">
-            <dt className="text-[#6a96bb] w-24 flex-shrink-0">When</dt>
-            <dd className="text-[#f0f6ff]">
+            <dt className="text-fg-3 w-24 flex-shrink-0">When</dt>
+            <dd className="text-fg">
               {formatDay(booking.start_time)}
               <br />
               {formatTime(booking.start_time)} – {formatTime(booking.end_time)}
               {booking.series_id && (
-                <span className="block text-xs text-[#93b8d8] mt-0.5">
+                <span className="block text-xs text-fg-2 mt-0.5">
                   {repeatsLabel(booking.series_frequency)}
                 </span>
               )}
             </dd>
           </div>
           <div className="flex gap-3">
-            <dt className="text-[#6a96bb] w-24 flex-shrink-0">Host</dt>
-            <dd className="text-[#f0f6ff]">{booking.creator_name ?? 'Unknown'}</dd>
+            <dt className="text-fg-3 w-24 flex-shrink-0">Host</dt>
+            <dd className="text-fg">{booking.creator_name ?? 'Unknown'}</dd>
           </div>
           {(attendeeCount > 0 || guests > 0) && (
             <div className="flex gap-3">
-              <dt className="text-[#6a96bb] w-24 flex-shrink-0">Attendees</dt>
-              <dd className="text-[#f0f6ff] min-w-0">
+              <dt className="text-fg-3 w-24 flex-shrink-0">Attendees</dt>
+              <dd className="text-fg min-w-0">
                 {attendeeCount > 0 && (
                   attendeeNames && attendeeNames.length > 0
                     ? <span className="break-words">{attendeeNames.join(', ')}</span>
                     : <span>{attendeeCount} {attendeeCount === 1 ? 'person' : 'people'}</span>
                 )}
                 {guests > 0 && (
-                  <span className="block text-[#93b8d8]">
+                  <span className="block text-fg-2">
                     {guests === 1 ? '1 guest' : `${guests} guests`} without a Chambers account
                   </span>
                 )}
@@ -136,7 +136,7 @@ export default function SpaceBookingDetails({ booking, spaceName, onClose }: Spa
           )}
         </dl>
 
-        <p className="px-5 pb-5 text-xs text-[#6a96bb]">
+        <p className="px-5 pb-5 text-xs text-fg-3">
           Read only. To change this booking, contact its host.
         </p>
       </div>

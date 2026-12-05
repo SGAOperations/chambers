@@ -126,8 +126,8 @@ export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBo
   if (weeks.length === 0) return null
 
   return (
-    <div className="border border-[#1e5080] rounded-xl p-4 bg-[#0f2a4a]">
-      <p className="text-xs font-semibold text-[#93b8d8] mb-3 uppercase tracking-wide">Occurrence Overview</p>
+    <div className="border border-line rounded-xl p-4 bg-surface">
+      <p className="text-xs font-semibold text-fg-2 mb-3 uppercase tracking-wide">Occurrence Overview</p>
       <div className="overflow-x-auto">
         <table className="border-separate border-spacing-1 text-xs">
           <thead>
@@ -135,15 +135,15 @@ export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBo
               <th aria-hidden className="pb-0.5" />
               <th
                 colSpan={weeks.length}
-                className="text-left text-[10px] text-[#6a96bb] font-semibold uppercase tracking-wide pb-0.5"
+                className="text-left text-[10px] text-fg-3 font-semibold uppercase tracking-wide pb-0.5"
               >
                 Week of
               </th>
             </tr>
             <tr>
-              <th className="text-left text-[#6a96bb] font-medium pr-4 pb-1 whitespace-nowrap">Booking</th>
+              <th className="text-left text-fg-3 font-medium pr-4 pb-1 whitespace-nowrap">Booking</th>
               {weeks.map(wk => (
-                <th key={wk} className="text-[#6a96bb] font-medium pb-1 min-w-[28px]">
+                <th key={wk} className="text-fg-3 font-medium pb-1 min-w-[28px]">
                   {new Date(wk + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </th>
               ))}
@@ -164,7 +164,7 @@ export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBo
                   <tr>
                     <td
                       colSpan={weeks.length + 1}
-                      className="pt-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#6a96bb]"
+                      className="pt-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-fg-3"
                     >
                       {WEEKDAY_LABELS[day]}
                     </td>
@@ -181,7 +181,7 @@ export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBo
                     alone and never by name (issue #186). It is optional and often
                     absent, so the row falls back to starting with the name.
                   */}
-                  <td className="pr-4 text-[#93b8d8] whitespace-nowrap py-0.5">
+                  <td className="pr-4 text-fg-2 whitespace-nowrap py-0.5">
                     {code ? `${code} · ` : ''}
                     {formatScopeLabel(b, (b.booking_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))).short}
                     {' — '}{formatTime(w.start_time)}

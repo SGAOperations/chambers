@@ -117,7 +117,7 @@ export function bookingTitle(b: FlatBooking): string {
  * colours the modal does.
  */
 export const openRequestStatusStyles: Record<OpenRequestStatus, string> = {
-  [OPS_REVIEW]: 'border-[#fbbf24]/30 bg-[#fbbf24]/10 text-[#fcd34d]',
+  [OPS_REVIEW]: 'border-warning/30 bg-warning/10 text-[#fcd34d]',
   [AWAITING_CSC]: 'border-[#a78bfa]/30 bg-[#a78bfa]/10 text-[#c4b5fd]',
 }
 
@@ -125,10 +125,10 @@ export const openRequestStatusStyles: Record<OpenRequestStatus, string> = {
 // distinct per session type so they stay legible when grouped together.
 export const senateTypeBadgeColors: Record<string, string> = {
   'Full Body': 'bg-[#2a1042] text-[#c084fc] border border-[#a855f7]/40',
-  'Weekly': 'bg-[#0e2f4f] text-[#93c5fd] border border-[#4285f4]/40',
-  'Office Hours': 'bg-[#062f3b] text-[#22d3ee] border border-[#06b6d4]/40',
+  'Weekly': 'bg-field text-[#93c5fd] border border-focus/40',
+  'Office Hours': 'bg-event-bg text-event border border-[#06b6d4]/40',
 }
-export const DEFAULT_SENATE_BADGE = 'bg-[#1e3a5f] text-[#93b8d8] border border-[#2d5f8f]/40'
+export const DEFAULT_SENATE_BADGE = 'bg-info-bg text-fg-2 border border-[#2d5f8f]/40'
 
 // Re-exported so this module stays the one import for My Rooms' date helpers.
 // todayInAppZone lives beside APP_TIME_ZONE now that lib/ needs it too

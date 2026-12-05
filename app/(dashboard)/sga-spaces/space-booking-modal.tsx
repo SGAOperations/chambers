@@ -409,8 +409,8 @@ export default function SpaceBookingModal({
     submit(false)
   }
 
-  const inputCls = "bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition w-full"
-  const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+  const inputCls = "bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition w-full"
+  const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
   const seriesMaxDate = editingSeries ? series?.semester_end_date ?? undefined : semesterEndDate ?? undefined
   const cancelLabel = editingSeries ? 'Cancel all upcoming weeks' : seriesId ? 'Cancel this week' : 'Cancel this booking'
@@ -420,23 +420,23 @@ export default function SpaceBookingModal({
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-[#0a1628] border border-[#1e5080] rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-shell border border-line rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-5 border-b border-[#1e5080]">
+        <div className="flex items-center justify-between p-5 border-b border-line">
           <div>
-            <h2 className="text-lg font-semibold text-[#f0f6ff]">
+            <h2 className="text-lg font-semibold text-fg">
               {isEditing
                 ? (editingSeries ? `Edit ${cadenceWord === 'biweekly' ? 'Biweekly' : 'Weekly'} Booking` : 'Edit Booking')
                 : `Book ${spaces?.find(s => s.id === selectedSpaceId)?.name ?? spaceName}`}
             </h2>
             {isEditing && (
-              <p className="text-xs text-[#93b8d8] mt-0.5">
+              <p className="text-xs text-fg-2 mt-0.5">
                 {spaces?.find(s => s.id === (editingSeries ? series?.space_id : spaceId))?.name ?? spaceName}
               </p>
             )}
           </div>
-          <button onClick={onClose} className="text-[#93b8d8] hover:text-[#f0f6ff] transition-colors">
+          <button onClick={onClose} className="text-fg-2 hover:text-fg transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -446,7 +446,7 @@ export default function SpaceBookingModal({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {/* This week or the whole series (issue #112) */}
           {isEditing && seriesId && (
-            <div className="grid grid-cols-2 gap-1 p-1 bg-[#0f2a4a] border border-[#1e5080] rounded-lg" role="tablist">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-surface border border-line rounded-lg" role="tablist">
               {(['week', 'series'] as const).map(s => (
                 <button
                   key={s}
@@ -456,7 +456,7 @@ export default function SpaceBookingModal({
                   onClick={() => switchScope(s)}
                   disabled={seriesLoading}
                   className={`py-1.5 text-sm font-medium rounded-md transition-colors disabled:opacity-60 ${
-                    scope === s ? 'bg-[#c8102e] text-white' : 'text-[#93b8d8] hover:text-[#f0f6ff]'
+                    scope === s ? 'bg-brand text-white' : 'text-fg-2 hover:text-fg'
                   }`}
                 >
                   {s === 'week' ? 'This week' : seriesLoading ? 'Loading…' : 'Whole series'}
@@ -493,7 +493,7 @@ export default function SpaceBookingModal({
 
           {/* Title */}
           <div>
-            <label className={labelCls}>Booking Title <span className="text-[#c8102e]">*</span></label>
+            <label className={labelCls}>Booking Title <span className="text-brand">*</span></label>
             <input
               type="text"
               value={title}
@@ -506,14 +506,14 @@ export default function SpaceBookingModal({
 
           {/* Date -- or, for a series, the weekday it repeats on */}
           {editingSeries && series ? (
-            <div className="text-sm text-[#93b8d8] bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5">
+            <div className="text-sm text-fg-2 bg-surface border border-line rounded-lg px-3 py-2.5">
               {SERIES_CADENCE[activeCadence].every}{' '}
-              <span className="text-[#f0f6ff] font-medium">{series.weekday}</span>
+              <span className="text-fg font-medium">{series.weekday}</span>
               {' · '}{series.upcoming_count} upcoming week{series.upcoming_count === 1 ? '' : 's'}
             </div>
           ) : (
             <div>
-              <label className={labelCls}>{creatingSeries ? 'First Date' : 'Date'} <span className="text-[#c8102e]">*</span></label>
+              <label className={labelCls}>{creatingSeries ? 'First Date' : 'Date'} <span className="text-brand">*</span></label>
               <DateField value={date} onChange={setDate} required />
             </div>
           )}
@@ -544,9 +544,9 @@ export default function SpaceBookingModal({
                       setUntil(suggestedUntil(date, frequency))
                     }
                   }}
-                  className="accent-[#c8102e]"
+                  className="accent-brand"
                 />
-                <span className="text-sm text-[#f0f6ff]">
+                <span className="text-sm text-fg">
                   Repeat{date ? ` on ${weekdayOf(date)}s` : ''}
                 </span>
               </label>
@@ -572,7 +572,7 @@ export default function SpaceBookingModal({
               )}
 
               {!repeatAvailable && (
-                <p className="text-xs text-[#6a96bb]">
+                <p className="text-xs text-fg-3">
                   Recurring bookings are unavailable until an administrator sets the end date of the current semester.
                 </p>
               )}
@@ -582,7 +582,7 @@ export default function SpaceBookingModal({
           {/* Repeat until (creating or editing a series) */}
           {(creatingSeries || editingSeries) && (
             <div>
-              <label className={labelCls}>Repeat Until <span className="text-[#c8102e]">*</span></label>
+              <label className={labelCls}>Repeat Until <span className="text-brand">*</span></label>
               <DateField
                 value={until}
                 onChange={setUntil}
@@ -591,10 +591,10 @@ export default function SpaceBookingModal({
                 required
               />
               {seriesMaxDate && (
-                <p className="text-xs text-[#6a96bb] mt-1">Up to the end of the semester, {formatShortDate(seriesMaxDate)}.</p>
+                <p className="text-xs text-fg-3 mt-1">Up to the end of the semester, {formatShortDate(seriesMaxDate)}.</p>
               )}
               {editingSeries && (
-                <p className="text-xs text-[#6a96bb] mt-1">
+                <p className="text-xs text-fg-3 mt-1">
                   Changes apply to every upcoming week, including weeks edited on their own. Past weeks are left as they were.
                 </p>
               )}
@@ -621,9 +621,9 @@ export default function SpaceBookingModal({
                 }}
               />
               {(searchResults.length > 0 || searchLoading || canAddExternal) && (
-                <div className="absolute z-10 mt-1 w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg shadow-xl overflow-hidden">
+                <div className="absolute z-10 mt-1 w-full bg-surface border border-line rounded-lg shadow-xl overflow-hidden">
                   {searchLoading && (
-                    <div className="px-3 py-2 text-sm text-[#93b8d8]">Searching…</div>
+                    <div className="px-3 py-2 text-sm text-fg-2">Searching…</div>
                   )}
                   {searchResults.map(u => (
                     <button
@@ -632,25 +632,25 @@ export default function SpaceBookingModal({
                       onClick={() => addAttendee(u)}
                       className="w-full text-left px-3 py-2 hover:bg-white/10 transition-colors"
                     >
-                      <div className="text-sm text-[#f0f6ff] font-medium">{u.full_name}</div>
-                      <div className="text-xs text-[#93b8d8]">{u.email}</div>
+                      <div className="text-sm text-fg font-medium">{u.full_name}</div>
+                      <div className="text-xs text-fg-2">{u.email}</div>
                     </button>
                   ))}
                   {canAddExternal && (
                     <button
                       type="button"
                       onClick={addExternalAttendee}
-                      className="w-full text-left px-3 py-2 hover:bg-white/10 transition-colors border-t border-[#1e5080] first:border-t-0"
+                      className="w-full text-left px-3 py-2 hover:bg-white/10 transition-colors border-t border-line first:border-t-0"
                     >
-                      <div className="text-sm text-[#f0f6ff] font-medium">Add {typedEmail}</div>
-                      <div className="text-xs text-[#93b8d8]">No Chambers account — they&apos;ll get the invite by email</div>
+                      <div className="text-sm text-fg font-medium">Add {typedEmail}</div>
+                      <div className="text-xs text-fg-2">No Chambers account — they&apos;ll get the invite by email</div>
                     </button>
                   )}
                 </div>
               )}
             </div>
 
-            <p className="text-xs text-[#6a96bb] mt-1">
+            <p className="text-xs text-fg-3 mt-1">
               Not on Chambers? Type their @northeastern.edu email.
             </p>
 
@@ -660,13 +660,13 @@ export default function SpaceBookingModal({
                 {attendees.map(a => (
                   <div
                     key={a.id}
-                    className="flex items-center gap-1.5 bg-[#0f2a4a] border border-[#1e5080] rounded-full pl-3 pr-2 py-1"
+                    className="flex items-center gap-1.5 bg-surface border border-line rounded-full pl-3 pr-2 py-1"
                   >
-                    <span className="text-xs text-[#f0f6ff]">{a.full_name}</span>
+                    <span className="text-xs text-fg">{a.full_name}</span>
                     <button
                       type="button"
                       onClick={() => removeAttendee(a.id)}
-                      className="text-[#93b8d8] hover:text-[#c8102e] transition-colors"
+                      className="text-fg-2 hover:text-brand transition-colors"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -677,15 +677,15 @@ export default function SpaceBookingModal({
                 {externalAttendees.map(email => (
                   <div
                     key={email}
-                    className="flex items-center gap-1.5 bg-[#0f2a4a] border border-dashed border-[#1e5080] rounded-full pl-3 pr-2 py-1"
+                    className="flex items-center gap-1.5 bg-surface border border-dashed border-line rounded-full pl-3 pr-2 py-1"
                     title="No Chambers account"
                   >
-                    <span className="text-xs text-[#f0f6ff]">{email}</span>
+                    <span className="text-xs text-fg">{email}</span>
                     <button
                       type="button"
                       onClick={() => removeExternalAttendee(email)}
                       aria-label={`Remove ${email}`}
-                      className="text-[#93b8d8] hover:text-[#c8102e] transition-colors"
+                      className="text-fg-2 hover:text-brand transition-colors"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -741,7 +741,7 @@ export default function SpaceBookingModal({
 
           {/* Error */}
           {error && (
-            <div className="bg-[#c8102e]/10 border border-[#c8102e]/30 rounded-lg px-3 py-2.5 text-sm text-[#f87171]">
+            <div className="bg-brand/10 border border-brand/30 rounded-lg px-3 py-2.5 text-sm text-danger">
               {error}
             </div>
           )}
@@ -751,14 +751,14 @@ export default function SpaceBookingModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 px-4 border border-[#1e5080] text-[#93b8d8] text-sm font-medium rounded-lg hover:text-[#f0f6ff] hover:border-[#93b8d8] transition-colors"
+              className="flex-1 py-2.5 px-4 border border-line text-fg-2 text-sm font-medium rounded-lg hover:text-fg hover:border-fg-2 transition-colors"
             >
               Close
             </button>
             <button
               type="submit"
               disabled={submitting || seriesLoading || !!noticeWarning || !!activeConflicts}
-              className="flex-1 py-2.5 px-4 bg-[#c8102e] hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
+              className="flex-1 py-2.5 px-4 bg-brand hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
             >
               {submitting ? (isEditing ? 'Saving…' : 'Booking…') : (isEditing ? 'Save Changes' : 'Confirm Booking')}
             </button>
@@ -766,18 +766,18 @@ export default function SpaceBookingModal({
 
           {/* Cancel booking (edit mode, own bookings only) */}
           {isEditing && canCancel && (
-            <div className="pt-3 border-t border-[#1e5080]">
+            <div className="pt-3 border-t border-line">
               {!cancelConfirm ? (
                 <button
                   type="button"
                   onClick={() => setCancelConfirm(true)}
-                  className="text-sm text-[#6a96bb] hover:text-[#f87171] transition-colors"
+                  className="text-sm text-fg-3 hover:text-danger transition-colors"
                 >
                   {cancelLabel}
                 </button>
               ) : (
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="text-sm text-[#93b8d8]">
+                  <span className="text-sm text-fg-2">
                     {editingSeries
                       ? (series ? `Cancel all ${series.upcoming_count} upcoming weeks?` : 'Cancel all upcoming weeks?')
                       : seriesId ? 'Cancel just this week?' : 'Cancel this booking?'}
@@ -786,7 +786,7 @@ export default function SpaceBookingModal({
                     type="button"
                     onClick={handleCancel}
                     disabled={cancelling}
-                    className="text-sm font-medium text-[#f87171] hover:text-red-400 disabled:opacity-60 transition-colors"
+                    className="text-sm font-medium text-danger hover:text-red-400 disabled:opacity-60 transition-colors"
                   >
                     {cancelling ? 'Cancelling…' : 'Yes, cancel'}
                   </button>
@@ -794,14 +794,14 @@ export default function SpaceBookingModal({
                     type="button"
                     onClick={() => setCancelConfirm(false)}
                     disabled={cancelling}
-                    className="text-sm text-[#6a96bb] hover:text-[#f0f6ff] transition-colors"
+                    className="text-sm text-fg-3 hover:text-fg transition-colors"
                   >
                     No, keep it
                   </button>
                 </div>
               )}
               {cancelError && (
-                <p className="text-xs text-[#f87171] mt-1">{cancelError}</p>
+                <p className="text-xs text-danger mt-1">{cancelError}</p>
               )}
             </div>
           )}

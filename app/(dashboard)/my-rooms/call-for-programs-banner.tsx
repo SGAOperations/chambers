@@ -28,9 +28,9 @@ export default function CallForProgramsBanner() {
   if (!state) return null
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#c8102e]/50 bg-[#2d0810] px-5 py-4">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-brand/50 bg-[#2d0810] px-5 py-4">
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-[#f0f6ff]">The Call for Programs is open</p>
+        <p className="text-sm font-semibold text-fg">The Call for Programs is open</p>
         <p className="text-xs text-[#fca5a5]">
           Still to submit: {state.pending.join(', ')}
           {state.closesAt && <> · closes {formatCallTime(state.closesAt)}</>}
@@ -38,7 +38,7 @@ export default function CallForProgramsBanner() {
       </div>
       <Link
         href="/request?type=programs"
-        className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors text-center flex-shrink-0"
+        className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors text-center flex-shrink-0"
       >
         Submit
       </Link>

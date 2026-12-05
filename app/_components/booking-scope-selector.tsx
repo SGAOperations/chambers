@@ -32,8 +32,8 @@ interface Props {
 }
 
 const inputCls =
-  'w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition'
-const labelCls = 'block text-xs font-medium text-[#93b8d8] mb-1'
+  'w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition'
+const labelCls = 'block text-xs font-medium text-fg-2 mb-1'
 
 const SCOPE_OPTIONS: { value: BookingScope; label: string; hint: string }[] = [
   { value: 'single', label: 'Single body', hint: 'Only this body sees the booking.' },
@@ -140,10 +140,10 @@ export default function BookingScopeSelector({
             </option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-[#6a96bb]">
+        <p className="mt-1 text-xs text-fg-3">
           {SCOPE_OPTIONS.find(o => o.value === value.scope)?.hint}
           {value.scope === 'divisional' && !canGoDivisional && (
-            <span className="text-[#f87171]"> You do not hold Leadership in any division.</span>
+            <span className="text-danger"> You do not hold Leadership in any division.</span>
           )}
         </p>
       </div>
@@ -187,28 +187,28 @@ export default function BookingScopeSelector({
       {value.scope === 'multi' && (
         <div>
           <label className={labelCls}>
-            Additional bodies * <span className="text-[#6a96bb]">({selectedCount} selected)</span>
+            Additional bodies * <span className="text-fg-3">({selectedCount} selected)</span>
           </label>
           {!value.body_id ? (
-            <p className="text-xs text-[#6a96bb]">Select a body above first.</p>
+            <p className="text-xs text-fg-3">Select a body above first.</p>
           ) : (
-            <div className="max-h-56 overflow-y-auto rounded-lg border border-[#1e5080] bg-[#0f2a4a] divide-y divide-[#1e5080]/60">
-              <label className="flex items-center gap-2 px-3 py-2 text-sm text-[#6a96bb]">
-                <input type="checkbox" checked disabled className="accent-[#c8102e]" />
+            <div className="max-h-56 overflow-y-auto rounded-lg border border-line bg-surface divide-y divide-line/60">
+              <label className="flex items-center gap-2 px-3 py-2 text-sm text-fg-3">
+                <input type="checkbox" checked disabled className="accent-brand" />
                 {ownerBody?.name ?? 'Owning body'}{' '}
                 <span className="text-xs">(owner, always included)</span>
               </label>
               {otherBodies.map(b => (
                 <label
                   key={b.id}
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-[#f0f6ff] hover:bg-[#1a4d8a] cursor-pointer transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-fg hover:bg-card-hover cursor-pointer transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={value.body_ids.includes(b.id)}
                     onChange={() => toggleBody(b.id)}
                     disabled={disabled}
-                    className="accent-[#c8102e]"
+                    className="accent-brand"
                   />
                   {b.name}
                 </label>
@@ -216,7 +216,7 @@ export default function BookingScopeSelector({
             </div>
           )}
           {value.body_id && selectedCount === 0 && (
-            <p className="mt-1 text-xs text-[#f87171]">
+            <p className="mt-1 text-xs text-danger">
               Select at least one other body, or switch back to Single body.
             </p>
           )}

@@ -136,8 +136,8 @@ function formatDate(date: string) {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-2 text-sm">
-      <span className="text-[#6a96bb] w-28 flex-shrink-0">{label}</span>
-      <span className="text-[#f0f6ff] min-w-0 break-words">{children}</span>
+      <span className="text-fg-3 w-28 flex-shrink-0">{label}</span>
+      <span className="text-fg min-w-0 break-words">{children}</span>
     </div>
   )
 }
@@ -164,9 +164,9 @@ export default function BookingDetails({ target }: { target: BookingDetailsTarge
     <div className="space-y-5">
       <div className="space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <ScopeLabel row={b} linkedBodies={linkedBodies} className="text-lg font-bold text-[#f0f6ff]" />
+          <ScopeLabel row={b} linkedBodies={linkedBodies} className="text-lg font-bold text-fg" />
           {b.is_event && (
-            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">Event</span>
+            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>
           )}
           {b.hidden && (
             <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
@@ -183,17 +183,17 @@ export default function BookingDetails({ target }: { target: BookingDetailsTarge
   )
 }
 
-const sessionCls = 'border border-[#1e5080] rounded-xl px-4 py-3 space-y-1.5 bg-[#0f2a4a]'
+const sessionCls = 'border border-line rounded-xl px-4 py-3 space-y-1.5 bg-surface'
 
 function OneTimeDetails({ booking }: { booking: Extract<BookingDetailsTarget, { type: 'One-Time Room' }>['booking'] }) {
   const sessions = booking.one_time_room_bookings ?? []
   return (
     <div className="space-y-2">
-      <p className="text-sm font-semibold text-[#f0f6ff]">{sessions.length === 1 ? 'Session' : 'Sessions'}</p>
+      <p className="text-sm font-semibold text-fg">{sessions.length === 1 ? 'Session' : 'Sessions'}</p>
       {sessions.map(s => (
         <div key={s.id} className={sessionCls}>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium text-[#f0f6ff]">{formatDate(s.booking_date)}</span>
+            <span className="text-sm font-medium text-fg">{formatDate(s.booking_date)}</span>
             <SplitPills split={splitOf(s)} />
           </div>
           {s.room_name && <Row label="Room">{s.room_name}</Row>}
@@ -215,11 +215,11 @@ function TablingDetails({ booking }: { booking: Extract<BookingDetailsTarget, { 
   return (
     <div className="space-y-2">
       {t.reservation_code && <Row label="Res. Code"><span className="font-mono">{t.reservation_code}</span></Row>}
-      <p className="text-sm font-semibold text-[#f0f6ff]">{t.tabling_sessions.length === 1 ? 'Session' : 'Sessions'}</p>
+      <p className="text-sm font-semibold text-fg">{t.tabling_sessions.length === 1 ? 'Session' : 'Sessions'}</p>
       {t.tabling_sessions.map(s => (
         <div key={s.id} className={sessionCls}>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium text-[#f0f6ff]">{formatDate(s.session_date)}</span>
+            <span className="text-sm font-medium text-fg">{formatDate(s.session_date)}</span>
             <SplitPills split={splitOf(s)} />
           </div>
           <Row label="Location">{s.location}</Row>
@@ -265,7 +265,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
     <div className="space-y-4">
       <div className={sessionCls}>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-[#f0f6ff]">Every week</span>
+          <span className="text-sm font-medium text-fg">Every week</span>
           <SplitPills split={splitOf(w)} />
         </div>
         <Row label="Room">{w.room_name}</Row>
@@ -275,7 +275,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-[#f0f6ff]">Occurrences</p>
+        <p className="text-sm font-semibold text-fg">Occurrences</p>
         {occurrences.map(o => {
           // Each value as it resolves for this week -- its own override, else
           // the series' -- with the same precedence the editor and My Rooms use.
@@ -296,22 +296,22 @@ function WeeklyDetails({ booking, occurrenceDate }: {
             <div
               key={o.id}
               ref={clicked ? clickedRef : undefined}
-              className={`${sessionCls} ${clicked ? 'ring-2 ring-[#c8102e]/60' : ''}`}
+              className={`${sessionCls} ${clicked ? 'ring-2 ring-brand/60' : ''}`}
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-[#f0f6ff]">{formatDate(o.occurrence_date)}</span>
+                  <span className="text-sm font-medium text-fg">{formatDate(o.occurrence_date)}</span>
                   {overridden && (
-                    <span className="text-xs bg-[#c8102e]/10 text-[#c8102e] px-2 py-0.5 rounded-full font-medium">Differs from series</span>
+                    <span className="text-xs bg-brand/10 text-brand px-2 py-0.5 rounded-full font-medium">Differs from series</span>
                   )}
                   {o.is_event && (
-                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#062f3b] text-[#22d3ee]">Event</span>
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>
                   )}
                   {hidden && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#2a1a00] text-[#f59e0b]">Hidden</span>
                   )}
                   {isSenate && o.senate_type && (
-                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#1a4d8a] text-[#f0f6ff]">{o.senate_type}</span>
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-card-hover text-fg">{o.senate_type}</span>
                   )}
                 </div>
                 <SplitPills split={split} />

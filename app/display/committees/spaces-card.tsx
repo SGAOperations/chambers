@@ -75,7 +75,7 @@ function statusLine(occupancy: Occupancy): { text: string; className: string } {
     return { text: `Closed until ${formatBarTime(occupancy.untilMinutes)}`, className: 'text-[#fca5a5]' }
   }
   if (occupancy.state === 'in-use') {
-    return { text: `In use until ${formatBarTime(occupancy.untilMinutes)}`, className: 'text-[#f0f6ff]' }
+    return { text: `In use until ${formatBarTime(occupancy.untilMinutes)}`, className: 'text-fg' }
   }
   // "Free" with nothing after it reads as a field that failed to load, so the
   // no-more-bookings case says so in as many words rather than trailing off.
@@ -83,7 +83,7 @@ function statusLine(occupancy: Occupancy): { text: string; className: string } {
     text: occupancy.nextStartMinutes === null
       ? 'Free · nothing else today'
       : `Free until ${formatBarTime(occupancy.nextStartMinutes)}`,
-    className: 'text-[#4ade80]',
+    className: 'text-success',
   }
 }
 
@@ -116,7 +116,7 @@ export function SpacesCard({ spaces, nowMinutes }: { spaces: DisplaySpace[]; now
 
   return (
     <div className="flex-1 min-h-0 flex flex-col px-[4.2vw] pb-[1.5vh]">
-      <p className="text-[min(1.88vw,3.33vh)] font-medium uppercase tracking-widest text-[#93b8d8]">
+      <p className="text-[min(1.88vw,3.33vh)] font-medium uppercase tracking-widest text-fg-2">
         Right now
       </p>
 
@@ -135,7 +135,7 @@ export function SpacesCard({ spaces, nowMinutes }: { spaces: DisplaySpace[]; now
             {HOUR_TICKS.map(h => (
               <span
                 key={h}
-                className="absolute right-0 -translate-y-1/2 text-[min(1.15vw,2.04vh)] text-[#6a96bb] tabular-nums whitespace-nowrap"
+                className="absolute right-0 -translate-y-1/2 text-[min(1.15vw,2.04vh)] text-fg-3 tabular-nums whitespace-nowrap"
                 style={{ top: `${topPctOf(h * 60)}%` }}
               >
                 {formatBarTime(h * 60)}
@@ -159,7 +159,7 @@ export function SpacesCard({ spaces, nowMinutes }: { spaces: DisplaySpace[]; now
               key={space.id}
               className={`flex-1 min-w-0 flex flex-col rounded-[1.6vh] border-white transition-colors duration-1000 ease-in-out ${PANEL_INSET} ${TINTS[occupancy.state]}`}
             >
-              <p className={`${HEADER_NAME} text-[#f0f6ff] truncate`}>{space.name}</p>
+              <p className={`${HEADER_NAME} text-fg truncate`}>{space.name}</p>
               <p className={`${HEADER_STATUS} truncate ${status.className}`}>{status.text}</p>
 
               {/* Darker than the panel rather than lighter, so a block reads as
@@ -171,7 +171,7 @@ export function SpacesCard({ spaces, nowMinutes }: { spaces: DisplaySpace[]; now
                     className={`absolute left-0 right-0 px-[0.5vw] overflow-hidden ${
                       seg.kind === 'blackout'
                         ? 'bg-[#991b1b] border-y border-[#fca5a5]/50'
-                        : 'bg-[#2563a8] border-y border-[#93b8d8]/30'
+                        : 'bg-[#2563a8] border-y border-fg-2/30'
                     }`}
                     style={{ top: `${seg.offsetPct}%`, height: `${seg.lengthPct}%` }}
                   >
@@ -179,7 +179,7 @@ export function SpacesCard({ spaces, nowMinutes }: { spaces: DisplaySpace[]; now
                         A title clipped to two characters is noise on a screen
                         read at a walking pace. */}
                     {seg.lengthPct >= 7 && (
-                      <p className="text-[min(1.09vw,1.94vh)] text-[#f0f6ff] leading-tight truncate">
+                      <p className="text-[min(1.09vw,1.94vh)] text-fg leading-tight truncate">
                         {seg.kind === 'blackout' ? 'Closed' : seg.title ?? 'Booked'}
                       </p>
                     )}
@@ -197,8 +197,8 @@ export function SpacesCard({ spaces, nowMinutes }: { spaces: DisplaySpace[]; now
                     style={{ top: `${nowPct}%` }}
                     aria-hidden
                   >
-                    <span className="w-[1vh] h-[1vh] rounded-full bg-[#4ade80] flex-shrink-0" />
-                    <span className="flex-1 h-[0.35vh] bg-[#4ade80]" />
+                    <span className="w-[1vh] h-[1vh] rounded-full bg-success flex-shrink-0" />
+                    <span className="flex-1 h-[0.35vh] bg-success" />
                   </div>
                 )}
               </div>

@@ -21,21 +21,21 @@ import { OPEN_REQUEST_STATUSES, OPEN_STATUS_DESCRIPTIONS } from '@/lib/request-s
 export default function StatusGlossaryModal({ onClose }: { onClose: () => void }) {
   return (
     <BookingModal title="What the statuses mean" onClose={onClose}>
-      <p className="text-sm text-[#93b8d8] leading-relaxed">
+      <p className="text-sm text-fg-2 leading-relaxed">
         Operational Affairs sets most of these as CSC confirms each booking. A few change on their own: when your leadership asks to cancel a booking or move it online, it shows as Cancelled or Virtual straight away, while Operational Affairs releases the room.
       </p>
 
       <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {MEMBER_STATUSES.map(status => (
-          <div key={status} className="rounded-xl border border-[#1e5080] bg-[#0e2f4f] p-4 space-y-2">
+          <div key={status} className="rounded-xl border border-line bg-field p-4 space-y-2">
             <dt>
               <span className={`inline-block rounded-md border px-2 py-0.5 text-xs font-semibold ${statusCardClasses[status]} ${statusTextClasses[status]}`}>
                 {status}
               </span>
             </dt>
-            <dd className="text-sm text-[#f0f6ff] leading-relaxed">{STATUS_DEFINITIONS[status].meaning}</dd>
-            <dd className="text-sm text-[#93b8d8] leading-relaxed">
-              <span className="text-[#6a96bb]">What to do: </span>
+            <dd className="text-sm text-fg leading-relaxed">{STATUS_DEFINITIONS[status].meaning}</dd>
+            <dd className="text-sm text-fg-2 leading-relaxed">
+              <span className="text-fg-3">What to do: </span>
               {STATUS_DEFINITIONS[status].action}
             </dd>
           </div>
@@ -44,8 +44,8 @@ export default function StatusGlossaryModal({ onClose }: { onClose: () => void }
 
       <section className="space-y-3">
         <div>
-          <h3 className="text-base font-semibold text-[#f0f6ff]">Revision requests</h3>
-          <p className="text-sm text-[#93b8d8] leading-relaxed mt-1">
+          <h3 className="text-base font-semibold text-fg">Revision requests</h3>
+          <p className="text-sm text-fg-2 leading-relaxed mt-1">
             When leadership asks for a change to a booking, its details show where the request stands until it closes. Once it closes, the booking shows the change, or whoever asked gets a notification that it was denied, with the reason when one was given.
           </p>
         </div>

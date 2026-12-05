@@ -26,8 +26,8 @@ interface FulfillModalProps {
   onSuccess: () => void
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 export default function FulfillModal({ request, onClose, onSuccess }: FulfillModalProps) {
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -81,14 +81,14 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
     <BookingModal title="Fulfill Request" onClose={onClose}>
       <div className="space-y-4">
         {/* Request summary */}
-        <div className="bg-[#0f2a4a] rounded-lg px-4 py-3 space-y-1">
-          <p className="text-xs font-medium text-[#93b8d8] uppercase tracking-wide">Request</p>
-          <p className="text-sm font-semibold text-[#f0f6ff]">{request.purpose}</p>
-          <p className="text-xs text-[#93b8d8]">{request.type}</p>
+        <div className="bg-surface rounded-lg px-4 py-3 space-y-1">
+          <p className="text-xs font-medium text-fg-2 uppercase tracking-wide">Request</p>
+          <p className="text-sm font-semibold text-fg">{request.purpose}</p>
+          <p className="text-xs text-fg-2">{request.type}</p>
           <ScopeLabel
             row={{ body_id: request.body_id, scope: request.scope, division: request.division, bodies: { name: request.bodyName } }}
             linkedBodies={request.linkedBodies}
-            className="text-xs text-[#93b8d8]"
+            className="text-xs text-fg-2"
           />
         </div>
 
@@ -96,9 +96,9 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
         <div>
           <label className={labelCls}>Link to Booking *</label>
           {loading ? (
-            <p className="text-sm text-[#6a96bb]">Loading bookings...</p>
+            <p className="text-sm text-fg-3">Loading bookings...</p>
           ) : bookings.length === 0 ? (
-            <p className="text-sm text-[#6a96bb]">No unlinked {request.type} bookings found. Create one in the Bookings tab first.</p>
+            <p className="text-sm text-fg-3">No unlinked {request.type} bookings found. Create one in the Bookings tab first.</p>
           ) : (
             <select
               value={booking_id}
@@ -133,24 +133,24 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
             type="checkbox"
             checked={isEvent}
             onChange={e => setIsEvent(e.target.checked)}
-            className="w-4 h-4 rounded border border-[#1e5080] bg-[#0f2a4a] accent-[#c8102e] cursor-pointer"
+            className="w-4 h-4 rounded border border-line bg-surface accent-brand cursor-pointer"
           />
-          <span className="text-sm text-[#f0f6ff]">Mark as Event Booking</span>
+          <span className="text-sm text-fg">Mark as Event Booking</span>
         </label>
 
-        {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+        {error && <p className="text-brand text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button
             onClick={handleSubmit}
             disabled={saving || bookings.length === 0}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
             {saving ? 'Fulfilling...' : 'Fulfill Request'}
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+            className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
           >
             Cancel
           </button>

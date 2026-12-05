@@ -41,7 +41,7 @@ export default function DateField({ value, onChange, min, max, required }: DateF
   const display = formatDisplay(value)
 
   return (
-    <div className="relative w-full h-[42px] bg-[#0f2a4a] border border-[#1e5080] rounded-lg box-border focus-within:ring-2 focus-within:ring-[#c8102e]/30 focus-within:border-[#c8102e] transition">
+    <div className="relative w-full h-[42px] bg-surface border border-line rounded-lg box-border focus-within:ring-2 focus-within:ring-brand/30 focus-within:border-brand transition">
       <input
         type="date"
         value={value}
@@ -60,7 +60,7 @@ export default function DateField({ value, onChange, min, max, required }: DateF
         className="date-field-native-input absolute inset-0 w-full h-full m-0 px-3 box-border bg-transparent border-none text-sm opacity-0 [color-scheme:dark] focus:outline-none appearance-none"
       />
       <span className="absolute inset-0 flex items-center justify-between gap-2 pl-3 pr-2.5 pointer-events-none">
-        <span className={`text-sm truncate ${display ? 'text-[#f0f6ff]' : 'text-[#6a96bb]'}`}>
+        <span className={`text-sm truncate ${display ? 'text-fg' : 'text-fg-3'}`}>
           {display ?? 'Select a date'}
         </span>
         <svg

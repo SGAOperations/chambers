@@ -70,8 +70,8 @@ interface EditOneTimeFormProps {
   onSuccess: () => void
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }: EditOneTimeFormProps) {
   const [form, setForm] = useState({
@@ -169,23 +169,23 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-[#f0f6ff]">Sessions</span>
+          <span className="text-sm font-semibold text-fg">Sessions</span>
           <button
             onClick={() => setSessions(prev => [...prev, emptySession()])}
-            className="text-xs text-[#c8102e] hover:text-[#a00d24] font-medium transition-colors"
+            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
           >
             + Add Session
           </button>
         </div>
 
         {sessions.map((s, i) => (
-          <div key={i} className="border border-[#1e5080] rounded-xl p-4 space-y-3 bg-[#0f2a4a]">
+          <div key={i} className="border border-line rounded-xl p-4 space-y-3 bg-surface">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#6a96bb] uppercase tracking-wide">Session {i + 1}</span>
+              <span className="text-xs font-semibold text-fg-3 uppercase tracking-wide">Session {i + 1}</span>
               {sessions.length > 1 && (
                 <button
                   onClick={() => setSessions(prev => prev.filter((_, idx) => idx !== i))}
-                  className="text-xs text-[#6a96bb] hover:text-[#c8102e] transition-colors"
+                  className="text-xs text-fg-3 hover:text-brand transition-colors"
                 >
                   Remove
                 </button>
@@ -253,19 +253,19 @@ export default function EditOneTimeForm({ booking, bodies, onClose, onSuccess }:
         ))}
       </div>
 
-      {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+      {error && <p className="text-brand text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button
           onClick={handleSubmit}
           disabled={saving}
-          className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
         <button
           onClick={onClose}
-          className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+          className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
         >
           Cancel
         </button>

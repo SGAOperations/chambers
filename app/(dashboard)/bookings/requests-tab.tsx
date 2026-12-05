@@ -19,7 +19,7 @@ import {
 
 function RequestsTabSkeleton() {
   const card = (wide: boolean) => (
-    <div className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] animate-pulse">
+    <div className="border border-line rounded-xl p-5 bg-card animate-pulse">
       <div className="flex items-center justify-between mb-3">
         <Skeleton className="h-4 w-40" />
         <Skeleton className={`h-5 rounded-full ${wide ? 'w-28' : 'w-16'}`} />
@@ -112,15 +112,15 @@ function formatDate(date: string) {
 }
 
 const statusColors: Record<RoomRequestStatus | RevisionRequestStatus, string> = {
-  [OPS_REVIEW]: 'bg-[#3d2200] text-[#fb923c]',
+  [OPS_REVIEW]: 'bg-caution-bg text-caution',
   [AWAITING_CSC]: 'bg-[#2a1f4d] text-[#a78bfa]',
-  Fulfilled: 'bg-[#0f3d20] text-[#4ade80]',
-  Done: 'bg-[#0f3d20] text-[#4ade80]',
-  Denied: 'bg-[#3d0f0f] text-[#f87171]',
+  Fulfilled: 'bg-success-bg text-success',
+  Done: 'bg-success-bg text-success',
+  Denied: 'bg-danger-bg text-danger',
 }
 
 const primaryBtn = 'px-3 py-1 text-sm bg-[#7c3aed] text-white rounded-lg hover:bg-[#6d28d9] disabled:opacity-60'
-const secondaryBtn = 'px-3 py-1 text-sm border border-[#1e5080] text-[#93b8d8] rounded-lg hover:text-[#f0f6ff] hover:border-[#93b8d8] disabled:opacity-60'
+const secondaryBtn = 'px-3 py-1 text-sm border border-line text-fg-2 rounded-lg hover:text-fg hover:border-fg-2 disabled:opacity-60'
 
 /**
  * The open status an admin can move a request to from the other one (issue
@@ -205,7 +205,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
 
   if (loading) return <RequestsTabSkeleton />
 
-  if (requests.length === 0 && revisions.length === 0) return <div className="text-[#6a96bb] text-sm">No requests found.</div>
+  if (requests.length === 0 && revisions.length === 0) return <div className="text-fg-3 text-sm">No requests found.</div>
 
   const filteredRequests = requests.filter(r => typeFilter === 'all' || r.scope === typeFilter)
   const hasRequestableTabling = requests.some(r => r.type === 'Tabling' && r.status === OPS_REVIEW)
@@ -221,21 +221,21 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
     <div className="space-y-6">
       {revisions.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-[#6a96bb]">Revision Requests</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Revision Requests</h3>
           {revisions.map(rv => (
             <div
               key={rv.id}
               ref={registerOrigin(rv.id)}
-              className={`border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm space-y-3 ${isDanger(rv.id) ? 'pa-row-danger' : ''}`}
+              className={`border border-line rounded-xl p-5 bg-card shadow-sm space-y-3 ${isDanger(rv.id) ? 'pa-row-danger' : ''}`}
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-semibold text-[#f0f6ff] pa-row-title">{rv.bookings?.bodies?.name || 'Unknown Body'}</span>
-                  <span className="mx-2 text-[#1e5080]">·</span>
-                  <span className="text-sm text-[#93b8d8]">{rv.bookings?.type === 'One-Time Room' ? 'One-Time/Multiple Room' : rv.bookings?.type}</span>
+                  <span className="font-semibold text-fg pa-row-title">{rv.bookings?.bodies?.name || 'Unknown Body'}</span>
+                  <span className="mx-2 text-line">·</span>
+                  <span className="text-sm text-fg-2">{rv.bookings?.type === 'One-Time Room' ? 'One-Time/Multiple Room' : rv.bookings?.type}</span>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap justify-end">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#0e2f4f] text-[#4285f4]">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-field text-focus">
                     Revision Request
                   </span>
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusColors[rv.status]}`}>
@@ -243,21 +243,21 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
                   </span>
                 </div>
               </div>
-              <div className="text-sm text-[#93b8d8] space-y-1">
-                <p><span className="font-medium text-[#f0f6ff]">Requested by:</span> {rv.users?.full_name || 'Unknown'}</p>
-                <p><span className="font-medium text-[#f0f6ff]">Purpose:</span> {rv.bookings?.purpose}</p>
-                <p><span className="font-medium text-[#f0f6ff]">Requested change:</span> {rv.change_type === 'Both' ? 'Time and Room' : rv.change_type}</p>
+              <div className="text-sm text-fg-2 space-y-1">
+                <p><span className="font-medium text-fg">Requested by:</span> {rv.users?.full_name || 'Unknown'}</p>
+                <p><span className="font-medium text-fg">Purpose:</span> {rv.bookings?.purpose}</p>
+                <p><span className="font-medium text-fg">Requested change:</span> {rv.change_type === 'Both' ? 'Time and Room' : rv.change_type}</p>
                 {(rv.change_type === 'Time' || rv.change_type === 'Both') && (rv.new_start_time || rv.new_end_time) && (
                   <p>
-                    <span className="font-medium text-[#f0f6ff]">Requested time:</span>{' '}
+                    <span className="font-medium text-fg">Requested time:</span>{' '}
                     {rv.new_start_time ? formatTime(rv.new_start_time) : '—'} – {rv.new_end_time ? formatTime(rv.new_end_time) : '—'}
                   </p>
                 )}
                 {(rv.change_type === 'Room' || rv.change_type === 'Both') && rv.new_room && (
-                  <p><span className="font-medium text-[#f0f6ff]">Requested room:</span> {rv.new_room}</p>
+                  <p><span className="font-medium text-fg">Requested room:</span> {rv.new_room}</p>
                 )}
-                <p><span className="font-medium text-[#f0f6ff]">More info:</span> {rv.more_info}</p>
-                <p><span className="font-medium text-[#f0f6ff]">Submitted:</span> {new Date(rv.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                <p><span className="font-medium text-fg">More info:</span> {rv.more_info}</p>
+                <p><span className="font-medium text-fg">Submitted:</span> {new Date(rv.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
               </div>
 
               {/*
@@ -282,15 +282,15 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
                 )}
                 <button
                   onClick={() => setDenyingRevision(rv.id)}
-                  className="px-3 py-1.5 text-sm border border-[#1e5080] text-[#f87171] rounded-lg hover:bg-[#3d0f0f] hover:border-[#f87171] transition-colors"
+                  className="px-3 py-1.5 text-sm border border-line text-danger rounded-lg hover:bg-danger-bg hover:border-danger transition-colors"
                 >
                   Deny
                 </button>
               </div>
               {rv.status === AWAITING_CSC && (
-                <p className="text-xs text-[#6a96bb]">Once CSC responds, edit the booking to grant this, or deny it.</p>
+                <p className="text-xs text-fg-3">Once CSC responds, edit the booking to grant this, or deny it.</p>
               )}
-              {moveError?.id === rv.id && <p className="text-xs text-[#f87171]">{moveError.message}</p>}
+              {moveError?.id === rv.id && <p className="text-xs text-danger">{moveError.message}</p>}
             </div>
           ))}
         </div>
@@ -300,7 +300,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
             {revisions.length > 0 && (
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-[#6a96bb]">Room Requests</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Room Requests</h3>
             )}
             <div className="flex gap-1 flex-wrap ml-auto items-center">
               {/*
@@ -311,7 +311,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
               {hasRequestableTabling && (
                 <button
                   onClick={() => setShowAutoRequest(true)}
-                  className="mr-2 px-3 py-1 text-xs bg-[#0f2a4a] border border-[#1e5080] text-[#f0f6ff] rounded-md font-medium hover:border-[#93b8d8] transition-colors"
+                  className="mr-2 px-3 py-1 text-xs bg-surface border border-line text-fg rounded-md font-medium hover:border-fg-2 transition-colors"
                 >
                   Auto-Request Tables
                 </button>
@@ -322,8 +322,8 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
                   onClick={() => setTypeFilter(f.value)}
                   className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
                     typeFilter === f.value
-                      ? 'bg-[#c8102e] text-white'
-                      : 'bg-[#0f2a4a] border border-[#1e5080] text-[#93b8d8] hover:text-[#f0f6ff] hover:border-[#93b8d8]'
+                      ? 'bg-brand text-white'
+                      : 'bg-surface border border-line text-fg-2 hover:text-fg hover:border-fg-2'
                   }`}
                 >
                   {f.label}
@@ -332,12 +332,12 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
             </div>
           </div>
           {filteredRequests.length === 0 ? (
-            <p className="text-sm text-[#6a96bb]">No requests match this filter.</p>
+            <p className="text-sm text-fg-3">No requests match this filter.</p>
           ) : filteredRequests.map(r => (
         <div
           key={r.id}
           ref={registerOrigin(r.id)}
-          className={`border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm space-y-3 ${isDanger(r.id) ? 'pa-row-danger' : ''}`}
+          className={`border border-line rounded-xl p-5 bg-card shadow-sm space-y-3 ${isDanger(r.id) ? 'pa-row-danger' : ''}`}
         >
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -345,10 +345,10 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
               <ScopeLabel
                 row={r}
                 linkedBodies={(r.room_request_bodies ?? []).map(x => ({ id: x.body_id, name: x.bodies?.name ?? '' }))}
-                className="font-semibold text-[#f0f6ff] pa-row-title"
+                className="font-semibold text-fg pa-row-title"
               />
-              <span className="mx-2 text-[#1e5080]">·</span>
-              <span className="text-sm text-[#93b8d8]">{r.type === 'One-Time Room' ? 'One-Time/Multiple Room' : r.type}</span>
+              <span className="mx-2 text-line">·</span>
+              <span className="text-sm text-fg-2">{r.type === 'One-Time Room' ? 'One-Time/Multiple Room' : r.type}</span>
             </div>
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusColors[r.status]}`}>
               {r.status}
@@ -356,9 +356,9 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
           </div>
 
           {/* Details */}
-          <div className="text-sm text-[#93b8d8] space-y-1">
-            <p><span className="font-medium text-[#f0f6ff]">Requested by:</span> {r.users?.full_name || 'Unknown'}</p>
-            <p><span className="font-medium text-[#f0f6ff]">Purpose:</span> {r.purpose}</p>
+          <div className="text-sm text-fg-2 space-y-1">
+            <p><span className="font-medium text-fg">Requested by:</span> {r.users?.full_name || 'Unknown'}</p>
+            <p><span className="font-medium text-fg">Purpose:</span> {r.purpose}</p>
             {/*
               Rendered for room requests only, and "Not specified" rather than a
               number for the ones submitted before the field existed -- inventing
@@ -368,17 +368,17 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
             */}
             {r.type !== 'Tabling' && (
               <p>
-                <span className="font-medium text-[#f0f6ff]">Expected attendance:</span>{' '}
+                <span className="font-medium text-fg">Expected attendance:</span>{' '}
                 {r.capacity != null
                   ? `${r.capacity} ${r.capacity === 1 ? 'person' : 'people'}`
-                  : <span className="text-[#6a96bb] italic">Not specified</span>}
+                  : <span className="text-fg-3 italic">Not specified</span>}
               </p>
             )}
 
             {/* One-Time & Weekly details */}
             {r.room_request_details && r.room_request_details.length > 0 && (
               <div>
-                <p className="font-medium text-[#f0f6ff]">Sessions:</p>
+                <p className="font-medium text-fg">Sessions:</p>
                 <ul className="ml-4 space-y-0.5">
                   {r.room_request_details.map((d, i) => (
                     <li key={i}>
@@ -394,7 +394,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
             {/* Tabling sessions */}
             {r.tabling_request_sessions && r.tabling_request_sessions.length > 0 && (
               <div>
-                <p className="font-medium text-[#f0f6ff]">Sessions:</p>
+                <p className="font-medium text-fg">Sessions:</p>
                 <ul className="ml-4 space-y-0.5">
                   {/* The preferred location leads, as the preferred room does on
                       a room request. Both it and the table count are omitted
@@ -416,7 +416,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
           {isOpenRequestStatus(r.status) && (
             confirmingDenial === r.id ? (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-[#93b8d8]">Are you sure?</span>
+                <span className="text-sm text-fg-2">Are you sure?</span>
                 <button
                   onClick={() => setDenyingRequest(r.id)}
                   className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
@@ -425,7 +425,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
                 </button>
                 <button
                   onClick={() => setConfirmingDenial(null)}
-                  className="px-3 py-1 text-sm border border-[#1e5080] text-[#f0f6ff] rounded-lg hover:bg-[#1a4d8a]"
+                  className="px-3 py-1 text-sm border border-line text-fg rounded-lg hover:bg-card-hover"
                 >
                   Cancel
                 </button>
@@ -480,7 +480,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
               </button>
             </div>
           )}
-          {moveError?.id === r.id && <p className="text-xs text-[#f87171]">{moveError.message}</p>}
+          {moveError?.id === r.id && <p className="text-xs text-danger">{moveError.message}</p>}
         </div>
       ))}
         </div>

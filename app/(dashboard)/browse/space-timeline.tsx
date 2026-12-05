@@ -75,15 +75,15 @@ export default function SpaceTimeline({
     <div className="space-y-5">
       {groups.map(group => (
         <section key={group.key}>
-          <h2 className="text-sm font-semibold text-[#93b8d8] mb-2 sticky top-0 z-20 bg-gradient-to-r from-[#0a1628] to-transparent py-1 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-fg-2 mb-2 sticky top-0 z-20 bg-gradient-to-r from-shell to-transparent py-1 flex items-center gap-2">
             {group.heading}
-            <span className="text-[10px] font-medium uppercase tracking-wide text-[#6a96bb] border border-[#1e5080] rounded px-1.5 py-px">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-fg-3 border border-line rounded px-1.5 py-px">
               {group.source}
             </span>
           </h2>
-          <div className="overflow-x-auto rounded-lg border border-[#1e5080] bg-[#0f2a4a]">
+          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
             <div className="min-w-[640px]">
-              <div className="flex border-b border-[#1e5080] text-[10px] text-[#6a96bb]">
+              <div className="flex border-b border-line text-[10px] text-fg-3">
                 <div className="w-32 flex-shrink-0" />
                 <div className="relative flex-1 h-5 mr-3">
                   {HOURS.slice(1, -1).map(h => (
@@ -92,20 +92,20 @@ export default function SpaceTimeline({
                     </span>
                   ))}
                 </div>
-                {group.rows.some(r => r.action) && <div className="w-20 flex-shrink-0 sticky right-0 bg-[#0f2a4a]" />}
+                {group.rows.some(r => r.action) && <div className="w-20 flex-shrink-0 sticky right-0 bg-surface" />}
               </div>
               {group.rows.map(row => (
-                <div key={row.key} className="flex items-center border-b border-[#1e5080]/50 last:border-b-0">
+                <div key={row.key} className="flex items-center border-b border-line/50 last:border-b-0">
                   <div className="w-32 flex-shrink-0 px-3 py-2 min-w-0">
-                    <p className="text-sm text-[#f0f6ff] font-medium leading-tight truncate" title={row.name}>{row.name}</p>
-                    <p className="text-[11px] text-[#6a96bb] leading-tight truncate">{row.detail}</p>
+                    <p className="text-sm text-fg font-medium leading-tight truncate" title={row.name}>{row.name}</p>
+                    <p className="text-[11px] text-fg-3 leading-tight truncate">{row.detail}</p>
                     {row.alert && (
                       <p className="text-[11px] text-amber-300/90 leading-tight truncate" title={row.alert}>⚠ {row.alert}</p>
                     )}
                   </div>
-                  <div className="relative flex-1 h-8 mr-3 rounded bg-[#0a1628]">
+                  <div className="relative flex-1 h-8 mr-3 rounded bg-shell">
                     {HOURS.slice(1, -1).map(h => (
-                      <span key={h} className="absolute inset-y-0 w-px bg-[#1e5080]/40" style={{ left: `${pct(h * 60)}%` }} />
+                      <span key={h} className="absolute inset-y-0 w-px bg-line/40" style={{ left: `${pct(h * 60)}%` }} />
                     ))}
                     {window && window.endMinute > window.startMinute && (
                       <span
@@ -122,7 +122,7 @@ export default function SpaceTimeline({
                             key={b.key}
                             title={label}
                             aria-label={label}
-                            className="absolute inset-y-1 rounded-sm bg-[#c8102e]/80 border border-[#c8102e] overflow-hidden"
+                            className="absolute inset-y-1 rounded-sm bg-brand/80 border border-brand overflow-hidden"
                             style={{ left: `${pct(b.startMinute)}%`, width: `${pct(b.endMinute) - pct(b.startMinute)}%` }}
                           >
                             {b.title && <span className="block truncate px-1 text-[10px] leading-[22px] text-white">{b.title}</span>}
@@ -139,7 +139,7 @@ export default function SpaceTimeline({
                     to stay reachable.
                   */}
                   {row.action !== undefined && (
-                    <div className="w-20 flex-shrink-0 pr-3 flex justify-end self-stretch items-center sticky right-0 z-10 bg-[#0f2a4a]">{row.action}</div>
+                    <div className="w-20 flex-shrink-0 pr-3 flex justify-end self-stretch items-center sticky right-0 z-10 bg-surface">{row.action}</div>
                   )}
                 </div>
               ))}

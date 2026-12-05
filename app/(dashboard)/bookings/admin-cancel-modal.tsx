@@ -64,15 +64,15 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
     <BookingModal title="Cancel Booking" onClose={onClose}>
       <div className="space-y-4">
         {/* Booking summary */}
-        <div className="bg-[#0f2a4a] rounded-lg px-4 py-3 space-y-1">
-          <p className="text-sm font-semibold text-[#f0f6ff]">{booking.bodyName}</p>
-          <p className="text-xs text-[#93b8d8]">{booking.purpose} · {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}</p>
+        <div className="bg-surface rounded-lg px-4 py-3 space-y-1">
+          <p className="text-sm font-semibold text-fg">{booking.bodyName}</p>
+          <p className="text-xs text-fg-2">{booking.purpose} · {booking.type === 'One-Time Room' ? 'One-Time/Multiple Room' : booking.type}</p>
         </div>
 
         {/* Scope selector — only shown for multi-session bookings */}
         {isMultiSession && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#93b8d8]">Cancellation Scope</p>
+            <p className="text-xs font-medium text-fg-2">Cancellation Scope</p>
             <div className="flex flex-col gap-2">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -81,9 +81,9 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
                   value="occurrence"
                   checked={scope === 'occurrence'}
                   onChange={() => setScope('occurrence')}
-                  className="accent-[#c8102e]"
+                  className="accent-brand"
                 />
-                <span className="text-sm text-[#f0f6ff]">This session only</span>
+                <span className="text-sm text-fg">This session only</span>
               </label>
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -92,9 +92,9 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
                   value="series"
                   checked={scope === 'series'}
                   onChange={() => setScope('series')}
-                  className="accent-[#c8102e]"
+                  className="accent-brand"
                 />
-                <span className="text-sm text-[#f0f6ff]">All sessions</span>
+                <span className="text-sm text-fg">All sessions</span>
               </label>
             </div>
           </div>
@@ -103,19 +103,19 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
         {/* Session picker — shown when "This session only" is selected */}
         {isMultiSession && scope === 'occurrence' && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#93b8d8]">Select Session</p>
+            <p className="text-xs font-medium text-fg-2">Select Session</p>
             <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
               {sessions.map(s => (
-                <label key={s.id} className="flex items-center gap-3 cursor-pointer bg-[#0f2a4a] rounded-lg px-3 py-2">
+                <label key={s.id} className="flex items-center gap-3 cursor-pointer bg-surface rounded-lg px-3 py-2">
                   <input
                     type="radio"
                     name="session"
                     value={s.id}
                     checked={selectedSessionId === s.id}
                     onChange={() => setSelectedSessionId(s.id)}
-                    className="accent-[#c8102e]"
+                    className="accent-brand"
                   />
-                  <span className="text-sm text-[#f0f6ff]">{s.label}</span>
+                  <span className="text-sm text-fg">{s.label}</span>
                 </label>
               ))}
             </div>
@@ -123,8 +123,8 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
         )}
 
         {/* Warning */}
-        <div className="bg-[#3d2200] border border-[#f97316] rounded-lg px-4 py-3">
-          <p className="text-sm font-semibold text-[#fb923c]">Warning</p>
+        <div className="bg-caution-bg border border-[#f97316] rounded-lg px-4 py-3">
+          <p className="text-sm font-semibold text-caution">Warning</p>
           <p className="text-sm text-[#fdba74] mt-0.5">
             {scope === 'series'
               ? 'This will immediately cancel all sessions in this booking.'
@@ -132,19 +132,19 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
           </p>
         </div>
 
-        {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+        {error && <p className="text-brand text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
             {saving ? 'Cancelling...' : 'Cancel Booking'}
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+            className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
           >
             Close
           </button>

@@ -141,30 +141,30 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
     return (
       <BookingModal title="Tabling Request Sent" onClose={onClose}>
         <div className="space-y-4">
-          <p className="text-sm text-[#f0f6ff]">
+          <p className="text-sm text-fg">
             Sent {result.sessions} session{result.sessions === 1 ? '' : 's'} from {result.sent} request{result.sent === 1 ? '' : 's'} to{' '}
             <span className="font-medium">{recipient}</span>
             {cc && <>, copying <span className="font-medium">{cc}</span></>}.
           </p>
-          <p className="text-sm text-[#93b8d8]">
+          <p className="text-sm text-fg-2">
             {result.sent - result.failed.length > 0 && (
               <>Those requests are now <span className="text-[#a78bfa]">Awaiting CSC</span>, and each requester has been told. </>
             )}
             When CSC replies, fulfill each request with the reservation code they give, or deny it.
           </p>
           {result.failed.length > 0 && (
-            <div className="border border-[#fb923c]/50 bg-[#3d2200]/50 rounded-lg px-3 py-2.5">
-              <p className="text-xs text-[#fb923c] font-semibold mb-1">Sent, but not moved to Awaiting CSC</p>
-              <p className="text-xs text-[#93b8d8] mb-1.5">
+            <div className="border border-caution/50 bg-caution-bg/50 rounded-lg px-3 py-2.5">
+              <p className="text-xs text-caution font-semibold mb-1">Sent, but not moved to Awaiting CSC</p>
+              <p className="text-xs text-fg-2 mb-1.5">
                 CSC has the email for these. Someone changed them while you were choosing, or the update failed — check each
                 and set its status by hand rather than sending again.
               </p>
-              <ul className="text-xs text-[#6a96bb] space-y-0.5">
+              <ul className="text-xs text-fg-3 space-y-0.5">
                 {result.failed.map((f, i) => <li key={i}>{f}</li>)}
               </ul>
             </div>
           )}
-          <button onClick={onClose} className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors">
+          <button onClick={onClose} className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors">
             Close
           </button>
         </div>
@@ -175,15 +175,15 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
   return (
     <BookingModal title="Auto-Request — Ask CSC for Tables" onClose={onClose}>
       <div className="space-y-4">
-        <p className="text-sm text-[#93b8d8]">
-          Every tabling request in <span className="text-[#fb923c] font-medium">Ops Review</span> with an upcoming date and every detail filled in is listed below.
+        <p className="text-sm text-fg-2">
+          Every tabling request in <span className="text-caution font-medium">Ops Review</span> with an upcoming date and every detail filled in is listed below.
           Tick the ones to send; CSC gets a single email with each request&apos;s dates, times, preferred locations and table counts,
           and those requests move to <span className="text-[#a78bfa] font-medium">Awaiting CSC</span>. Room requests are not included.
         </p>
 
-        <div className="border-t border-[#1e5080] pt-3">
+        <div className="border-t border-line pt-3">
           <div className="flex items-center justify-between gap-3 mb-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#6a96bb]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-fg-3">
               {loading
                 ? 'Loading…'
                 : lines.length === 0
@@ -193,7 +193,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
             {!loading && lines.length > 0 && (
               <button
                 onClick={() => setSelected(allSelected ? new Set() : new Set(lines.map(l => l.id)))}
-                className="text-xs text-[#93b8d8] hover:text-[#f0f6ff] underline underline-offset-2 transition-colors"
+                className="text-xs text-fg-2 hover:text-fg underline underline-offset-2 transition-colors"
               >
                 {allSelected ? 'Clear all' : 'Select all'}
               </button>
@@ -201,36 +201,36 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           </div>
 
           {!loading && lines.length > 0 && (
-            <div className="max-h-72 overflow-y-auto border border-[#1e5080] rounded-lg divide-y divide-[#1e5080]">
+            <div className="max-h-72 overflow-y-auto border border-line rounded-lg divide-y divide-line">
               {lines.map(l => {
                 const isOn = selected.has(l.id)
                 return (
                   <label
                     key={l.id}
                     className={`flex items-start gap-3 px-3 py-2.5 cursor-pointer transition-colors ${
-                      isOn ? 'bg-[#1a4d8a]/50' : 'hover:bg-[#1a4d8a]/25'
+                      isOn ? 'bg-card-hover/50' : 'hover:bg-card-hover/25'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isOn}
                       onChange={() => toggle(l.id)}
-                      className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[#c8102e] cursor-pointer"
+                      className="mt-0.5 h-4 w-4 flex-shrink-0 accent-brand cursor-pointer"
                     />
                     <span className="flex-1 min-w-0">
-                      <span className="block text-sm text-[#f0f6ff] truncate">{l.bodyName}</span>
-                      <span className="block text-xs text-[#6a96bb] truncate">{l.purpose} · requested by {l.requesterName}</span>
+                      <span className="block text-sm text-fg truncate">{l.bodyName}</span>
+                      <span className="block text-xs text-fg-3 truncate">{l.purpose} · requested by {l.requesterName}</span>
                       <ul className="mt-1 space-y-0.5">
                         {l.sessions.map((s, i) => (
-                          <li key={i} className="text-xs text-[#93b8d8]">
+                          <li key={i} className="text-xs text-fg-2">
                             {formatDate(s.date)} · {formatTime(s.startTime)} – {formatTime(s.endTime)}
-                            {s.location && <span className="text-[#6a96bb]"> · {s.location}</span>}
-                            {s.tables != null && <span className="text-[#6a96bb]"> · {s.tables} {s.tables === 1 ? 'table' : 'tables'}</span>}
+                            {s.location && <span className="text-fg-3"> · {s.location}</span>}
+                            {s.tables != null && <span className="text-fg-3"> · {s.tables} {s.tables === 1 ? 'table' : 'tables'}</span>}
                           </li>
                         ))}
                       </ul>
                       {l.pastSessions > 0 && (
-                        <span className="block text-[10px] text-[#6a96bb] mt-1">
+                        <span className="block text-[10px] text-fg-3 mt-1">
                           {l.pastSessions} earlier date{l.pastSessions === 1 ? ' has' : 's have'} passed and will be left out
                         </span>
                       )}
@@ -240,7 +240,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
                         again -- but it should never be resent by accident.
                       */}
                       {l.previouslySentAt && (
-                        <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#3d2200] text-[#fb923c]">
+                        <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-caution-bg text-caution">
                           Already sent {formatStamp(l.previouslySentAt)}{l.previouslySentBy ? ` by ${l.previouslySentBy}` : ''}
                         </span>
                       )}
@@ -252,7 +252,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           )}
 
           {!loading && lines.length === 0 && !error && (
-            <p className="text-sm text-[#6a96bb]">
+            <p className="text-sm text-fg-3">
               {incomplete.length > 0
                 ? 'No tabling request in Ops Review is ready to send.'
                 : 'No tabling request in Ops Review has an upcoming date.'}
@@ -267,18 +267,18 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           question they have to send back before they can reserve anything.
         */}
         {incomplete.length > 0 && !loading && (
-          <div className="border border-[#fb923c]/40 bg-[#3d2200]/40 rounded-lg px-3 py-2.5">
-            <p className="text-xs text-[#fb923c] font-medium mb-1">
+          <div className="border border-caution/40 bg-caution-bg/40 rounded-lg px-3 py-2.5">
+            <p className="text-xs text-caution font-medium mb-1">
               {incomplete.length} not listed — missing details
             </p>
-            <p className="text-xs text-[#93b8d8] mb-1.5">
+            <p className="text-xs text-fg-2 mb-1.5">
               These cannot be sent until every field is filled in. Get the rest from the requester, or handle them with CSC directly.
             </p>
-            <ul className="text-xs text-[#6a96bb] space-y-1">
+            <ul className="text-xs text-fg-3 space-y-1">
               {incomplete.map(ic => (
                 <li key={ic.id}>
                   {ic.bodyName} · {ic.purpose || <em>no purpose</em>} · {formatDate(ic.firstDate)} · requested by {ic.requesterName}
-                  <span className="block text-[#fb923c]">Missing: {ic.missing.join(', ')}</span>
+                  <span className="block text-caution">Missing: {ic.missing.join(', ')}</span>
                 </li>
               ))}
             </ul>
@@ -290,11 +290,11 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           for, but each still needs denying or fulfilling by hand.
         */}
         {skipped.length > 0 && !loading && (
-          <div className="border border-[#fb923c]/40 bg-[#3d2200]/40 rounded-lg px-3 py-2.5">
-            <p className="text-xs text-[#fb923c] font-medium mb-1">
+          <div className="border border-caution/40 bg-caution-bg/40 rounded-lg px-3 py-2.5">
+            <p className="text-xs text-caution font-medium mb-1">
               {skipped.length} not listed — every date has passed
             </p>
-            <ul className="text-xs text-[#6a96bb] space-y-0.5">
+            <ul className="text-xs text-fg-3 space-y-0.5">
               {skipped.slice(0, 5).map(sk => (
                 <li key={sk.id}>{sk.bodyName} · {sk.purpose}{sk.lastDate && <> · last date {formatDate(sk.lastDate)}</>}</li>
               ))}
@@ -303,28 +303,28 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           </div>
         )}
 
-        {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+        {error && <p className="text-brand text-sm">{error}</p>}
 
         {!loading && blocked && (
-          <div className="border border-[#fb923c]/50 bg-[#3d2200]/50 rounded-lg px-3 py-2.5">
-            <p className="text-xs text-[#fb923c] font-semibold mb-1">Sending is disabled here</p>
-            <p className="text-xs text-[#93b8d8]">{blocked}</p>
+          <div className="border border-caution/50 bg-caution-bg/50 rounded-lg px-3 py-2.5">
+            <p className="text-xs text-caution font-semibold mb-1">Sending is disabled here</p>
+            <p className="text-xs text-fg-2">{blocked}</p>
           </div>
         )}
 
         {!loading && !blocked && selected.size > 0 && (
           <div className={`rounded-lg px-3 py-2.5 border ${
             recipientIsReal
-              ? 'border-[#c8102e]/60 bg-[#3d0f0f]/50'
-              : 'border-[#1e5080] bg-[#0f2a4a]'
+              ? 'border-brand/60 bg-danger-bg/50'
+              : 'border-line bg-surface'
           }`}>
-            <p className="text-xs text-[#93b8d8]">
+            <p className="text-xs text-fg-2">
               {recipientIsReal ? 'This goes to CSC for real:' : 'Redirected — this is not CSC:'}
             </p>
-            <p className="text-sm text-[#f0f6ff] font-medium break-all mt-0.5">{recipient}</p>
-            {cc && <p className="text-xs text-[#6a96bb] mt-0.5">copying {cc}</p>}
+            <p className="text-sm text-fg font-medium break-all mt-0.5">{recipient}</p>
+            {cc && <p className="text-xs text-fg-3 mt-0.5">copying {cc}</p>}
             {selectedResends > 0 && (
-              <p className="text-xs text-[#fb923c] mt-1.5">
+              <p className="text-xs text-caution mt-1.5">
                 {selectedResends} of these {selectedResends === 1 ? 'has' : 'have'} been sent to CSC before.
               </p>
             )}
@@ -335,13 +335,13 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           <button
             onClick={send}
             disabled={sending || loading || selected.size === 0 || !!blocked}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
             {sending ? 'Sending…' : `Send to CSC (${selectedSessions} session${selectedSessions === 1 ? '' : 's'})`}
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+            className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
           >
             Cancel
           </button>

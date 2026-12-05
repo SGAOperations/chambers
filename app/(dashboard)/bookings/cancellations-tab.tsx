@@ -9,7 +9,7 @@ function CancellationsTabSkeleton() {
   return (
     <div className="space-y-4">
       {[0, 1, 2].map(i => (
-        <div key={i} className="border border-[#1e5080] rounded-xl p-5 bg-[#184073] animate-pulse">
+        <div key={i} className="border border-line rounded-xl p-5 bg-card animate-pulse">
           <div className="flex items-center justify-between">
             <div className="space-y-1.5">
               <Skeleton className="h-4 w-40" />
@@ -146,10 +146,10 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
 
   const header = (
     <div className="flex items-center justify-between flex-wrap gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-widest text-[#6a96bb]">Cancellation Requests</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Cancellation Requests</h3>
       <button
         onClick={() => setShowAutoCancel(true)}
-        className="px-3 py-1.5 text-sm bg-[#0f2a4a] border border-[#1e5080] text-[#f0f6ff] rounded-lg font-medium hover:border-[#93b8d8] transition-colors"
+        className="px-3 py-1.5 text-sm bg-surface border border-line text-fg rounded-lg font-medium hover:border-fg-2 transition-colors"
       >
         Auto-Cancel
       </button>
@@ -164,7 +164,7 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
   if (cancellations.length === 0) return (
     <div className="space-y-4">
       {header}
-      <p className="text-[#6a96bb] text-sm">No cancellation requests found.</p>
+      <p className="text-fg-3 text-sm">No cancellation requests found.</p>
       {showAutoCancel && <AutoCancelModal onClose={() => setShowAutoCancel(false)} />}
     </div>
   )
@@ -176,39 +176,39 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
         <div
           key={c.id}
           ref={registerOrigin(c.id)}
-          className={`border border-[#1e5080] rounded-xl p-5 bg-[#184073] shadow-sm ${isDanger(c.id) ? 'pa-row-danger' : ''}`}
+          className={`border border-line rounded-xl p-5 bg-card shadow-sm ${isDanger(c.id) ? 'pa-row-danger' : ''}`}
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-semibold text-[#f0f6ff] pa-row-title">{c.bookings?.bodies?.name}</p>
-              <p className="text-sm text-[#93b8d8]">{c.bookings?.purpose} · {c.bookings?.type}</p>
+              <p className="font-semibold text-fg pa-row-title">{c.bookings?.bodies?.name}</p>
+              <p className="text-sm text-fg-2">{c.bookings?.purpose} · {c.bookings?.type}</p>
             </div>
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
               c.status === 'Pending'
-                ? 'bg-[#3d2200] text-[#fb923c]'
+                ? 'bg-caution-bg text-caution'
                 : c.status === 'Dismissed'
-                  ? 'bg-[#0f2a4a] text-[#93b8d8]'
-                  : 'bg-[#0f3d20] text-[#4ade80]'
+                  ? 'bg-surface text-fg-2'
+                  : 'bg-success-bg text-success'
             }`}>
               {c.status}
             </span>
           </div>
 
-          <div className="mt-3 text-sm text-[#93b8d8] space-y-0.5">
-            <p><span className="font-medium text-[#f0f6ff]">Requested by:</span> {c.users?.full_name}</p>
-            <p><span className="font-medium text-[#f0f6ff]">Scope:</span> {c.scope === 'occurrence' ? 'Single occurrence' : 'Entire series'}</p>
-            <p><span className="font-medium text-[#f0f6ff]">Cancellation Type:</span> {c.cancellation_type === 'Virtual' ? 'Going Virtual' : 'Full Cancellation'}</p>
+          <div className="mt-3 text-sm text-fg-2 space-y-0.5">
+            <p><span className="font-medium text-fg">Requested by:</span> {c.users?.full_name}</p>
+            <p><span className="font-medium text-fg">Scope:</span> {c.scope === 'occurrence' ? 'Single occurrence' : 'Entire series'}</p>
+            <p><span className="font-medium text-fg">Cancellation Type:</span> {c.cancellation_type === 'Virtual' ? 'Going Virtual' : 'Full Cancellation'}</p>
             {c.scope === 'occurrence' && c.occurrence_date && (
-              <p><span className="font-medium text-[#f0f6ff]">Date:</span> {formatDate(c.occurrence_date)}</p>
+              <p><span className="font-medium text-fg">Date:</span> {formatDate(c.occurrence_date)}</p>
             )}
             {c.reservation_code && (
-              <p><span className="font-medium text-[#f0f6ff]">Res. Code:</span> <span className="font-mono">{c.reservation_code}</span></p>
+              <p><span className="font-medium text-fg">Res. Code:</span> <span className="font-mono">{c.reservation_code}</span></p>
             )}
-            <p><span className="font-medium text-[#f0f6ff]">Submitted:</span> {formatSubmitted(c.created_at)}</p>
+            <p><span className="font-medium text-fg">Submitted:</span> {formatSubmitted(c.created_at)}</p>
           </div>
 
           {dismissError[c.id] && (
-            <p className="mt-3 text-sm text-[#fb923c]">{dismissError[c.id]}</p>
+            <p className="mt-3 text-sm text-caution">{dismissError[c.id]}</p>
           )}
 
           {/*
@@ -217,28 +217,28 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
             nothing is left to do.
           */}
           {c.status === 'Dismissed' && (
-            <p className="mt-3 text-sm text-[#93b8d8]">
+            <p className="mt-3 text-sm text-fg-2">
               Dismissed without cancelling. The booking is left at Pending Cancellation for an admin to set in the booking editor.
             </p>
           )}
 
           {c.status === 'Pending' && (
             confirmingDismiss === c.id ? (
-              <div className="mt-4 rounded-lg border border-[#1e5080] bg-[#0f2a4a] p-3 space-y-2">
-                <p className="text-sm text-[#93b8d8]">
-                  Close this request <span className="text-[#f0f6ff] font-medium">without acting on it</span>?
+              <div className="mt-4 rounded-lg border border-line bg-surface p-3 space-y-2">
+                <p className="text-sm text-fg-2">
+                  Close this request <span className="text-fg font-medium">without acting on it</span>?
                   Its status is not applied and CSC is not asked to release anything. The booking stays at Pending Cancellation for you to set in the booking editor.
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => dismiss(c.id)}
-                    className="px-3 py-1.5 text-sm bg-[#c8102e] hover:bg-[#a50d26] text-white rounded-lg font-medium transition-colors"
+                    className="px-3 py-1.5 text-sm bg-brand hover:bg-[#a50d26] text-white rounded-lg font-medium transition-colors"
                   >
                     Dismiss request
                   </button>
                   <button
                     onClick={() => setConfirmingDismiss(null)}
-                    className="px-3 py-1.5 text-sm text-[#93b8d8] hover:text-[#f0f6ff] rounded-lg font-medium transition-colors"
+                    className="px-3 py-1.5 text-sm text-fg-2 hover:text-fg rounded-lg font-medium transition-colors"
                   >
                     Keep it
                   </button>
@@ -249,7 +249,7 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
                 <button
                   onClick={() => markDone(c.id)}
                   disabled={updating === c.id}
-                  className="px-3 py-1.5 text-sm bg-[#0a1628] hover:bg-[#0f2040] text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 text-sm bg-shell hover:bg-shell-hover text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   {updating === c.id ? 'Updating...' : 'Mark as Done'}
                 </button>
@@ -261,7 +261,7 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
                 <button
                   onClick={() => setConfirmingDismiss(c.id)}
                   disabled={updating === c.id}
-                  className="px-3 py-1.5 text-sm bg-[#0f2a4a] border border-[#1e5080] text-[#93b8d8] hover:text-[#f0f6ff] hover:border-[#93b8d8] rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 text-sm bg-surface border border-line text-fg-2 hover:text-fg hover:border-fg-2 rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   Dismiss
                 </button>

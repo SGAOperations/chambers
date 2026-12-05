@@ -50,7 +50,7 @@ export default function SignInButton({ sgauthUrl }: { sgauthUrl: string }) {
     <button
       onClick={signIn}
       disabled={!isOnline || checking}
-      className="bg-[#c8102e] hover:bg-[#a00d24] text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 whitespace-nowrap"
+      className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 whitespace-nowrap"
     >
       {!isOnline ? 'Offline' : checking ? 'Checking…' : 'Sign in'}
     </button>

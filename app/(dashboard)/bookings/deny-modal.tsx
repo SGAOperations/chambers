@@ -16,8 +16,8 @@ interface DenyModalProps {
   kind?: 'request' | 'revision'
 }
 
-const inputCls = "w-full bg-[#0f2a4a] border border-[#1e5080] rounded-lg px-3 py-2.5 text-sm text-[#f0f6ff] placeholder:text-[#6a96bb] focus:outline-none focus:ring-2 focus:ring-[#c8102e]/30 focus:border-[#c8102e] transition"
-const labelCls = "block text-xs font-medium text-[#93b8d8] mb-1"
+const inputCls = "w-full bg-surface border border-line rounded-lg px-3 py-2.5 text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+const labelCls = "block text-xs font-medium text-fg-2 mb-1"
 
 export default function DenyModal({ requestId, onClose, onDenied, kind = 'request' }: DenyModalProps) {
   const [reason, setReason] = useState('')
@@ -72,19 +72,19 @@ export default function DenyModal({ requestId, onClose, onDenied, kind = 'reques
           />
         </div>
 
-        {error && <p className="text-[#c8102e] text-sm">{error}</p>}
+        {error && <p className="text-brand text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="px-4 py-2 bg-[#c8102e] hover:bg-[#a00d24] text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
             {saving ? 'Denying...' : isRevision ? 'Deny Revision' : 'Deny Request'}
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-[#1e5080] text-[#f0f6ff] text-sm rounded-lg hover:bg-[#1a4d8a] transition-colors"
+            className="px-4 py-2 border border-line text-fg text-sm rounded-lg hover:bg-card-hover transition-colors"
           >
             Cancel
           </button>
