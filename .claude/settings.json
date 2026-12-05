@@ -23,7 +23,8 @@
       "Bash(node scripts/port-artifacts.mjs *)",
       "Bash(node scripts/port-worktrees.mjs *)",
       "Bash(node scripts/port-budget.mjs *)",
-      "Bash(node scripts/port-tracker.mjs *)"
+      "Bash(node scripts/port-tracker.mjs *)",
+      "Bash(cd *)"
     ],
     "deny": [
       "Bash(gh pr merge *)",
