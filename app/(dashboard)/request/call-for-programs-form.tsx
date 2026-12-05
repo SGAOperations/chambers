@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import TimePicker from '../bookings/time-picker'
+import TimeField from '@/app/_components/time-field'
 import {
   CHANGE_TYPE_LABELS,
   DAYS,
@@ -241,11 +241,11 @@ export default function CallForProgramsForm({
                 <div className="flex-1 min-w-0">
                   <label className={labelCls}>{isRange ? 'Earliest start *' : 'Start Time *'}</label>
                   {/* Weekly slots start on the hour or the half hour (issue #163). */}
-                  <TimePicker interval={30} value={startTime} onChange={setStartTime} />
+                  <TimeField interval={30} value={startTime} onChange={setStartTime} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <label className={labelCls}>{isRange ? 'Latest end *' : 'End Time *'}</label>
-                  <TimePicker interval={15} value={endTime} onChange={setEndTime} />
+                  <TimeField interval={15} value={endTime} onChange={setEndTime} />
                 </div>
               </div>
               <label className="flex items-center gap-2.5 cursor-pointer text-sm text-fg-2">
