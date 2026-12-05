@@ -160,7 +160,7 @@ export function buildCancelModal(sessions: CancellableSession[]) {
       type: 'context',
       elements: [{
         type: 'mrkdwn',
-        text: 'This files a request with Operational Affairs, the same as Request Cancellation in Meetings. The booking shows as Pending Cancellation until it is settled.',
+        text: 'This files a request with Operational Affairs, the same as Change this meeting in Meetings. The booking shows as Pending Cancellation until it is settled.',
       }],
     },
   ]
@@ -216,7 +216,7 @@ export function parseCancelSubmission(
     vals.scope_block?.scope_action?.selected_option?.value === 'series' ? 'series' : 'occurrence'
 
   // My Rooms offers no scope choice for a one-session room or tabling booking and
-  // files it as the whole booking (cancel-modal.tsx); do the same, so the two
+  // files it as the whole booking (meetings/change-meeting.tsx); do the same, so the two
   // never file different requests for the same booking.
   if (session.type !== 'Weekly Room' && session.sessionCount <= 1) scope = 'series'
 

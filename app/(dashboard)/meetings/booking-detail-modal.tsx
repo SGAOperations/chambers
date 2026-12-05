@@ -23,15 +23,18 @@ import {
 } from '@/lib/booking-status'
 import { OPEN_STATUS_DESCRIPTIONS, type OpenRequestStatus } from '@/lib/request-status'
 import { buildMeetingIcs } from '@/lib/meeting-ics'
+import ChangeMeeting from './change-meeting'
 
 interface BookingDetailModalProps {
   booking: FlatBooking
   isLeadership: boolean
   /** Before today: nothing to add to a calendar, and nothing left to cancel or revise. */
   isPast?: boolean
+  /** Every upcoming meeting in the same booking, this one included. */
+  siblings: FlatBooking[]
   onClose: () => void
-  onCancelClick: () => void
-  onRevisionClick: () => void
+  /** A change was requested: close and refresh. */
+  onChanged: () => void
 }
 
 /**
@@ -75,7 +78,10 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   )
 }
 
-export default function BookingDetailModal({ booking, isLeadership, isPast = false, onClose, onCancelClick, onRevisionClick }: BookingDetailModalProps) {
+export default function BookingDetailModal({ booking, isLeadership, isPast = false, siblings, onClose, onChanged }: BookingDetailModalProps) {
+  // "Change this meeting" replaces the panel's content rather than opening a
+  // second modal over it (issue #308).
+  const [changing, setChanging] = useState(false)
   const canCancel = !isPast && isLeadership && isCancellable(booking.split)
   const canRevise = !isPast && isLeadership && isRevisable(booking.split)
   // Members see what the body asked for at once; leaders also see that
@@ -124,6 +130,15 @@ export default function BookingDetailModal({ booking, isLeadership, isPast = fal
       }
       onClose={onClose}
     >
+      {changing ? (
+        <ChangeMeeting
+          booking={booking}
+          siblings={siblings}
+          hasOpenRevision={!!openRevision}
+          onBack={() => setChanging(false)}
+          onDone={onChanged}
+        />
+      ) : (
       <div className="space-y-5">
         {/* The status, explained where it is shown (issue #306), in place of the old glossary. */}
         {definition && (
@@ -217,29 +232,18 @@ export default function BookingDetailModal({ booking, isLeadership, isPast = fal
               </div>
             )}
 
-            {(canRevise && !openRevision) || canCancel ? (
-              <div className="flex flex-wrap gap-2">
-                {canRevise && !openRevision && (
-                  <button
-                    onClick={onRevisionClick}
-                    className="flex-1 min-w-[10rem] py-2.5 rounded-xl bg-card-hover hover:bg-line text-fg font-semibold text-sm transition-colors"
-                  >
-                    Request Revision
-                  </button>
-                )}
-                {canCancel && (
-                  <button
-                    onClick={onCancelClick}
-                    className="flex-1 min-w-[10rem] py-2.5 rounded-xl border border-danger/40 bg-danger-bg hover:bg-danger/20 text-danger font-semibold text-sm transition-colors"
-                  >
-                    Request Cancellation
-                  </button>
-                )}
-              </div>
-            ) : null}
+            {(canCancel || (canRevise && !openRevision)) && (
+              <button
+                onClick={() => setChanging(true)}
+                className="w-full py-2.5 rounded-xl bg-card-hover hover:bg-line text-fg font-semibold text-sm transition-colors"
+              >
+                Change this meeting
+              </button>
+            )}
           </section>
         )}
       </div>
+      )}
     </BookingModal>
   )
 }

@@ -1,8 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import CancelModal from './cancel-modal'
-import RevisionModal from './revision-modal'
 import BookingDetailModal from './booking-detail-modal'
 import CalendarView from './calendar-view'
 import CallForProgramsBanner from './call-for-programs-banner'
@@ -84,24 +82,6 @@ export default function MeetingsClient({
   const [memberFilter, setMemberFilter] = useState<MemberFilter>('All')
   const [senateTypePreferences, setSenateTypePreferences] =
     useState<Record<string, boolean>>(initialSenateTypePreferences)
-  const [cancellingBooking, setCancellingBooking] = useState<{
-    id: string
-    type: 'One-Time Room' | 'Weekly Room' | 'Tabling'
-    bodyName: string
-    purpose: string
-    location: string
-    date: string
-    occurrenceId?: string
-    sessionCount?: number
-  } | null>(null)
-  const [revisingBooking, setRevisingBooking] = useState<{
-    id: string
-    type: 'One-Time Room' | 'Weekly Room' | 'Tabling'
-    bodyName: string
-    purpose: string
-    location: string
-  } | null>(null)
-
   // Memoised on `today` so the listener registered below is not re-bound on every
   // render, and so it can never capture a stale boundary.
   const fetchBookings = useCallback(async () => {
@@ -270,48 +250,12 @@ export default function MeetingsClient({
           booking={detailBooking}
           isLeadership={detailBooking.canManage}
           isPast={detailIsPast}
+          siblings={all.filter(b => b.bookingId === detailBooking.bookingId && b.date >= today)}
           onClose={() => setDetailBooking(null)}
-          onCancelClick={() => {
-            const sessionCount = all.filter(b => b.bookingId === detailBooking.bookingId && b.date >= today).length
-            setCancellingBooking({
-              id: detailBooking.bookingId,
-              type: detailBooking.type,
-              bodyName: detailBooking.bodyName,
-              purpose: detailBooking.purpose,
-              location: detailBooking.location,
-              date: detailBooking.date,
-              occurrenceId: detailBooking.id,
-              sessionCount,
-            })
+          onChanged={() => {
             setDetailBooking(null)
-          }}
-          onRevisionClick={() => {
-            setRevisingBooking({
-              id: detailBooking.bookingId,
-              type: detailBooking.type,
-              bodyName: detailBooking.bodyName,
-              purpose: detailBooking.purpose,
-              location: detailBooking.location,
-            })
-            setDetailBooking(null)
-          }}
-        />
-      )}
-      {cancellingBooking && (
-        <CancelModal
-          booking={cancellingBooking}
-          onClose={() => setCancellingBooking(null)}
-          onSuccess={() => {
-            setCancellingBooking(null)
             fetchBookings()
           }}
-        />
-      )}
-      {revisingBooking && (
-        <RevisionModal
-          booking={revisingBooking}
-          onClose={() => setRevisingBooking(null)}
-          onSuccess={() => setRevisingBooking(null)}
         />
       )}
     </div>
