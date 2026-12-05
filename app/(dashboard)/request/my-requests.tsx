@@ -126,7 +126,7 @@ function RequestCard({ r }: { r: MyRequest }) {
         type="button"
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
-        className="w-full text-left flex items-start gap-3 px-4 sm:px-5 py-3.5 hover:bg-card-hover transition-colors"
+        className="w-full text-left flex items-start gap-3 px-4 sm:px-5 py-3.5 hover:bg-card-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3">
@@ -141,7 +141,7 @@ function RequestCard({ r }: { r: MyRequest }) {
       </button>
 
       {open && (
-        <div className="px-4 sm:px-5 pb-4 space-y-4">
+        <div className="mx-4 sm:mx-5 pt-4 pb-5 border-t border-line/60 space-y-5">
           {isOpenRequestStatus(r.status) && (
             <p className="text-sm text-fg-2">{OPEN_STATUS_DESCRIPTIONS[r.status]}</p>
           )}
