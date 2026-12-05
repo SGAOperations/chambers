@@ -149,7 +149,7 @@ export default function CancelModal({ booking, onClose, onSuccess }: CancelModal
           </div>
         )}
 
-        {error && <p className="text-brand text-sm">{error}</p>}
+        {error && <p className="text-danger text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button

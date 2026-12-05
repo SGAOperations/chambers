@@ -57,7 +57,7 @@ describe('with no session', () => {
     expect(passesThrough(await request('/api/administrator/requests'))).toBe(true)
   })
 
-  it.each(['/my-rooms', '/bookings', '/management', '/request', '/slack/connect'])(
+  it.each(['/meetings', '/bookings', '/management', '/request', '/slack/connect'])(
     'sends a person opening %s to SGAuth sign-in, and back afterwards',
     async path => {
       const res = await request(path)
@@ -70,5 +70,25 @@ describe('with no session', () => {
 
   it('does not mistake a path that merely starts like a public one', async () => {
     expect((await request('/displayx')).status).toBe(307)
+  })
+})
+
+describe('the landing page with a session (#305)', () => {
+  const COOKIE = '__Secure-sgauth.session_token=abc'
+  const withCookie = (path: string) =>
+    proxy(new NextRequest(`https://chambers.northeasternsga.com${path}`, { headers: { cookie: COOKIE } }))
+
+  it('sends a signed-in visitor to their meetings before anything renders', async () => {
+    const res = await withCookie('/')
+    expect(res.status).toBe(307)
+    expect(res.headers.get('location')).toBe('https://chambers.northeasternsga.com/meetings')
+  })
+
+  it('lets through a visitor whose cookie SGAuth rejected, so the two never loop', async () => {
+    expect(passesThrough(await withCookie('/?signed_out=1'))).toBe(true)
+  })
+
+  it('leaves every other public page alone', async () => {
+    expect(passesThrough(await withCookie('/faq'))).toBe(true)
   })
 })

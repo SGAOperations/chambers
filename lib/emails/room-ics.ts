@@ -77,7 +77,7 @@ export function buildRoomIcs(
       // Tentative rides on the event itself rather than on the wording, so
       // Outlook hatches it and it counts as busy-tentative.
       lines.push(calendarStateOf(s.split) === 'tentative' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED')
-      lines.push(`DESCRIPTION:${escapeIcs(`${s.status} in Chambers. See My Rooms for the booking.`)}`)
+      lines.push(`DESCRIPTION:${escapeIcs(`${s.status} in Chambers. See Meetings for the booking.`)}`)
     }
 
     if (sequence !== undefined) lines.push(`SEQUENCE:${sequence}`)
@@ -106,7 +106,7 @@ function statusLine(s: Pick<RoomSession, 'split'>): string {
 }
 
 function descriptionLine(status: string): string {
-  return `DESCRIPTION:${escapeIcs(`${status} in Chambers. See My Rooms for the booking.`)}`
+  return `DESCRIPTION:${escapeIcs(`${status} in Chambers. See Meetings for the booking.`)}`
 }
 
 /** Whether a week matches what the series' pattern would generate for it, and so needs no override. */

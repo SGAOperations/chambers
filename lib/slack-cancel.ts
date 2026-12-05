@@ -8,7 +8,7 @@ import {
   formatTime,
   type FlatBooking,
   type MyRoomsResponse,
-} from '@/app/(dashboard)/my-rooms/shared'
+} from '@/app/(dashboard)/meetings/shared'
 import type { CancellationScope, CancellationType } from './cancellation-request'
 import { isCancellable } from './booking-status'
 
@@ -160,7 +160,7 @@ export function buildCancelModal(sessions: CancellableSession[]) {
       type: 'context',
       elements: [{
         type: 'mrkdwn',
-        text: 'This files a request with Operational Affairs, the same as Request Cancellation in My Rooms. The booking shows as Pending Cancellation until it is settled.',
+        text: 'This files a request with Operational Affairs, the same as Request Cancellation in Meetings. The booking shows as Pending Cancellation until it is settled.',
       }],
     },
   ]
@@ -170,7 +170,7 @@ export function buildCancelModal(sessions: CancellableSession[]) {
       type: 'context',
       elements: [{
         type: 'mrkdwn',
-        text: `Showing the next ${MAX_OPTIONS} sessions. Later ones can be cancelled from <https://chambers.northeasternsga.com/my-rooms|My Rooms>.`,
+        text: `Showing the next ${MAX_OPTIONS} sessions. Later ones can be cancelled from <https://chambers.northeasternsga.com/meetings|Meetings>.`,
       }],
     })
   }

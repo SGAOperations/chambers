@@ -29,7 +29,7 @@ export default async function DashboardLayout({
 }) {
   const result = await resolveShellIdentity()
 
-  if (result.status === 'unauthenticated') redirect('/')
+  if (result.status === 'unauthenticated') redirect('/?signed_out=1')
   if (result.status === 'onboarding') redirect('/onboarding')
 
   return (

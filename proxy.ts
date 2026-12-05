@@ -1,3 +1,4 @@
+import { NextResponse, type NextRequest } from 'next/server'
 import { createSgaProxy } from '@nusgaops/sgauth/proxy'
 
 /**
@@ -25,7 +26,7 @@ import { createSgaProxy } from '@nusgaops/sgauth/proxy'
  *   /manifest.json, /icons the PWA's own files
  *   /opsemaillogo.png      loaded by mail clients from sent email
  */
-export const proxy = createSgaProxy({
+const sgaProxy = createSgaProxy({
   publicPaths: [
     '/',
     '/faq',
@@ -40,6 +41,28 @@ export const proxy = createSgaProxy({
     /^\/data-api-jwks[^/]*\.json$/,
   ],
 })
+
+/** SGAuth's session cookie, named as the SDK names it. */
+const SESSION_COOKIE = process.env.SGAUTH_COOKIE_NAME || '__Secure-sgauth.session_token'
+
+/**
+ * A signed-in visitor to the landing page goes straight to their meetings
+ * (#305). This used to happen in the browser: the page rendered, the Sign in
+ * button sat greyed out as "Checking…" while it asked /api/me/login-state, and
+ * then the page jumped. Here it is a redirect before anything renders.
+ *
+ * Like the SGAuth proxy, it only looks for the cookie and never calls SGAuth.
+ * A cookie SGAuth then rejects lands the dashboard layout on
+ * /?signed_out=1, which this lets through, so the two can never bounce a
+ * visitor back and forth.
+ */
+export function proxy(req: NextRequest) {
+  const { pathname, searchParams } = req.nextUrl
+  if (pathname === '/' && !searchParams.has('signed_out') && req.cookies.get(SESSION_COOKIE)?.value) {
+    return NextResponse.redirect(new URL('/meetings', req.url), 307)
+  }
+  return sgaProxy(req)
+}
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],

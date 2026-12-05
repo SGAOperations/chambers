@@ -22,11 +22,11 @@ export default function OnboardingPage() {
       const res = await fetch('/api/onboarding/state', { cache: 'no-store' })
 
       if (res.status === 401) {
-        router.push('/')
+        router.push('/?signed_out=1')
         return
       }
       if (res.status === 409) {
-        router.push('/my-rooms')
+        router.push('/meetings')
         return
       }
       if (!res.ok) {
@@ -74,7 +74,7 @@ export default function OnboardingPage() {
       setError(data.error ?? 'Something went wrong.')
       return
     }
-    window.location.href = '/my-rooms'
+    window.location.href = '/meetings'
   }
 
   if (loading) return null
@@ -127,7 +127,7 @@ export default function OnboardingPage() {
                 className={inputClass}
               />
             </div>
-            {error && <p className="text-brand text-sm">{error}</p>}
+            {error && <p className="text-danger text-sm">{error}</p>}
             <button onClick={handleSaveName} disabled={submitting} className={btnClass}>
               {submitting ? 'Saving…' : 'Finish Setup'}
             </button>

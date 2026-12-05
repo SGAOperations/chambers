@@ -210,7 +210,7 @@ export default function EventFormsSection() {
                         <button
                           onClick={() => deleteRow(t)}
                           disabled={busyId === t.id}
-                          className="text-xs text-brand hover:text-brand-hover font-medium transition-colors disabled:opacity-40"
+                          className="text-xs text-danger hover:text-danger/80 font-medium transition-colors disabled:opacity-40"
                         >
                           Confirm
                         </button>
@@ -224,7 +224,7 @@ export default function EventFormsSection() {
                     ) : (
                       <button
                         onClick={() => { setMsg(null); setConfirmingDelete(t.id) }}
-                        className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+                        className="text-xs text-danger hover:text-danger/80 font-medium transition-colors"
                       >
                         Delete
                       </button>
@@ -268,7 +268,7 @@ export default function EventFormsSection() {
       </div>
 
       {msg && (
-        <p className={`text-sm mt-3 ${msg.ok ? 'text-green-400' : 'text-brand'}`}>{msg.text}</p>
+        <p className={`text-sm mt-3 ${msg.ok ? 'text-green-400' : 'text-danger'}`}>{msg.text}</p>
       )}
     </div>
   )

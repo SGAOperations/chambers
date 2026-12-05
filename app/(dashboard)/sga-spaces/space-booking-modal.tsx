@@ -493,7 +493,7 @@ export default function SpaceBookingModal({
 
           {/* Title */}
           <div>
-            <label className={labelCls}>Booking Title <span className="text-brand">*</span></label>
+            <label className={labelCls}>Booking Title <span className="text-danger">*</span></label>
             <input
               type="text"
               value={title}
@@ -513,7 +513,7 @@ export default function SpaceBookingModal({
             </div>
           ) : (
             <div>
-              <label className={labelCls}>{creatingSeries ? 'First Date' : 'Date'} <span className="text-brand">*</span></label>
+              <label className={labelCls}>{creatingSeries ? 'First Date' : 'Date'} <span className="text-danger">*</span></label>
               <DateField value={date} onChange={setDate} required />
             </div>
           )}
@@ -582,7 +582,7 @@ export default function SpaceBookingModal({
           {/* Repeat until (creating or editing a series) */}
           {(creatingSeries || editingSeries) && (
             <div>
-              <label className={labelCls}>Repeat Until <span className="text-brand">*</span></label>
+              <label className={labelCls}>Repeat Until <span className="text-danger">*</span></label>
               <DateField
                 value={until}
                 onChange={setUntil}
@@ -666,7 +666,7 @@ export default function SpaceBookingModal({
                     <button
                       type="button"
                       onClick={() => removeAttendee(a.id)}
-                      className="text-fg-2 hover:text-brand transition-colors"
+                      className="text-fg-2 hover:text-fg transition-colors"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -685,7 +685,7 @@ export default function SpaceBookingModal({
                       type="button"
                       onClick={() => removeExternalAttendee(email)}
                       aria-label={`Remove ${email}`}
-                      className="text-fg-2 hover:text-brand transition-colors"
+                      className="text-fg-2 hover:text-fg transition-colors"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>

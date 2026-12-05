@@ -253,7 +253,7 @@ export default function WeeklyForm({ bodies, semesters, onClose, onSuccess }: We
         idPrefix="nwk"
       />
 
-      {error && <p className="text-brand text-sm">{error}</p>}
+      {error && <p className="text-danger text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button

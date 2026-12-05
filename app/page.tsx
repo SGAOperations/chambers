@@ -112,7 +112,9 @@ function statusNote(split: SplitStatus): { text: string; tone: 'cancelled' | 'ch
 }
 
 const TONE_CLASSES = {
-  cancelled: 'bg-danger-bg text-danger',
+  // Solid, so the one state that means "don't go" is the loudest thing on the
+  // row rather than the quietest (#305).
+  cancelled: 'bg-danger text-shell font-semibold',
   changed: 'bg-[#3d2a00] text-warning',
   virtual: 'bg-info-bg text-fg-2',
 } as const
@@ -131,19 +133,19 @@ function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now
   const cancelled = isCancelled(meeting.split)
   const virtual = isVirtual(meeting.split)
   return (
-    <li className="flex gap-4 py-3 border-b border-line/60 last:border-b-0">
+    <li className={`flex gap-4 py-3 border-b border-line/60 last:border-b-0 ${cancelled ? 'bg-danger-bg/50 -mx-3 px-3 rounded-lg' : ''}`}>
       <div className="w-20 flex-shrink-0 text-right">
         {showDate && (
           <p className="text-xs text-fg-3">{formatDay(meeting.date, { weekday: 'short', month: 'short', day: 'numeric' })}</p>
         )}
-        <p className={`text-sm font-semibold tabular-nums ${cancelled ? 'text-fg-3 line-through' : 'text-fg'}`}>
+        <p className={`text-sm font-semibold tabular-nums ${cancelled ? 'text-fg-2 line-through decoration-danger' : 'text-fg'}`}>
           {formatTime(meeting.meetingTime)}
         </p>
         {now && <p className="text-xs font-semibold text-success mt-0.5">Now</p>}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className={`font-semibold ${cancelled ? 'text-fg-2 line-through decoration-danger' : 'text-fg'}`}>
+          <p className="font-semibold text-fg">
             {meeting.bodyName}
           </p>
           {meeting.isEvent && (
@@ -154,7 +156,7 @@ function MeetingRow({ meeting, now, showDate }: { meeting: CommitteeMeeting; now
           <StatusPill split={meeting.split} />
         </div>
         {meeting.purpose && !cancelled && <p className="text-sm text-fg-2 mt-0.5">{meeting.purpose}</p>}
-        <p className={`text-sm mt-0.5 ${cancelled ? 'text-fg-3 line-through' : 'text-fg-2'}`}>
+        <p className={`text-sm mt-0.5 ${cancelled ? 'text-fg-2 line-through decoration-danger' : 'text-fg-2'}`}>
           {virtual ? 'Online' : meeting.roomName || 'Room to be confirmed'}
         </p>
       </div>
@@ -189,7 +191,7 @@ function CommitteeCard({ committee, today }: { committee: DirectoryCommittee; to
         {next ? (
           <>
             <span className="text-fg-3">Next:</span>
-            <span className={isCancelled(next.split) ? 'text-fg-2 line-through' : 'text-fg'}>
+            <span className={isCancelled(next.split) ? 'text-fg-2 line-through decoration-danger' : 'text-fg'}>
               {dayHeading(next.date, today)}
               {next.date !== today && next.date !== addDays(today, 1)
                 ? `, ${formatDay(next.date, { month: 'short', day: 'numeric' })}`
@@ -214,10 +216,7 @@ export default async function LandingPage() {
     <div className="min-h-screen bg-gradient-to-br from-[#112244] via-shell to-[#060e1a]">
       <header className="sticky top-0 z-20 bg-shell/90 backdrop-blur border-b border-white/10">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <span className="font-display text-brand font-bold text-2xl tracking-tight">Chambers</span>
-            <p className="text-fg-2 text-xs truncate">Northeastern Student Government Association</p>
-          </div>
+          <span className="font-display text-brand font-bold text-2xl tracking-tight">Chambers</span>
           <SignInButton sgauthUrl={sgauthUrl} />
         </div>
       </header>
@@ -231,14 +230,28 @@ export default async function LandingPage() {
           <>
             <section aria-labelledby="today-heading" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
               <div className="bg-surface border border-line rounded-2xl p-5">
+                {/*
+                  Only ever headed "Today" when it is today's meetings (#305).
+                  The panel shows the next day that has any, and headed with
+                  just that day's name it read as tonight's.
+                */}
                 <h2 id="today-heading" className="text-fg font-semibold text-lg">
-                  {data.featured ? dayHeading(data.featured.date, data.today) : 'Today'}
-                  {data.featured && (
+                  {!data.featured || data.featured.date === data.today ? 'Today' : 'Nothing on today'}
+                  {(!data.featured || data.featured.date === data.today) && (
                     <span className="text-fg-3 font-normal text-sm ml-2">
-                      {formatDay(data.featured.date, { weekday: 'long', month: 'long', day: 'numeric' })}
+                      {formatDay(data.today, { weekday: 'long', month: 'long', day: 'numeric' })}
                     </span>
                   )}
                 </h2>
+                {data.featured && data.featured.date !== data.today && (
+                  <p className="text-sm text-fg-2 mt-1">
+                    Next up:{' '}
+                    <span className="text-fg font-medium">
+                      {dayHeading(data.featured.date, data.today)},{' '}
+                      {formatDay(data.featured.date, { month: 'long', day: 'numeric' })}
+                    </span>
+                  </p>
+                )}
                 {data.featured ? (
                   <ul className="mt-2">
                     {data.featured.meetings.map(m => (

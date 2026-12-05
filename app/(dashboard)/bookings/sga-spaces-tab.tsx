@@ -178,7 +178,7 @@ export default function SGASpacesTab() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               subTab === t
                 ? 'border-brand text-fg font-semibold'
-                : 'border-transparent text-fg-2 hover:text-brand'
+                : 'border-transparent text-fg-2 hover:text-fg'
             }`}
           >
             {t}
@@ -320,7 +320,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
                     <button
                       onClick={() => cancelBooking(b.id)}
                       disabled={cancellingId === b.id}
-                      className="text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors"
+                      className="text-xs text-danger hover:text-danger/80 disabled:opacity-50 font-medium transition-colors"
                     >
                       {cancellingId === b.id ? 'Cancelling…' : 'Force Cancel'}
                     </button>
@@ -328,7 +328,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
                       <button
                         onClick={() => cancelSeries(b.series_id!)}
                         disabled={cancellingSeriesId === b.series_id}
-                        className="block mt-1 text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors whitespace-nowrap"
+                        className="block mt-1 text-xs text-danger hover:text-danger/80 disabled:opacity-50 font-medium transition-colors whitespace-nowrap"
                       >
                         {cancellingSeriesId === b.series_id ? 'Cancelling…' : 'Force Cancel Series'}
                       </button>
@@ -559,7 +559,7 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
                         <button
                           onClick={() => deleteBlackout(bl.id)}
                           disabled={deletingId === bl.id}
-                          className="text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors"
+                          className="text-xs text-danger hover:text-danger/80 disabled:opacity-50 font-medium transition-colors"
                         >
                           {deletingId === bl.id ? 'Deleting…' : 'Delete'}
                         </button>
@@ -707,7 +707,7 @@ function AdminLimitOverridesPanel() {
                 <div className="text-sm text-fg font-medium">{selectedUser.full_name}</div>
                 <div className="text-xs text-fg-2">{selectedUser.email}</div>
               </div>
-              <button type="button" onClick={() => { setSelectedUser(null); setUserSearch('') }} className="text-fg-2 hover:text-brand transition-colors text-xs">Change</button>
+              <button type="button" onClick={() => { setSelectedUser(null); setUserSearch('') }} className="text-fg-2 hover:text-fg transition-colors text-xs">Change</button>
             </div>
           ) : (
             <div className="relative">
@@ -792,7 +792,7 @@ function AdminLimitOverridesPanel() {
                       <button
                         onClick={() => deleteOverride(o.id)}
                         disabled={deletingId === o.id}
-                        className="text-xs text-brand hover:text-danger disabled:opacity-50 font-medium transition-colors"
+                        className="text-xs text-danger hover:text-danger/80 disabled:opacity-50 font-medium transition-colors"
                       >
                         {deletingId === o.id ? 'Removing…' : 'Remove'}
                       </button>

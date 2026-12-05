@@ -364,14 +364,14 @@ export default function BodiesTab() {
                     {positionMap && (
                       <button
                         onClick={() => setEditingPositionsId(editingPositionsId === b.id ? null : b.id)}
-                        className="text-sm text-fg-2 hover:text-brand font-medium transition-colors"
+                        className="text-sm text-fg-2 hover:text-fg font-medium transition-colors"
                       >
                         Positions
                       </button>
                     )}
                     <button
                       onClick={() => startEdit(b)}
-                      className="text-sm text-fg-2 hover:text-brand font-medium transition-colors"
+                      className="text-sm text-fg-2 hover:text-fg font-medium transition-colors"
                     >
                       Edit
                     </button>

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import CancelModal from './cancel-modal'
 import RevisionModal from './revision-modal'
 import BookingDetailModal from './booking-detail-modal'
-import NotificationBell from './notification-bell'
 import CalendarView from './calendar-view'
 import StatusGlossaryModal from './status-glossary-modal'
 import CallForProgramsBanner from './call-for-programs-banner'
@@ -29,7 +28,7 @@ function MyRoomsSkeleton() {
     <div className="space-y-10">
       <section>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold text-fg">My Upcoming Spaces</h2>
+          <h2 className="text-xl font-bold text-fg">Upcoming Meetings</h2>
           <div className="flex gap-2">
             {[0, 1, 2].map(i => (
               <Skeleton key={i} className="h-8 w-24 animate-pulse border border-line" />
@@ -53,7 +52,7 @@ function MyRoomsSkeleton() {
       </section>
 
       <section>
-        <h2 className="text-xl font-bold text-fg mb-5">All Bookings</h2>
+        <h2 className="text-xl font-bold text-fg mb-5">All Meetings</h2>
         <div className="space-y-2">
           <Skeleton className="h-3.5 w-36 animate-pulse" />
           <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card animate-pulse">
@@ -173,10 +172,7 @@ export default function MyRoomsClient({
       {/* My Upcoming Spaces */}
       <section>
         <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold text-fg">My Upcoming Spaces</h2>
-            <NotificationBell />
-          </div>
+          <h2 className="text-xl font-bold text-fg">Upcoming Meetings</h2>
           <div className="flex gap-2">
             {([1, 3, 7] as Filter[]).map(d => (
               <button
@@ -195,7 +191,7 @@ export default function MyRoomsClient({
         </div>
 
         {filteredUpcoming.length === 0 ? (
-          <p className="text-fg-3 text-sm">No upcoming spaces in this range.</p>
+          <p className="text-fg-3 text-sm">No meetings in this range.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredUpcoming.map(b => {
@@ -309,7 +305,7 @@ export default function MyRoomsClient({
             still want to know what the statuses mean (issue #228).
           */}
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-xl font-bold text-fg">All Bookings</h2>
+            <h2 className="text-xl font-bold text-fg">All Meetings</h2>
             <button
               type="button"
               onClick={() => setGlossaryOpen(true)}
@@ -359,7 +355,7 @@ export default function MyRoomsClient({
               {filtersActive && (
                 <button
                   onClick={() => { setSearch(''); setStatusFilter('All') }}
-                  className="text-xs text-brand hover:text-brand-hover font-medium"
+                  className="text-xs text-fg-2 hover:text-fg font-medium"
                 >
                   Clear filters
                 </button>
@@ -395,9 +391,6 @@ export default function MyRoomsClient({
                     <div key={group.bodyId} className="space-y-2">
                       <h3 className="text-sm font-semibold text-fg-2 uppercase tracking-wider">
                         {group.bodyName}
-                        {group.isLeadership && (
-                          <span className="ml-1 text-brand normal-case tracking-normal"> (Leadership)</span>
-                        )}
                       </h3>
                       <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
                         {group.bookings.map(b => (

@@ -223,7 +223,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
             <div>
               <p className="text-xs font-medium text-fg-2">Senate Session Types You Follow</p>
               <p className="text-xs text-fg-3 mt-1">
-                Deselected types are hidden from My Rooms, and Chambers stops emailing and alerting you about them.
+                Deselected types are hidden from Meetings, and Chambers stops emailing and alerting you about them.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

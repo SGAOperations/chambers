@@ -138,7 +138,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
           <span className="text-sm text-fg">Mark as Event Booking</span>
         </label>
 
-        {error && <p className="text-brand text-sm">{error}</p>}
+        {error && <p className="text-danger text-sm">{error}</p>}
 
         <div className="flex gap-2 pt-2">
           <button

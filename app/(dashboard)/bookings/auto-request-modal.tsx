@@ -303,7 +303,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
           </div>
         )}
 
-        {error && <p className="text-brand text-sm">{error}</p>}
+        {error && <p className="text-danger text-sm">{error}</p>}
 
         {!loading && blocked && (
           <div className="border border-caution/50 bg-caution-bg/50 rounded-lg px-3 py-2.5">

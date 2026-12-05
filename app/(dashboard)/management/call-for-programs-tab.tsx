@@ -193,7 +193,7 @@ export default function CallForProgramsTab() {
             )}
           </div>
 
-          {msg && <p className={`text-sm ${msg.ok ? 'text-green-400' : 'text-brand'}`}>{msg.text}</p>}
+          {msg && <p className={`text-sm ${msg.ok ? 'text-green-400' : 'text-danger'}`}>{msg.text}</p>}
         </div>
       </div>
 

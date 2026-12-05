@@ -302,7 +302,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium text-fg">{formatDate(o.occurrence_date)}</span>
                   {overridden && (
-                    <span className="text-xs bg-brand/10 text-brand px-2 py-0.5 rounded-full font-medium">Differs from series</span>
+                    <span className="text-xs bg-warning/10 text-warning px-2 py-0.5 rounded-full font-medium">Differs from series</span>
                   )}
                   {o.is_event && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-event-bg text-event">Event</span>

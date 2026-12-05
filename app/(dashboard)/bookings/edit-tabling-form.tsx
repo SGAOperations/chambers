@@ -180,7 +180,7 @@ export default function EditTablingForm({ booking, bodies, onClose, onSuccess }:
           <span className="text-sm font-semibold text-fg">Sessions</span>
           <button
             onClick={addSession}
-            className="text-xs text-brand hover:text-brand-hover font-medium transition-colors"
+            className="text-xs text-fg-2 hover:text-fg font-medium transition-colors"
           >
             + Add Session
           </button>
@@ -190,12 +190,12 @@ export default function EditTablingForm({ booking, bodies, onClose, onSuccess }:
           <div key={i} className="border border-line rounded-xl p-4 space-y-3 bg-surface">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-fg-3 uppercase tracking-wide">
-                Session {i + 1} {s.isNew && <span className="text-brand">· New</span>}
+                Session {i + 1} {s.isNew && <span className="text-success">· New</span>}
               </span>
               {sessions.length > 1 && (
                 <button
                   onClick={() => removeSession(i)}
-                  className="text-xs text-slate-400 hover:text-brand transition-colors"
+                  className="text-xs text-slate-400 hover:text-danger transition-colors"
                 >
                   Remove
                 </button>
@@ -253,7 +253,7 @@ export default function EditTablingForm({ booking, bodies, onClose, onSuccess }:
         ))}
       </div>
 
-      {error && <p className="text-brand text-sm">{error}</p>}
+      {error && <p className="text-danger text-sm">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button

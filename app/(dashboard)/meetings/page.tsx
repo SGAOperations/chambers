@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { getAuthedUser } from '@/lib/auth'
 import { fetchMyRooms } from '@/lib/my-rooms-data'
 import { flattenMyRooms, todayInAppZone, type MyRoomsResponse } from './shared'
-import MyRoomsClient from './my-rooms-client'
+import MyRoomsClient from './meetings-client'
 
 /**
  * Reads this user's bookings while rendering the document, flattens them, and
@@ -27,7 +27,7 @@ export default async function MyRoomsPage() {
   // to get the user object fetchMyRooms needs. getClaims() verifies locally, so
   // it is not a second round trip to the auth server.
   const user = await getAuthedUser(supabase)
-  if (!user) redirect('/')
+  if (!user) redirect('/?signed_out=1')
 
   const data = (await fetchMyRooms(supabase, user)) as unknown as MyRoomsResponse
   const today = todayInAppZone()
