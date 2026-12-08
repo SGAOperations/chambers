@@ -4,50 +4,64 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import BookingDetailModal from './booking-detail-modal'
 import CalendarView from './calendar-view'
 import CallForProgramsBanner from './call-for-programs-banner'
-import MeetingRow from './meeting-row'
+import MeetingRow, { StatusChip, dayLabel } from './meeting-row'
 import { wantsSenateSession } from '@/lib/senate-types'
 import {
   type FlatBooking,
   type MemberFilter,
   type MyRoomsResponse,
   MEMBER_FILTERS,
+  bookingTitle,
   flattenMyRooms,
-  formatLongDate,
-  relativeDay,
+  formatTime,
 } from './shared'
 
 type ViewMode = 'list' | 'calendar'
 
-/** Rows grouped under one heading per day, in the order given. */
-function groupByDay(rows: FlatBooking[]): [string, FlatBooking[]][] {
-  const days = new Map<string, FlatBooking[]>()
-  for (const b of rows) {
-    if (!days.has(b.date)) days.set(b.date, [])
-    days.get(b.date)!.push(b)
-  }
-  return Array.from(days.entries())
+/** How many upcoming meetings it takes before search and filters are worth showing. */
+const TOOLS_FROM = 12
+
+/** The meeting coming up next, with what a member needs to get there. */
+function NextMeeting({ booking: b, today, onSelect }: { booking: FlatBooking; today: string; onSelect: (b: FlatBooking) => void }) {
+  const cancelled = b.status === 'Cancelled'
+  const strike = cancelled ? 'line-through decoration-danger' : ''
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(b)}
+      className="w-full text-left rounded-xl border border-line bg-card hover:bg-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus px-4 sm:px-5 py-4 transition-colors"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-widest text-fg-3">Next meeting</p>
+          <p className={`mt-1 text-lg font-semibold text-fg ${strike}`}>
+            {dayLabel(b.date, today)}, {formatTime(b.meetingTime)}
+          </p>
+          <p className="text-sm text-fg-2 truncate">
+            <span className="text-fg">{bookingTitle(b)}</span>
+            <span className="text-fg-3"> · </span>
+            <span className={strike}>{b.location}</span>
+          </p>
+        </div>
+        <StatusChip status={b.status} />
+      </div>
+    </button>
+  )
 }
 
-function DayGroup({
-  date, rows, today, past, onSelect,
+function MeetingList({
+  rows, today, showTitle, past, onSelect,
 }: {
-  date: string
   rows: FlatBooking[]
   today: string
+  showTitle: boolean
   past?: boolean
   onSelect: (b: FlatBooking) => void
 }) {
-  const rel = relativeDay(date, today)
   return (
-    <section aria-label={formatLongDate(date)} className="space-y-2">
-      <h3 className="flex items-baseline gap-2 text-sm">
-        {rel && <span className={`font-semibold ${rel === 'Today' ? 'text-fg' : 'text-fg-2'}`}>{rel}</span>}
-        <span className={rel ? 'text-fg-3' : 'font-semibold text-fg-2'}>{formatLongDate(date)}</span>
-      </h3>
-      <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
-        {rows.map(b => <MeetingRow key={b.id} booking={b} onSelect={onSelect} past={past} />)}
-      </div>
-    </section>
+    <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
+      {rows.map(b => <MeetingRow key={b.id} booking={b} today={today} showTitle={showTitle} onSelect={onSelect} past={past} />)}
+    </div>
   )
 }
 
@@ -139,6 +153,14 @@ export default function MeetingsClient({
   const past = visible.filter(b => b.date < today).reverse()
 
   const filtersActive = search.trim() !== '' || memberFilter !== 'All'
+  // Most members have one meeting a week; search and filters only earn their
+  // space on a long list (issue #306). Kept while in use, so filtering down
+  // below the threshold doesn't hide the controls being used.
+  const showTools = filtersActive || all.filter(b => b.date >= today).length > TOOLS_FROM
+  // With one meeting throughout, its name is said once rather than on every row.
+  const titles = new Set(visible.map(bookingTitle))
+  const oneMeeting = titles.size === 1
+  const [next, ...later] = upcoming
   const detailIsPast = !!detailBooking && detailBooking.date < today
 
   return (
@@ -167,7 +189,7 @@ export default function MeetingsClient({
         </div>
       </div>
 
-      {all.length > 0 && (
+      {showTools && (
         <div className="space-y-3">
           <input
             type="search"
@@ -216,15 +238,21 @@ export default function MeetingsClient({
           ? <p className="text-fg-3 text-sm">No meetings match.</p>
           : <CalendarView bookings={visible} onSelect={setDetailBooking} today={today} />
       ) : (
-        <div className="space-y-6">
-          {upcoming.length === 0 ? (
+        <div className="space-y-4">
+          {!next ? (
             <p className="text-fg-3 text-sm">
-              {filtersActive ? 'No upcoming meetings match.' : 'Nothing coming up.'}
+              {filtersActive ? 'No upcoming meetings match.' : 'No upcoming meetings.'}
             </p>
           ) : (
-            groupByDay(upcoming).map(([date, rows]) => (
-              <DayGroup key={date} date={date} rows={rows} today={today} onSelect={setDetailBooking} />
-            ))
+            <>
+              <NextMeeting booking={next} today={today} onSelect={setDetailBooking} />
+              {later.length > 0 && (
+                <section className="space-y-2">
+                  <h2 className="text-sm font-semibold text-fg-2">Later</h2>
+                  <MeetingList rows={later} today={today} showTitle={!oneMeeting} onSelect={setDetailBooking} />
+                </section>
+              )}
+            </>
           )}
 
           {past.length > 0 && (
@@ -235,10 +263,8 @@ export default function MeetingsClient({
                 </svg>
                 Past two weeks <span className="text-fg-3 tabular-nums">{past.length}</span>
               </summary>
-              <div className="mt-4 space-y-6">
-                {groupByDay(past).map(([date, rows]) => (
-                  <DayGroup key={date} date={date} rows={rows} today={today} past onSelect={setDetailBooking} />
-                ))}
+              <div className="mt-2">
+                <MeetingList rows={past} today={today} showTitle={!oneMeeting} past onSelect={setDetailBooking} />
               </div>
             </details>
           )}
