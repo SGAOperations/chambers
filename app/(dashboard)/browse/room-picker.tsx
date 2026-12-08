@@ -116,8 +116,8 @@ export default function RoomPicker({
           ) : shown === 0 ? (
             <p className="text-sm text-fg-2 text-center py-8">
               {!day.registrarAvailable
-                ? "Room search is off. Type the room you'd like instead."
-                : freeOnly ? 'No matching room is free for your whole session. Untick "Free for my session only" to see booked rooms.' : 'No rooms match.'}
+                ? 'Room search is switched off. Type the room you would like instead.'
+                : freeOnly ? 'No room matching that is free for your whole session. Untick "Free for my session only" to see booked rooms too.' : 'No rooms match.'}
             </p>
           ) : (
             <SpaceTimeline
@@ -129,7 +129,7 @@ export default function RoomPicker({
         </div>
 
         <p className="px-6 py-3 border-t border-line text-xs text-fg-3">
-          Picking a room fills in your preference. Ops still has to book it, and a room that&apos;s free now may be taken by then.
+          Picking a room fills in your preference. Operational Affairs still books it, or asks the Registrar for a Registrar room, and a room that is free now can be taken by then.
         </p>
       </div>
     </div>

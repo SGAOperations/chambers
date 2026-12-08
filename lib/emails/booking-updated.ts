@@ -173,7 +173,7 @@ function buildSeries(
 
   return {
     subject: 'Chambers — Your Booking Has Been Updated',
-    lead: `An admin updated your ${sBodyName} booking.`,
+    lead: `A Chambers admin updated your ${sBodyName} booking.`,
     text: `${rendered ? `What changed:\n${rendered.text}\n\n` : ''}Current details:
 
 ${details.text}`,
@@ -201,7 +201,7 @@ function buildSingleSession(sBodyName: string, session: UpdatedSession) {
     // A recipient scanning a phone should be able to tell from the subject
     // whether this is their whole booking or one week of it.
     subject: `Chambers — A Session of Your ${sBodyName} Booking Has Changed`,
-    lead: `An admin updated one session of your ${sBodyName} weekly booking. The rest of the series is unchanged.`,
+    lead: `A Chambers admin updated one session of your ${sBodyName} weekly booking. The rest of the series is unchanged.`,
     text: `${rendered ? `What changed:\n${rendered.text}\n\n` : ''}Current details:
 
 ${details.text}`,
@@ -217,7 +217,7 @@ function buildMultiSession(sBodyName: string, sessions: UpdatedSession[]) {
 
   return {
     subject: `Chambers — ${sessions.length} Sessions of Your ${sBodyName} Booking Have Changed`,
-    lead: `An admin updated ${sessions.length} sessions of your ${sBodyName} weekly booking. The rest of the series is unchanged.`,
+    lead: `A Chambers admin updated ${sessions.length} sessions of your ${sBodyName} weekly booking. The rest of the series is unchanged.`,
     text: `Current details:
 
 ${blocks.map(b => b.text).join('\n\n')}`,

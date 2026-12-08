@@ -146,7 +146,7 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
 
   const header = (
     <div className="flex items-center justify-between flex-wrap gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Cancellation requests</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Cancellation Requests</h3>
       <button
         onClick={() => setShowAutoCancel(true)}
         className="px-3 py-1.5 text-sm bg-surface border border-line text-fg rounded-lg font-medium hover:border-fg-2 transition-colors"
@@ -202,7 +202,7 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
               <p><span className="font-medium text-fg">Date:</span> {formatDate(c.occurrence_date)}</p>
             )}
             {c.reservation_code && (
-              <p><span className="font-medium text-fg">Res. code:</span> <span className="font-mono">{c.reservation_code}</span></p>
+              <p><span className="font-medium text-fg">Res. Code:</span> <span className="font-mono">{c.reservation_code}</span></p>
             )}
             <p><span className="font-medium text-fg">Submitted:</span> {formatSubmitted(c.created_at)}</p>
           </div>

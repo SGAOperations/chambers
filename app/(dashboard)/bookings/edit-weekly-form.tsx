@@ -176,11 +176,11 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
 
   const handleSubmit = async () => {
     if (!scopeValue.body_id || !form.purpose || !form.room_name || !form.start_date || !form.end_date || !form.start_time || !form.end_time) {
-      setError('Fill in all required fields.')
+      setError('Please fill out all required fields.')
       return
     }
     if (scopeValue.scope === 'divisional' && !scopeValue.division) {
-      setError('Select a division.')
+      setError('Please select a division.')
       return
     }
     if (scopeValue.scope === 'multi' && scopeValue.body_ids.filter(id => id !== scopeValue.body_id).length === 0) {
@@ -227,35 +227,35 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
       </div>
 
       <div>
-        <label className={labelCls}>Room *</label>
+        <label className={labelCls}>Room Name *</label>
         <input type="text" value={form.room_name} onChange={e => setForm({ ...form, room_name: e.target.value })} className={inputCls} />
       </div>
 
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className={labelCls}>Start date *</label>
+          <label className={labelCls}>Start Date *</label>
           <DateField value={form.start_date} onChange={v => setForm({ ...form, start_date: v })} />
         </div>
         <div className="flex-1">
-          <label className={labelCls}>End date *</label>
+          <label className={labelCls}>End Date *</label>
           <DateField value={form.end_date} onChange={v => setForm({ ...form, end_date: v })} />
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 min-w-0">
-          <label className={labelCls}>Start time *</label>
+          <label className={labelCls}>Start Time *</label>
           <TimePicker value={form.start_time} onChange={v => setForm({ ...form, start_time: v })} />
         </div>
         <div className="flex-1 min-w-0">
-          <label className={labelCls}>End time *</label>
+          <label className={labelCls}>End Time *</label>
           <TimePicker value={form.end_time} onChange={v => setForm({ ...form, end_time: v })} />
         </div>
       </div>
 
       {/* See weekly-form.tsx for why this tracks the start time rather than sitting blank (issue #126). */}
       <div>
-        <label className={labelCls}>Meeting time</label>
+        <label className={labelCls}>Meeting Time</label>
         <div className="sm:w-1/2 sm:pr-1.5">
           <TimePicker
             value={form.meeting_time || form.start_time}
@@ -268,7 +268,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
       </div>
 
       <div>
-        <label className={labelCls}>Reservation code</label>
+        <label className={labelCls}>Reservation Code</label>
         <input type="text" placeholder="Optional" value={form.reservation_code} onChange={e => setForm({ ...form, reservation_code: e.target.value })} className={inputCls} />
       </div>
 
@@ -314,7 +314,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
               {isExpanded && occ && (
                 <div className="px-4 pb-4 space-y-3 border-t border-line pt-3 bg-surface">
                   <div>
-                    <label className={labelCls}>Room override</label>
+                    <label className={labelCls}>Room Override</label>
                     <input
                       type="text"
                       placeholder={`Default: ${form.room_name}`}
@@ -326,14 +326,14 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
 
                   <div className="flex flex-col sm:flex-row gap-3">
                     <div className="flex-1 min-w-0">
-                      <label className={labelCls}>Start time override</label>
+                      <label className={labelCls}>Start Time Override</label>
                       <TimePicker
                         value={occ.start_time?.slice(0, 5) ?? form.start_time}
                         onChange={v => updateOccurrence(occ.id, 'start_time', v)}
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <label className={labelCls}>End time override</label>
+                      <label className={labelCls}>End Time Override</label>
                       <TimePicker
                         value={occ.end_time?.slice(0, 5) ?? form.end_time}
                         onChange={v => updateOccurrence(occ.id, 'end_time', v)}
@@ -353,7 +353,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                     explicitly (issue #126).
                   */}
                   <div>
-                    <label className={labelCls}>Meeting time override</label>
+                    <label className={labelCls}>Meeting Time Override</label>
                     <div className="sm:w-1/2 sm:pr-1.5">
                       <TimePicker
                         value={resolveMeetingTime(
@@ -377,7 +377,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                   />
 
                   <div>
-                    <label className={labelCls}>Reservation code override</label>
+                    <label className={labelCls}>Reservation Code Override</label>
                     <input
                       type="text"
                       placeholder={`Default: ${form.reservation_code || 'None'}`}
@@ -388,7 +388,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                   </div>
 
                   <div>
-                    <label className={labelCls}>Purpose override</label>
+                    <label className={labelCls}>Purpose Override</label>
                     <input
                       type="text"
                       placeholder={`Default: ${form.purpose || 'None'}`}
@@ -399,7 +399,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                   </div>
 
                   <div>
-                    <label className={labelCls}>Visibility override</label>
+                    <label className={labelCls}>Visibility Override</label>
                     {/* A select rather than a checkbox because there are three
                         states, not two: inherit, forced visible, forced hidden.
                         Forced-visible is what lets a single week of a hidden
@@ -433,12 +433,12 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                       onChange={e => updateOccurrence(occ.id, 'is_event', e.target.checked)}
                       className="accent-brand"
                     />
-                    <span className="text-sm text-fg">Mark this date as an event</span>
+                    <span className="text-sm text-fg">Mark this date as an Event</span>
                   </label>
 
                   {isSenate && (
                     <div>
-                      <label className={labelCls}>Session type</label>
+                      <label className={labelCls}>Session Type</label>
                       <select
                         value={occ.senate_type ?? ''}
                         onChange={e => updateOccurrence(occ.id, 'senate_type', e.target.value || null)}

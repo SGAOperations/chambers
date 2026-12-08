@@ -707,7 +707,7 @@ export default function SpaceCalendar({
                   style={spanStyle(DEAD_ZONE_START, DEAD_ZONE_END)}
                 >
                   <div className="flex items-center justify-center h-full">
-                    <span className="text-[9px] text-danger/70 font-medium tracking-wide">CSC closed</span>
+                    <span className="text-[9px] text-danger/70 font-medium tracking-wide">CSC Closed</span>
                   </div>
                 </div>
 

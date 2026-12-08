@@ -150,7 +150,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function TimeRows({ meetingTime, startTime, endTime }: { meetingTime: string; startTime: string; endTime: string }) {
   return (
     <>
-      <Row label="Start time">{formatTime(meetingTime)}</Row>
+      <Row label="Start Time">{formatTime(meetingTime)}</Row>
       <Row label="Reserved">{formatTime(startTime)} – {formatTime(endTime)}</Row>
     </>
   )
@@ -202,7 +202,7 @@ function OneTimeDetails({ booking }: { booking: Extract<BookingDetailsTarget, { 
             startTime={s.start_time}
             endTime={s.end_time}
           />
-          {s.reservation_code && <Row label="Res. code"><span className="font-mono">{s.reservation_code}</span></Row>}
+          {s.reservation_code && <Row label="Res. Code"><span className="font-mono">{s.reservation_code}</span></Row>}
         </div>
       ))}
     </div>
@@ -214,7 +214,7 @@ function TablingDetails({ booking }: { booking: Extract<BookingDetailsTarget, { 
   if (!t) return null
   return (
     <div className="space-y-2">
-      {t.reservation_code && <Row label="Res. code"><span className="font-mono">{t.reservation_code}</span></Row>}
+      {t.reservation_code && <Row label="Res. Code"><span className="font-mono">{t.reservation_code}</span></Row>}
       <p className="text-sm font-semibold text-fg">{t.tabling_sessions.length === 1 ? 'Session' : 'Sessions'}</p>
       {t.tabling_sessions.map(s => (
         <div key={s.id} className={sessionCls}>
@@ -230,7 +230,7 @@ function TablingDetails({ booking }: { booking: Extract<BookingDetailsTarget, { 
           />
           {/* A session's own code, where it differs from the booking's. */}
           {s.reservation_code && s.reservation_code !== t.reservation_code && (
-            <Row label="Res. code"><span className="font-mono">{s.reservation_code}</span></Row>
+            <Row label="Res. Code"><span className="font-mono">{s.reservation_code}</span></Row>
           )}
         </div>
       ))}
@@ -271,7 +271,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
         <Row label="Room">{w.room_name}</Row>
         <Row label="Dates">{formatDate(w.start_date)} – {formatDate(w.end_date)}</Row>
         <TimeRows meetingTime={seriesMeeting} startTime={w.start_time} endTime={w.end_time} />
-        {w.reservation_code && <Row label="Res. code"><span className="font-mono">{w.reservation_code}</span></Row>}
+        {w.reservation_code && <Row label="Res. Code"><span className="font-mono">{w.reservation_code}</span></Row>}
       </div>
 
       <div className="space-y-2">
@@ -325,7 +325,7 @@ function WeeklyDetails({ booking, occurrenceDate }: {
               {(o.start_time || o.end_time || o.meeting_time) && (
                 <TimeRows meetingTime={meetingTime} startTime={startTime} endTime={endTime} />
               )}
-              {o.reservation_code && <Row label="Res. code"><span className="font-mono">{code}</span></Row>}
+              {o.reservation_code && <Row label="Res. Code"><span className="font-mono">{code}</span></Row>}
               {o.purpose && <Row label="Purpose">{purpose}</Row>}
             </div>
           )

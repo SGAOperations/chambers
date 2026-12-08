@@ -61,7 +61,7 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
   }
 
   return (
-    <BookingModal title="Cancel booking" onClose={onClose}>
+    <BookingModal title="Cancel Booking" onClose={onClose}>
       <div className="space-y-4">
         {/* Booking summary */}
         <div className="bg-surface rounded-lg px-4 py-3 space-y-1">
@@ -72,7 +72,7 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
         {/* Scope selector — only shown for multi-session bookings */}
         {isMultiSession && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-fg-2">Which sessions?</p>
+            <p className="text-xs font-medium text-fg-2">Cancellation Scope</p>
             <div className="flex flex-col gap-2">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -103,7 +103,7 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
         {/* Session picker — shown when "This session only" is selected */}
         {isMultiSession && scope === 'occurrence' && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-fg-2">Session</p>
+            <p className="text-xs font-medium text-fg-2">Select Session</p>
             <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
               {sessions.map(s => (
                 <label key={s.id} className="flex items-center gap-3 cursor-pointer bg-surface rounded-lg px-3 py-2">
@@ -127,8 +127,8 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
           <p className="text-sm font-semibold text-caution">Warning</p>
           <p className="text-sm text-[#fdba74] mt-0.5">
             {scope === 'series'
-              ? 'This cancels every session in this booking right away.'
-              : 'This cancels the selected session right away.'}
+              ? 'This will immediately cancel all sessions in this booking.'
+              : 'This will immediately cancel the selected session.'}
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export default function AdminCancelModal({ booking, sessions, onClose, onCancell
             disabled={saving}
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
-            {saving ? 'Cancelling...' : 'Cancel booking'}
+            {saving ? 'Cancelling...' : 'Cancel Booking'}
           </button>
           <button
             onClick={onClose}

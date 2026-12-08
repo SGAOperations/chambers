@@ -250,7 +250,7 @@ async function handleRemindersCommand(
 
   if (!body) {
     return ephemeral(
-      "This channel isn't linked to a Chambers body. Ask an admin to add its channel ID in Management → Bodies."
+      'This channel is not linked to a Chambers body. Ask an administrator to add its channel ID in Management → Bodies.'
     )
   }
 

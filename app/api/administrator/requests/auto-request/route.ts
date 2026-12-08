@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     ({ lines } = await collectRequestable())
   } catch (e) {
     console.error('Auto-Request could not load:', e)
-    return NextResponse.json({ error: "Couldn't load tabling requests. Nothing was sent." }, { status: 500 })
+    return NextResponse.json({ error: 'Could not load tabling requests. Nothing was sent.' }, { status: 500 })
   }
 
   const available = new Map(lines.map(l => [l.id, l]))
@@ -132,7 +132,7 @@ export async function POST(request: Request) {
     // Awaited, and its failure read (see lib/emails/csc-send.ts): the admin is
     // about to be told this went, and nothing has moved yet.
     console.error('CSC tabling request failed:', e)
-    return NextResponse.json({ error: "The email couldn't be sent. No requests were changed." }, { status: 502 })
+    return NextResponse.json({ error: 'The email could not be sent. No requests were changed.' }, { status: 502 })
   }
 
   // Guarded on Ops Review, so a request someone fulfilled, denied or moved while

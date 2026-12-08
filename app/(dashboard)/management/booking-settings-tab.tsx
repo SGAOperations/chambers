@@ -330,10 +330,10 @@ export default function BookingSettingsTab() {
     <div className="max-w-md space-y-8">
       {/* Advance Notice Requirements */}
       <div>
-        <h2 className="text-sm font-semibold text-fg mb-4">Advance notice</h2>
+        <h2 className="text-sm font-semibold text-fg mb-4">Advance Notice Requirements</h2>
         <div className="space-y-4">
           <div>
-            <label className={labelCls}>Minimum days&apos; notice for rooms</label>
+            <label className={labelCls}>Minimum Days Advance Notice — Room</label>
             <input
               type="number"
               min={0}
@@ -343,7 +343,7 @@ export default function BookingSettingsTab() {
             />
           </div>
           <div>
-            <label className={labelCls}>Minimum days&apos; notice for tabling</label>
+            <label className={labelCls}>Minimum Days Advance Notice — Tabling</label>
             <input
               type="number"
               min={0}
@@ -353,7 +353,7 @@ export default function BookingSettingsTab() {
             />
           </div>
           <div>
-            <label className={labelCls}>Minimum hours&apos; notice for SGA Spaces</label>
+            <label className={labelCls}>Minimum Hours Advance Notice — SGA Spaces</label>
             <input
               type="number"
               min={0}
@@ -378,7 +378,7 @@ export default function BookingSettingsTab() {
 
       {/* Pending Action Thresholds (issue #38) */}
       <div>
-        <h2 className="text-sm font-semibold text-fg mb-1">Pending action thresholds</h2>
+        <h2 className="text-sm font-semibold text-fg mb-1">Pending Action Thresholds</h2>
         <p className="text-xs text-fg-3 mb-4">
           How close to a deadline a pending action turns yellow (warning) then red (danger).
           Values are whole days out from the relevant date. Danger persists once the range is entered.
@@ -425,7 +425,7 @@ export default function BookingSettingsTab() {
 
       {/* Sunday weekly-room cancellation reminder */}
       <div>
-        <h2 className="text-sm font-semibold text-fg mb-1">Weekly cancellation reminder</h2>
+        <h2 className="text-sm font-semibold text-fg mb-1">Weekly Cancellation Reminder</h2>
         <p className="text-xs text-fg-3 mb-4">
           Every Sunday at noon, SGAssist reminds this Slack channel to cancel any weekly rooms that won&apos;t be used
           in the coming week. It only posts when the active semester has weekly rooms reserved for that week. Use the
@@ -459,7 +459,7 @@ export default function BookingSettingsTab() {
 
       {/* Semester Management */}
       <div>
-        <h2 className="text-sm font-semibold text-fg mb-4">Semesters</h2>
+        <h2 className="text-sm font-semibold text-fg mb-4">Semester Management</h2>
 
         {semesterLoading ? (
           <p className="text-fg-2 text-sm">Loading semesters...</p>
@@ -553,7 +553,7 @@ export default function BookingSettingsTab() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-fg">Change active semester</h2>
+              <h2 className="text-xl font-bold text-fg">Change Active Semester</h2>
               <button onClick={() => { setShowActivateModal(false); setPendingActivateId(null) }} className="text-fg-3 hover:text-fg text-lg leading-none transition-colors">✕</button>
             </div>
             <p className="text-sm text-fg leading-relaxed">
@@ -584,7 +584,7 @@ export default function BookingSettingsTab() {
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="bg-[#2d0810] border border-brand/40 rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[#ff6b6b]">Delete semester</h2>
+              <h2 className="text-xl font-bold text-[#ff6b6b]">Delete Semester</h2>
               <button onClick={() => { setShowDeleteModal(false); setPendingDeleteId(null); setDeletePermissionChecked(false) }} className="text-[#ff6b6b]/60 hover:text-[#ff6b6b] text-lg leading-none transition-colors">✕</button>
             </div>
             <p className="text-sm text-[#fca5a5] leading-relaxed">

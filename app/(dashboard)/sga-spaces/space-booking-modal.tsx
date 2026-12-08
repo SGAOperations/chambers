@@ -427,7 +427,7 @@ export default function SpaceBookingModal({
           <div>
             <h2 className="text-lg font-semibold text-fg">
               {isEditing
-                ? (editingSeries ? `Edit ${cadenceWord} booking` : 'Edit booking')
+                ? (editingSeries ? `Edit ${cadenceWord === 'biweekly' ? 'Biweekly' : 'Weekly'} Booking` : 'Edit Booking')
                 : `Book ${spaces?.find(s => s.id === selectedSpaceId)?.name ?? spaceName}`}
             </h2>
             {isEditing && (
@@ -493,7 +493,7 @@ export default function SpaceBookingModal({
 
           {/* Title */}
           <div>
-            <label className={labelCls}>Title <span className="text-danger">*</span></label>
+            <label className={labelCls}>Booking Title <span className="text-danger">*</span></label>
             <input
               type="text"
               value={title}
@@ -513,7 +513,7 @@ export default function SpaceBookingModal({
             </div>
           ) : (
             <div>
-              <label className={labelCls}>{creatingSeries ? 'First date' : 'Date'} <span className="text-danger">*</span></label>
+              <label className={labelCls}>{creatingSeries ? 'First Date' : 'Date'} <span className="text-danger">*</span></label>
               <DateField value={date} onChange={setDate} required />
             </div>
           )}
@@ -521,11 +521,11 @@ export default function SpaceBookingModal({
           {/* Times */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Start time</label>
+              <label className={labelCls}>Start Time</label>
               <TimePicker value={startTime} onChange={setStartTime} interval={15} />
             </div>
             <div>
-              <label className={labelCls}>End time</label>
+              <label className={labelCls}>End Time</label>
               <TimePicker value={endTime} onChange={setEndTime} interval={15} />
             </div>
           </div>
@@ -573,7 +573,7 @@ export default function SpaceBookingModal({
 
               {!repeatAvailable && (
                 <p className="text-xs text-fg-3">
-                  Repeating bookings aren&apos;t available until an admin sets this semester&apos;s end date.
+                  Recurring bookings are unavailable until an administrator sets the end date of the current semester.
                 </p>
               )}
             </div>
@@ -582,7 +582,7 @@ export default function SpaceBookingModal({
           {/* Repeat until (creating or editing a series) */}
           {(creatingSeries || editingSeries) && (
             <div>
-              <label className={labelCls}>Repeat until <span className="text-danger">*</span></label>
+              <label className={labelCls}>Repeat Until <span className="text-danger">*</span></label>
               <DateField
                 value={until}
                 onChange={setUntil}
@@ -603,13 +603,13 @@ export default function SpaceBookingModal({
 
           {/* Attendee search */}
           <div>
-            <label className={labelCls}>Attendees</label>
+            <label className={labelCls}>Add Attendees</label>
             <div className="relative">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by name or email…"
+                placeholder="Search by name or email..."
                 className={inputCls}
                 autoComplete="off"
                 onKeyDown={e => {
@@ -760,7 +760,7 @@ export default function SpaceBookingModal({
               disabled={submitting || seriesLoading || !!noticeWarning || !!activeConflicts}
               className="flex-1 py-2.5 px-4 bg-brand hover:bg-[#a50d26] disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
             >
-              {submitting ? (isEditing ? 'Saving…' : 'Booking…') : (isEditing ? 'Save changes' : 'Confirm booking')}
+              {submitting ? (isEditing ? 'Saving…' : 'Booking…') : (isEditing ? 'Save Changes' : 'Confirm Booking')}
             </button>
           </div>
 

@@ -170,10 +170,10 @@ export default function BodiesTab() {
       {/* Create form */}
       {showCreateForm && (
         <div className="border border-line rounded-xl p-5 bg-surface space-y-3">
-          <h3 className="font-semibold text-fg">New body</h3>
+          <h3 className="font-semibold text-fg">Create New Body</h3>
           <input
             type="text"
-            placeholder="Body name"
+            placeholder="Body Name"
             value={newBody.name}
             onChange={e => setNewBody({ ...newBody, name: e.target.value })}
             className={inputCls}
@@ -183,7 +183,7 @@ export default function BodiesTab() {
             onChange={e => setNewBody({ ...newBody, division: e.target.value })}
             className={inputCls}
           >
-            <option value="">Select a division</option>
+            <option value="">Select Division</option>
             {DIVISIONS.map(d => (
               <option key={d} value={d}>{d}</option>
             ))}

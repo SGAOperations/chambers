@@ -42,7 +42,7 @@ export default async function FaqPage() {
         </div>
 
         <div>
-          <h1 className="text-fg font-semibold text-xl">Update roadmap</h1>
+          <h1 className="text-fg font-semibold text-xl">Update Roadmap</h1>
         </div>
 
         <div className="space-y-6">
@@ -602,15 +602,15 @@ export default async function FaqPage() {
 
         <div className="space-y-6">
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Centralized SGA accounts &mdash; planned</h2>
+            <h2 className="text-fg font-medium text-base">Centralized SGA accounts &mdash; v3.0.0</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
-              Operational Affairs is working to standardize account management across SGA custom projects (Chambers, SenatePath, SenatePortal, Aplio, and more), so that one account signs you in to all of them. Once centralized accounts have been tested on our products they will be rolled out here; this entry will say which version carries them when that is settled.
+              Chambers now signs you in with your SGA account, the same account used across SGA&apos;s custom projects (SenatePath, SenatePortal, Aplio, and more). Signing in once signs you in to all of them, and signing out of one signs you out of every one. What you can do in Chambers comes from the positions on your SGA account, so it stays current when your positions change. Chambers no longer keeps passwords or passcodes of its own.
             </p>
           </section>
         </div>       
 
         <div>
-          <h1 className="text-fg font-semibold text-xl">Frequently asked questions</h1>
+          <h1 className="text-fg font-semibold text-xl">Frequently Asked Questions</h1>
         </div>
 
         {/* FAQ list */}
@@ -618,10 +618,10 @@ export default async function FaqPage() {
           <section className="space-y-2">
             <h2 className="text-fg font-medium text-base">Why can&apos;t I self-assign my group?</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
-              Committees are open to all students, so you can join them yourself. Boards, Advisory Boards and Teams are closed. Their members are confirmed by the Executive Board or picked by a leader, so you can&apos;t add yourself. This keeps their information visible only to real members.
+              Some SGA Bodies, namely Committees, are open to all students and welcome new members at any time. These groups are able to be self assigned. Other groups, including Boards, Advisory Boards, and Teams are closed and have a defined number of members who are confirmed by the Executive Board, selected by a Leadership member, or otherwise selected in a closed process. These bodies are not able to be self-assigned to ensure only actual members of these bodies can view their information.
             </p>
             <p className="text-fg-2 text-sm leading-relaxed">
-              Join any Committee or the Senate and come to a meeting. If you want to join a closed body, check <a href="https://www.northeasternsga.com/applications" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg transition">SGA&apos;s website</a> for open Board and Team positions.
+              We highly encourage you to self-assign to Committees and/or the Senate (open to students-at-large) and attend as a member! If you&apos;re also interested in joining a closed body, check <a href="https://www.northeasternsga.com/applications" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg transition">SGA&apos;s website</a> for open Board/Team positions.
             </p>
           </section>
         </div>
@@ -630,10 +630,10 @@ export default async function FaqPage() {
           <section className="space-y-2">
             <h2 className="text-fg font-medium text-base">Why can&apos;t I see my Working Group rooms?</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
-              Chambers tracks room reservations, not meetings. A reservation can be longer than the meeting itself.
+              Chambers is built to track reservations, not meetings. Though meeting times and reservation times often align, sometimes they don&apos;t, and a reservation in Chambers will appear longer than the actual meeting or event itself.
             </p>
             <p className="text-fg-2 text-sm leading-relaxed">
-              Working Groups get their rooms through administration or faculty, not through Ops. We don&apos;t track those rooms unless you ask us to.
+              Since Working Groups get their rooms in collaboration with administration/faculty rather than via Operational Affairs, we don&apos;t track their rooms here unless we get a special request.
             </p>
           </section>
         </div>

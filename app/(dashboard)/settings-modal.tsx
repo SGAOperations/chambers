@@ -152,7 +152,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
 
         {/* Display Name */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-fg-2">Display name</p>
+          <p className="text-xs font-medium text-fg-2">Display Name</p>
           {loading ? (
             <Skeleton className="h-9 w-full animate-pulse" />
           ) : (
@@ -179,7 +179,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
 
         {/* Bodies */}
         <div className="space-y-3">
-          <p className="text-xs font-medium text-fg-2">Your bodies</p>
+          <p className="text-xs font-medium text-fg-2">Your Bodies</p>
           {loading ? (
             <div className="space-y-2">
               <Skeleton className="h-9 w-full animate-pulse" />
@@ -206,7 +206,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
                     ))}
                 </div>
               ) : (
-                <p className="text-fg-3 text-sm">You&apos;re not in any bodies.</p>
+                <p className="text-fg-3 text-sm">No body memberships found.</p>
               )}
 
               <p className="text-xs text-fg-3">
@@ -221,9 +221,9 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         {!loading && isSenateMember && (
           <div className="space-y-3">
             <div>
-              <p className="text-xs font-medium text-fg-2">Senate sessions you follow</p>
+              <p className="text-xs font-medium text-fg-2">Senate Session Types You Follow</p>
               <p className="text-xs text-fg-3 mt-1">
-                Unchecked sessions are hidden from Meetings, and you won&apos;t get emails or alerts about them.
+                Deselected types are hidden from Meetings, and Chambers stops emailing and alerting you about them.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -255,9 +255,10 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         {!loading && isLeadership && settings && (
           <div className="space-y-3">
             <div>
-              <p className="text-xs font-medium text-fg-2">Send booking confirmations to</p>
+              <p className="text-xs font-medium text-fg-2">Send Booking Confirmations To</p>
               <p className="text-xs text-fg-3 mt-1">
-                This applies to room and SGA Spaces booking emails and their calendar invites.
+                Applies to room and SGA Spaces confirmation, update and cancellation emails,
+                including their calendar invites.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -296,7 +297,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
               </p>
             ) : spacesChoiceLapsed ? (
               <p className="text-xs text-warning">
-                The SGA email you chose isn&apos;t available anymore, so booking emails go to {settings.personal_email}.
+                The SGA email you chose is no longer available to you, so booking emails go to {settings.personal_email}.
               </p>
             ) : spacesDestination === 'personal' ? (
               <p className="text-xs text-fg-3">Sent to {settings.personal_email}.</p>
@@ -307,7 +308,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
               </p>
             )}
             {spacesEmailError && (
-              <p className="text-xs text-danger">Couldn&apos;t save that.</p>
+              <p className="text-xs text-danger">Could not save that choice.</p>
             )}
           </div>
         )}
@@ -315,7 +316,7 @@ export default function SettingsModal({ onClose, cachedSettings, onSettingsLoade
         {/* Email Notifications */}
         {!loading && eligibleKeys.length > 0 && (
           <div className="space-y-3">
-            <p className="text-xs font-medium text-fg-2">Email notifications</p>
+            <p className="text-xs font-medium text-fg-2">Email Notifications</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {eligibleKeys.map(key => (
                 <label key={key} className="flex items-center gap-3 cursor-pointer">

@@ -150,7 +150,7 @@ export default function BookingDetailModal({ booking, isLeadership, isPast = fal
 
         {releasePending && (
           <div className="rounded-lg border border-caution/40 bg-caution-bg px-3 py-2.5 text-sm text-caution">
-            Ops hasn&apos;t released the room yet.
+            Operational Affairs has not released this room yet.
           </div>
         )}
 

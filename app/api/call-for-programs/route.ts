@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   const bodyId = raw.body_id
   const bodies = await leadershipBodies(user.id)
   if (typeof bodyId !== 'string' || !bodies.some(b => b.id === bodyId)) {
-    return NextResponse.json({ error: "You don't lead that body." }, { status: 403 })
+    return NextResponse.json({ error: 'You do not hold Leadership in that body.' }, { status: 403 })
   }
 
   const checked = validateSubmission(raw)

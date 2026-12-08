@@ -50,7 +50,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
 
   const handleSubmit = async () => {
     if (!booking_id) {
-      setError('Select a booking to link.')
+      setError('Please select a booking to link.')
       return
     }
 
@@ -78,7 +78,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
   }
 
   return (
-    <BookingModal title="Fulfill request" onClose={onClose}>
+    <BookingModal title="Fulfill Request" onClose={onClose}>
       <div className="space-y-4">
         {/* Request summary */}
         <div className="bg-surface rounded-lg px-4 py-3 space-y-1">
@@ -94,7 +94,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
 
         {/* Booking dropdown */}
         <div>
-          <label className={labelCls}>Booking *</label>
+          <label className={labelCls}>Link to Booking *</label>
           {loading ? (
             <p className="text-sm text-fg-3">Loading bookings...</p>
           ) : bookings.length === 0 ? (
@@ -105,7 +105,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
               onChange={e => setBookingId(e.target.value)}
               className={inputCls}
             >
-              <option value="">Select a booking</option>
+              <option value="">Select Booking</option>
               {bookings.map(b => (
                 <option key={b.id} value={b.id}>
                   {b.bodies?.name} — {b.purpose}
@@ -135,7 +135,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
             onChange={e => setIsEvent(e.target.checked)}
             className="w-4 h-4 rounded border border-line bg-surface accent-brand cursor-pointer"
           />
-          <span className="text-sm text-fg">Mark as an event</span>
+          <span className="text-sm text-fg">Mark as Event Booking</span>
         </label>
 
         {error && <p className="text-danger text-sm">{error}</p>}
@@ -146,7 +146,7 @@ export default function FulfillModal({ request, onClose, onSuccess }: FulfillMod
             disabled={saving || bookings.length === 0}
             className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
           >
-            {saving ? 'Fulfilling...' : 'Fulfill request'}
+            {saving ? 'Fulfilling...' : 'Fulfill Request'}
           </button>
           <button
             onClick={onClose}

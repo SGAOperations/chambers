@@ -518,7 +518,7 @@ export const statusCellHex: StatusMap = {
  */
 export const STATUS_DEFINITIONS = {
   'Reserved': {
-    meaning: 'The room is booked for this meeting.',
+    meaning: 'This room is booked for this meeting.',
     action: 'Go to the room listed.',
   },
   'Alternate Room': {
@@ -534,19 +534,19 @@ export const STATUS_DEFINITIONS = {
     action: 'Check the room and start time before you go.',
   },
   'Waitlisted': {
-    meaning: 'The room is on CSC\'s waitlist and isn\'t confirmed yet.',
+    meaning: 'This room is on waitlist. It is not reserved, but may be updated at any time.',
     action: "Don't count on the room until the status changes. No reminder is posted until then.",
   },
   'Unavailable': {
-    meaning: 'The room couldn\'t be booked for this date.',
-    action: "Ask your body's leadership where you're meeting.",
+    meaning: 'The room could not be booked for this date. There is no room for this meeting.',
+    action: "Ask your body's leadership whether you are meeting somewhere else.",
   },
   'Pending Cancellation': {
-    meaning: "Leadership asked to cancel this or move it online, and Ops hasn't released the room yet. Members already see it as Cancelled or Virtual. Only admins see this status.",
-    action: 'Nothing. Ops will release the room.',
+    meaning: "Your body's leadership has asked to cancel this booking or move it online, and Operational Affairs hasn't released the room yet. Members already see it as Cancelled or Virtual; only admins see this status.",
+    action: 'Nothing. Operational Affairs releases the room, and leadership sees a note on the booking until then.',
   },
   'Cancelled': {
-    meaning: "The meeting isn't happening.",
+    meaning: 'This meeting is cancelled.',
     action: "Don't go.",
   },
   'Virtual': {
@@ -554,12 +554,12 @@ export const STATUS_DEFINITIONS = {
     action: "Ask your body's leadership for the link.",
   },
   'Missed': {
-    meaning: 'An admin marked this reservation as unused.',
+    meaning: 'A Chambers admin marked this reservation as unused.',
     action: 'If this is a mistake, contact the Comptroller.',
   },
   'Repurposed': {
-    meaning: "The room is being used for something else, so your body isn't meeting here.",
-    action: "Ask your body's leadership where you're meeting.",
+    meaning: "The reservation has been put to another use, so it is no longer your body's meeting in this room.",
+    action: "Ask your body's leadership if you aren't sure where you are meeting.",
   },
   'Tentative': {
     meaning: 'This is planned but not confirmed, and it may change.',

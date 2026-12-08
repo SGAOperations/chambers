@@ -30,7 +30,7 @@ export default function OnboardingPage() {
         return
       }
       if (!res.ok) {
-        setError("Couldn't load your account. Refresh and try again.")
+        setError('We could not load your account. Please refresh and try again.')
         setLoading(false)
         return
       }
@@ -52,7 +52,7 @@ export default function OnboardingPage() {
   const handleSaveName = async () => {
     setError('')
     if (!fullName.trim()) {
-      setError('Enter your name.')
+      setError('Please enter your name.')
       return
     }
     setSubmitting(true)
@@ -101,12 +101,12 @@ export default function OnboardingPage() {
             <div className="text-center space-y-2">
               <h2 className="text-fg font-semibold text-lg">Welcome to Chambers</h2>
               <p className="text-fg-2 text-sm leading-relaxed">
-                Chambers is where the Northeastern Student Government Association books rooms and events.
-                First, confirm your name.
+                Chambers is the official room and event booking platform for the Northeastern Student Government Association.
+                Before you get started, we&apos;ll take a moment to set up your account — it only takes a minute.
               </p>
             </div>
             <button onClick={() => setStep(2)} className={btnClass}>
-              Get started
+              Get Started
             </button>
           </div>
         )}
@@ -115,9 +115,9 @@ export default function OnboardingPage() {
         {step === 2 && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-fg font-semibold text-lg mb-1">Your name</h2>
-              <p className="text-fg-2 text-sm mb-4">Confirm the name shown on your account.</p>
-              <label className="block text-xs font-medium text-fg-2 mb-1.5">Full name</label>
+              <h2 className="text-fg font-semibold text-lg mb-1">Your Name</h2>
+              <p className="text-fg-2 text-sm mb-4">Confirm or update the name displayed on your account.</p>
+              <label className="block text-xs font-medium text-fg-2 mb-1.5">Full Name</label>
               <input
                 type="text"
                 value={fullName}
@@ -129,7 +129,7 @@ export default function OnboardingPage() {
             </div>
             {error && <p className="text-danger text-sm">{error}</p>}
             <button onClick={handleSaveName} disabled={submitting} className={btnClass}>
-              {submitting ? 'Saving…' : 'Finish setup'}
+              {submitting ? 'Saving…' : 'Finish Setup'}
             </button>
           </div>
         )}

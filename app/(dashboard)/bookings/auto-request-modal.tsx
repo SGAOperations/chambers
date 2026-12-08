@@ -139,7 +139,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
 
   if (result) {
     return (
-      <BookingModal title="Tabling request sent" onClose={onClose}>
+      <BookingModal title="Tabling Request Sent" onClose={onClose}>
         <div className="space-y-4">
           <p className="text-sm text-fg">
             Sent {result.sessions} session{result.sessions === 1 ? '' : 's'} from {result.sent} request{result.sent === 1 ? '' : 's'} to{' '}
@@ -173,12 +173,12 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
   }
 
   return (
-    <BookingModal title="Ask CSC for tables" onClose={onClose}>
+    <BookingModal title="Auto-Request Tables" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-sm text-fg-2">
-          Every tabling request in <span className="text-caution font-medium">Ops Review</span> that has an upcoming date and all its details is listed below.
-          Tick the ones to send. CSC gets one email with each request&apos;s dates, times, preferred locations and table counts,
-          and those requests move to <span className="text-[#a78bfa] font-medium">Awaiting CSC</span>. Room requests aren&apos;t included.
+          Every tabling request in <span className="text-caution font-medium">Ops Review</span> with an upcoming date and every detail filled in is listed below.
+          Tick the ones to send; CSC gets a single email with each request&apos;s dates, times, preferred locations and table counts,
+          and those requests move to <span className="text-[#a78bfa] font-medium">Awaiting CSC</span>. Room requests are not included.
         </p>
 
         <div className="border-t border-line pt-3">

@@ -128,9 +128,9 @@ export default function CallForProgramsTab() {
       <div className="max-w-md">
         <h2 className="text-sm font-semibold text-fg mb-1">Call for Programs</h2>
         <p className="text-xs text-fg-3 mb-4">
-          While the call is open, body leadership can tell Ops whether to keep their weekly booking
+          While the call is open, body leadership can tell Operational Affairs whether to keep their weekly booking
           from last fall or spring, or change its room or time. Opening it posts once to the Slack channel set under
-          Other Settings › Weekly cancellation reminder.
+          Other Settings › Weekly Cancellation Reminder.
         </p>
 
         <div className="border border-line rounded-xl p-4 bg-surface space-y-3">

@@ -131,10 +131,10 @@ export function buildCancelModal(sessions: CancellableSession[]) {
       element: {
         type: 'radio_buttons',
         action_id: 'type_action',
-        initial_option: { text: { type: 'plain_text', text: 'Cancel it' }, value: 'Cancellation' },
+        initial_option: { text: { type: 'plain_text', text: 'Cancel a meeting' }, value: 'Cancellation' },
         options: [
-          { text: { type: 'plain_text', text: 'Cancel it' }, value: 'Cancellation' },
-          { text: { type: 'plain_text', text: 'Move it online' }, value: 'Virtual' },
+          { text: { type: 'plain_text', text: 'Cancel a meeting' }, value: 'Cancellation' },
+          { text: { type: 'plain_text', text: 'Move a meeting online' }, value: 'Virtual' },
         ],
       },
     },
@@ -160,7 +160,7 @@ export function buildCancelModal(sessions: CancellableSession[]) {
       type: 'context',
       elements: [{
         type: 'mrkdwn',
-        text: 'This sends a request to Ops, the same as Change this meeting in Meetings. Members see the change right away.',
+        text: 'This sends a request to Operational Affairs, the same as Change this meeting in Meetings. Members see the change right away.',
       }],
     },
   ]
@@ -205,7 +205,7 @@ export function parseCancelSubmission(
   if (!session) {
     return {
       ok: false,
-      errors: { session_block: 'This booking can\'t be changed from here. It may already have a request open, or you may no longer lead its body.' },
+      errors: { session_block: 'That booking can no longer be cancelled from here. It may already be pending, or you may no longer lead its body.' },
     }
   }
 

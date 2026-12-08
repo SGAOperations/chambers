@@ -71,7 +71,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   if (touchesDeadZone(start_time, end_time)) {
-    return NextResponse.json({ error: "Bookings can't start or end between 12 AM and 7 AM." }, { status: 400 })
+    return NextResponse.json({ error: 'Bookings may not start or end between 12:00 AM and 7:00 AM.' }, { status: 400 })
   }
 
   // The space can change too. Moving is how a meeting follows a room change
@@ -118,11 +118,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (noticeError) return NextResponse.json({ error: noticeError }, { status: 400 })
 
   if (overlapping && overlapping.length > 0) {
-    return NextResponse.json({ error: 'This time overlaps another booking for this space.' }, { status: 400 })
+    return NextResponse.json({ error: 'This time slot overlaps with an existing booking for this space.' }, { status: 400 })
   }
 
   if (blackoutHit && blackoutHit.length > 0) {
-    return NextResponse.json({ error: 'This time is blacked out.' }, { status: 400 })
+    return NextResponse.json({ error: 'This time slot falls within a blackout window.' }, { status: 400 })
   }
 
   const usedMs = (weekBookings ?? []).reduce((acc: number, b: { start_time: string; end_time: string }) => {

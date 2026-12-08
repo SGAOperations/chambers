@@ -342,7 +342,7 @@ export default function BookingsTab() {
             >
               <span className={`absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${showAll ? 'translate-x-3.5' : 'translate-x-0'}`} />
             </div>
-            <span className="text-xs text-fg-2">Show inactive bookings</span>
+            <span className="text-xs text-fg-2">Show Inactive Bookings</span>
           </label>
         </div>
         {!viewOnly && (
@@ -390,7 +390,7 @@ export default function BookingsTab() {
       )}
       {editingBooking && (
         <BookingModal
-            title="Edit one-time room booking"
+            title="Edit One-Time/Multiple Room Booking"
             onClose={() => setEditingBooking(null)}
         >
             <EditOneTimeForm
@@ -404,7 +404,7 @@ export default function BookingsTab() {
 
       {editingWeekly && (
         <BookingModal
-            title="Edit weekly room booking"
+            title="Edit Weekly Room Booking"
             onClose={() => { setEditingWeekly(null); setEditingWeeklyOcc(null) }}
         >
             <EditWeeklyForm
@@ -419,7 +419,7 @@ export default function BookingsTab() {
 
       {editingTabling && (
         <BookingModal
-            title="Edit tabling booking"
+            title="Edit Tabling Booking"
             onClose={() => setEditingTabling(null)}
         >
             <EditTablingForm
@@ -622,7 +622,7 @@ export default function BookingsTab() {
                     <p><span className="font-medium text-fg">Time:</span> {formatTime(w.start_time)} – {formatTime(w.end_time)}</p>
                     {w.reservation_code && <p><span className="font-medium text-fg">Code:</span> {w.reservation_code}</p>}
                     {b.bodies?.name === 'Senate' && w.weekly_room_occurrences?.some(o => o.senate_type) && (
-                      <p><span className="font-medium text-fg">Session types:</span> {
+                      <p><span className="font-medium text-fg">Session Types:</span> {
                         [...new Set(w.weekly_room_occurrences.map(o => o.senate_type).filter(Boolean))].join(', ')
                       }</p>
                     )}

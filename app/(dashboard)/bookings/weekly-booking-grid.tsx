@@ -127,7 +127,7 @@ export default function WeeklyBookingGrid({ bookings, onBookingClick }: WeeklyBo
 
   return (
     <div className="border border-line rounded-xl p-4 bg-surface">
-      <p className="text-xs font-semibold text-fg-2 mb-3 uppercase tracking-wide">Occurrences</p>
+      <p className="text-xs font-semibold text-fg-2 mb-3 uppercase tracking-wide">Occurrence Overview</p>
       <div className="overflow-x-auto">
         <table className="border-separate border-spacing-1 text-xs">
           <thead>

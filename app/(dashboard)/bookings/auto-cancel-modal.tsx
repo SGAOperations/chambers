@@ -127,7 +127,7 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
 
   if (sentCount !== null) {
     return (
-      <BookingModal title="Cancellation request sent" onClose={onClose}>
+      <BookingModal title="Cancellation Request Sent" onClose={onClose}>
         <div className="space-y-4">
           <p className="text-sm text-fg">
             Sent {sentCount} reservation{sentCount === 1 ? '' : 's'} to <span className="font-medium">{recipient}</span>
@@ -158,12 +158,13 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <BookingModal title="Ask CSC to cancel" onClose={onClose}>
+    <BookingModal title="Auto-Cancel" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-sm text-fg-2">
           Every upcoming booking marked <span className="text-caution font-medium">Pending Cancellation</span> is listed below,
-          except ones whose cancellation request was dismissed. Tick the ones to include. CSC gets one request with the
-          date, time and reservation code of each. Each booking then becomes
+          apart from any whose cancellation request was dismissed.
+          Tick the ones to include; CSC gets a single request with the date, time and reservation code of each,
+          and each booking then takes the status its cancellation asked for —
           <span className="text-fg"> Cancelled</span>, or <span className="text-fg">Virtual</span> if the meeting is moving online.
         </p>
 
@@ -228,7 +229,7 @@ export default function AutoCancelModal({ onClose }: { onClose: () => void }) {
                           → {l.resultingStatus}
                         </span>
                         {!l.outcomeFromRequest && (
-                          <span className="text-[10px] text-fg-3">no request on file, so this is the default</span>
+                          <span className="text-[10px] text-fg-3">no request on file — defaulting</span>
                         )}
                       </span>
                     </span>

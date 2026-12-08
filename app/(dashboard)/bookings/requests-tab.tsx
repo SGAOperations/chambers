@@ -221,7 +221,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
     <div className="space-y-6">
       {revisions.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Revision requests</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Revision Requests</h3>
           {revisions.map(rv => (
             <div
               key={rv.id}
@@ -246,7 +246,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
               <div className="text-sm text-fg-2 space-y-1">
                 <p><span className="font-medium text-fg">Requested by:</span> {rv.users?.full_name || 'Unknown'}</p>
                 <p><span className="font-medium text-fg">Purpose:</span> {rv.bookings?.purpose}</p>
-                <p><span className="font-medium text-fg">Requested change:</span> {rv.change_type === 'Both' ? 'Time and room' : rv.change_type}</p>
+                <p><span className="font-medium text-fg">Requested change:</span> {rv.change_type === 'Both' ? 'Time and Room' : rv.change_type}</p>
                 {(rv.change_type === 'Time' || rv.change_type === 'Both') && (rv.new_start_time || rv.new_end_time) && (
                   <p>
                     <span className="font-medium text-fg">Requested time:</span>{' '}
@@ -300,7 +300,7 @@ export default function RequestsTab({ onCountChange }: RequestsTabProps) {
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
             {revisions.length > 0 && (
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Room requests</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Room Requests</h3>
             )}
             <div className="flex gap-1 flex-wrap ml-auto items-center">
               {/*

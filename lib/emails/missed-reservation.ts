@@ -45,7 +45,7 @@ export async function sendMissedReservationEmail(params: MissedReservationEmailP
     // an internal alert about a body, not a notification to it.
     to: process.env.OPS_EMAIL!,
     subject: 'Chambers — Reservation Missed',
-    text: `An admin marked an SGA reservation as missed.
+    text: `A Chambers admin marked an SGA reservation as missed.
 
 Responsible Body: ${sBodyName}
 ${roomText}Date of Reservation: ${formatDate(date)}
@@ -55,7 +55,7 @@ Contacts: ${sContacts}
 
 For further information, please reach out to the Comptroller.`,
     html: buildEmailHtml(`
-      <p style="margin:0 0 16px;">An admin marked an SGA reservation as missed.</p>
+      <p style="margin:0 0 16px;">A Chambers admin marked an SGA reservation as missed.</p>
       <p style="margin:0;line-height:1.8;">
         <strong>Responsible Body:</strong> ${sBodyName}<br>
         ${roomHtml}<strong>Date of Reservation:</strong> ${formatDate(date)}<br>

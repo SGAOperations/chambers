@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   if (rateLimitRes) return rateLimitRes
 
   if (!(await canBookSpaces(adminSupabase, user))) {
-    return NextResponse.json({ error: 'Only leaders and admins can book spaces.' }, { status: 403 })
+    return NextResponse.json({ error: 'Only Leadership members and administrators may create space bookings.' }, { status: 403 })
   }
 
   const { space_id, title, date, start_time, end_time, until, attendee_ids, external_attendees, skip_conflicts, frequency } = await request.json()
@@ -83,13 +83,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Start time must be before end time.' }, { status: 400 })
   }
   if (touchesDeadZone(first.start, first.end)) {
-    return NextResponse.json({ error: "Bookings can't start or end between 12 AM and 7 AM." }, { status: 400 })
+    return NextResponse.json({ error: 'Bookings may not start or end between 12:00 AM and 7:00 AM.' }, { status: 400 })
   }
 
   const semesterEnd = await loadActiveSemesterEnd(adminSupabase)
   if (!semesterEnd) {
     return NextResponse.json({
-      error: "Weekly bookings aren't available until an admin sets the semester's end date.",
+      error: 'Weekly bookings are unavailable until an administrator sets the end date of the current semester.',
     }, { status: 400 })
   }
   // "Recurring" means it happens more than once, so the end date has to reach
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
   }
   if (until > semesterEnd) {
     return NextResponse.json({
-      error: `A ${SERIES_CADENCE[cadence].adjective} booking can't run past the end of the semester.`,
+      error: `A ${SERIES_CADENCE[cadence].adjective} booking cannot run past the end of the semester.`,
     }, { status: 400 })
   }
 

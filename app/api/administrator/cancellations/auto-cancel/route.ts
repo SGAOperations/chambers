@@ -166,7 +166,7 @@ export async function POST(request: Request) {
     // entire point of the request, and an admin who is told it sent needs that to
     // be true. Nothing has been marked at this point.
     console.error('CSC cancellation request failed:', e)
-    return NextResponse.json({ error: "The email couldn't be sent. No bookings were changed." }, { status: 502 })
+    return NextResponse.json({ error: 'The email could not be sent. No bookings were changed.' }, { status: 502 })
   }
 
   // Shared with marking a request Done by hand, which has to reach the same

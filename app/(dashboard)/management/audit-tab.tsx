@@ -216,7 +216,7 @@ export default function AuditTab() {
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-xs font-medium text-fg-2 mb-1">Booking</label>
+        <label className="block text-xs font-medium text-fg-2 mb-1">Select Booking</label>
         <select
           value={selectedId ?? ''}
           onChange={e => setSelectedId(e.target.value || null)}

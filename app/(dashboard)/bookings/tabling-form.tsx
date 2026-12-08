@@ -128,15 +128,15 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
 
   const handleSubmit = async () => {
     if (!semesterId) {
-      setError('Select a semester.')
+      setError('Please select a semester.')
       return
     }
     if (!scopeValue.body_id || !form.purpose) {
-      setError('Fill in all required fields.')
+      setError('Please fill out all required fields.')
       return
     }
     if (scopeValue.scope === 'divisional' && !scopeValue.division) {
-      setError('Select a division.')
+      setError('Please select a division.')
       return
     }
     if (scopeValue.scope === 'multi' && scopeValue.body_ids.filter(id => id !== scopeValue.body_id).length === 0) {
@@ -146,7 +146,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
 
     for (const s of sessions) {
       if (!s.location || !s.session_date || !s.start_time || !s.end_time) {
-        setError('Fill in all required session fields.')
+        setError('Please fill out all required session fields.')
         return
       }
     }
@@ -181,7 +181,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
             onChange={e => setSemesterId(e.target.value)}
             className={inputCls}
           >
-            <option value="">Select a semester</option>
+            <option value="">Select Semester</option>
             {semesters.map(sem => (
               <option key={sem.id} value={sem.id}>{sem.name}{sem.is_active ? ' (Active)' : ''}</option>
             ))}
@@ -202,7 +202,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
         <label className={labelCls}>Purpose *</label>
         <input
           type="text"
-          placeholder="e.g. Committee tabling"
+          placeholder="e.g. Committee Tabling"
           value={form.purpose}
           onChange={e => setForm({ ...form, purpose: e.target.value })}
           className={inputCls}
@@ -210,7 +210,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
       </div>
 
       <div>
-        <label className={labelCls}>Reservation code</label>
+        <label className={labelCls}>Reservation Code</label>
         <input
           type="text"
           placeholder="Optional"
@@ -264,11 +264,11 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
 
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1 min-w-0">
-                <label className={labelCls}>Start time *</label>
+                <label className={labelCls}>Start Time *</label>
                 <TimePicker value={s.start_time} onChange={v => updateSession(i, 'start_time', v)} />
               </div>
               <div className="flex-1 min-w-0">
-                <label className={labelCls}>End time *</label>
+                <label className={labelCls}>End Time *</label>
                 <TimePicker value={s.end_time} onChange={v => updateSession(i, 'end_time', v)} />
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
                 held. Tracks the start time until touched; the server stores
                 nothing when the two agree (issue #126). */}
             <div>
-              <label className={labelCls}>Meeting time</label>
+              <label className={labelCls}>Meeting Time</label>
               <div className="sm:w-1/2 sm:pr-1.5">
                 <TimePicker
                   value={s.meeting_time || s.start_time}
@@ -305,7 +305,7 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
           disabled={saving}
           className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm rounded-lg font-medium transition-colors disabled:opacity-50"
         >
-          {saving ? 'Saving...' : 'Create booking'}
+          {saving ? 'Saving...' : 'Create Booking'}
         </button>
         <button
           onClick={onClose}
@@ -319,13 +319,13 @@ export default function TablingForm({ bodies, semesters, onClose, onSuccess }: T
       <div className="w-96 shrink-0">
         <div className="rounded-xl border border-line bg-surface p-4 h-full">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Open requests</p>
+            <p className="text-xs font-semibold text-fg-2 uppercase tracking-wide">Open Requests</p>
             <select
               value={requestTypeFilter}
               onChange={e => setRequestTypeFilter(e.target.value as 'all' | BookingScope)}
               className="text-xs bg-[#0a1f38] border border-line rounded-lg px-2 py-1 text-fg-2 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
             >
-              <option value="all">All types</option>
+              <option value="all">All Types</option>
               <option value="single">Single Body</option>
               <option value="divisional">Divisional</option>
               <option value="multi">Multi-Body</option>
