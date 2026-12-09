@@ -263,7 +263,7 @@ export default function SpaceBookingModal({
       const res = await fetch(`/api/spaces/series/${seriesId}`)
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error ?? 'Could not load this recurring booking.')
+        setError(data.error ?? "Couldn't load this series.")
         return
       }
       const info: SeriesInfo = {
@@ -301,7 +301,7 @@ export default function SpaceBookingModal({
     try {
       await cancel()
     } catch (e) {
-      setCancelError(e instanceof Error ? e.message : 'Failed to cancel booking.')
+      setCancelError(e instanceof Error ? e.message : "Couldn't cancel the booking.")
       setCancelling(false)
       setCancelConfirm(false)
     }

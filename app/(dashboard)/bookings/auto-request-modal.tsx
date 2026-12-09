@@ -173,7 +173,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
   }
 
   return (
-    <BookingModal title="Auto-Request — Ask CSC for Tables" onClose={onClose}>
+    <BookingModal title="Auto-Request Tables" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-sm text-fg-2">
           Every tabling request in <span className="text-caution font-medium">Ops Review</span> with an upcoming date and every detail filled in is listed below.
@@ -319,7 +319,7 @@ export default function AutoRequestModal({ onClose, onSent }: { onClose: () => v
               : 'border-line bg-surface'
           }`}>
             <p className="text-xs text-fg-2">
-              {recipientIsReal ? 'This goes to CSC for real:' : 'Redirected — this is not CSC:'}
+              {recipientIsReal ? 'This will be sent to CSC:' : 'Redirected. This will not go to CSC:'}
             </p>
             <p className="text-sm text-fg font-medium break-all mt-0.5">{recipient}</p>
             {cc && <p className="text-xs text-fg-3 mt-0.5">copying {cc}</p>}

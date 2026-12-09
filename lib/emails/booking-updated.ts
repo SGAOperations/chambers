@@ -173,13 +173,13 @@ function buildSeries(
 
   return {
     subject: 'Chambers — Your Booking Has Been Updated',
-    lead: `Your ${sBodyName} booking has been updated by a Chambers administrator.`,
-    text: `${rendered ? `What changed:\n${rendered.text}\n\n` : ''}The booking now reads:
+    lead: `A Chambers admin updated your ${sBodyName} booking.`,
+    text: `${rendered ? `What changed:\n${rendered.text}\n\n` : ''}Current details:
 
 ${details.text}`,
     html: `
       ${rendered ? rendered.html : ''}
-      <p style="margin:0 0 8px;font-weight:bold;">The booking now reads</p>
+      <p style="margin:0 0 8px;font-weight:bold;">Current details</p>
       <p style="margin:0;line-height:1.8;">${details.html}</p>`,
   }
 }
@@ -201,13 +201,13 @@ function buildSingleSession(sBodyName: string, session: UpdatedSession) {
     // A recipient scanning a phone should be able to tell from the subject
     // whether this is their whole booking or one week of it.
     subject: `Chambers — A Session of Your ${sBodyName} Booking Has Changed`,
-    lead: `One session of your ${sBodyName} weekly booking has been updated by a Chambers administrator. The rest of the series is unchanged.`,
-    text: `${rendered ? `What changed:\n${rendered.text}\n\n` : ''}This session now reads:
+    lead: `A Chambers admin updated one session of your ${sBodyName} weekly booking. The rest of the series is unchanged.`,
+    text: `${rendered ? `What changed:\n${rendered.text}\n\n` : ''}Current details:
 
 ${details.text}`,
     html: `
       ${rendered ? rendered.html : ''}
-      <p style="margin:0 0 8px;font-weight:bold;">This session now reads</p>
+      <p style="margin:0 0 8px;font-weight:bold;">Current details</p>
       <p style="margin:0;line-height:1.8;">${details.html}</p>`,
   }
 }
@@ -217,12 +217,12 @@ function buildMultiSession(sBodyName: string, sessions: UpdatedSession[]) {
 
   return {
     subject: `Chambers — ${sessions.length} Sessions of Your ${sBodyName} Booking Have Changed`,
-    lead: `${sessions.length} sessions of your ${sBodyName} weekly booking have been updated by a Chambers administrator. The rest of the series is unchanged.`,
-    text: `These sessions now read:
+    lead: `A Chambers admin updated ${sessions.length} sessions of your ${sBodyName} weekly booking. The rest of the series is unchanged.`,
+    text: `Current details:
 
 ${blocks.map(b => b.text).join('\n\n')}`,
     html: `
-      <p style="margin:0 0 12px;font-weight:bold;">These sessions now read</p>
+      <p style="margin:0 0 12px;font-weight:bold;">Current details</p>
       ${blocks.map(b => b.html).join('')}`,
   }
 }

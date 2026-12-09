@@ -602,9 +602,9 @@ export default async function FaqPage() {
 
         <div className="space-y-6">
           <section className="space-y-2">
-            <h2 className="text-fg font-medium text-base">Centralized SGA accounts &mdash; planned</h2>
+            <h2 className="text-fg font-medium text-base">Centralized SGA accounts &mdash; v3.0.0</h2>
             <p className="text-fg-2 text-sm leading-relaxed">
-              Operational Affairs is working to standardize account management across SGA custom projects (Chambers, SenatePath, SenatePortal, Aplio, and more), so that one account signs you in to all of them. Once centralized accounts have been tested on our products they will be rolled out here; this entry will say which version carries them when that is settled.
+              Chambers now signs you in with your SGA account, the same account used across SGA&apos;s custom projects (SenatePath, SenatePortal, Aplio, and more). Signing in once signs you in to all of them, and signing out of one signs you out of every one. What you can do in Chambers comes from the positions on your SGA account, so it stays current when your positions change. Chambers no longer keeps passwords or passcodes of its own.
             </p>
           </section>
         </div>       

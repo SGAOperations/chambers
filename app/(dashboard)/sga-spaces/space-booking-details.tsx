@@ -137,7 +137,7 @@ export default function SpaceBookingDetails({ booking, spaceName, onClose }: Spa
         </dl>
 
         <p className="px-5 pb-5 text-xs text-fg-3">
-          Read only. To change this booking, contact its host.
+          Only the host can change this booking.
         </p>
       </div>
     </div>

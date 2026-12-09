@@ -433,7 +433,7 @@ export default function SGASpacesPage() {
               const res = await fetch(`/api/spaces/bookings/${editBooking.id}`, { method: 'DELETE' })
               if (!res.ok) {
                 const data = await res.json()
-                throw new Error(data.error ?? 'Failed to cancel booking.')
+                throw new Error(data.error ?? "Couldn't cancel the booking.")
               }
               setEditBooking(null)
               fetchCalendarData()
@@ -444,7 +444,7 @@ export default function SGASpacesPage() {
               const res = await fetch(`/api/spaces/series/${editBooking.seriesId}`, { method: 'DELETE' })
               if (!res.ok) {
                 const data = await res.json()
-                throw new Error(data.error ?? 'Failed to cancel the recurring booking.')
+                throw new Error(data.error ?? "Couldn't cancel the series.")
               }
               setEditBooking(null)
               fetchCalendarData()

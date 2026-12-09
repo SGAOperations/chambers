@@ -6,7 +6,7 @@ import { resolveMeetingTime } from '@/lib/meeting-time'
 import DateField from '@/app/_components/date-field'
 import BookingScopeSelector, { type BookingScopeValue } from '@/app/_components/booking-scope-selector'
 import { DIVISIONS, type Division, type BookingScope } from '@/lib/booking-scope'
-import type { SplitColumns } from '@/lib/booking-status'
+import { autoWeekMeetingStatus, type SplitColumns } from '@/lib/booking-status'
 import StatusSplitFields, { NO_OVERRIDE, splitOf } from './status-split-fields'
 
 
@@ -154,6 +154,21 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
   // non-string field here.
   const updateOccurrence = (id: string, field: keyof Occurrence, value: string | boolean | null) => {
     setOccurrences(prev => prev.map(o => o.id === id ? { ...o, [field]: value } : o))
+  }
+
+  // A room or meeting time override switches the week to the matching
+  // Alternate status, or back to the series' once both are cleared. Only on
+  // these two fields, so a status picked by hand afterwards stands.
+  const updateWhereOrWhen = (id: string, field: 'room_name' | 'meeting_time', value: string | null) => {
+    setOccurrences(prev => prev.map(o => {
+      if (o.id !== id) return o
+      const next = { ...o, [field]: value }
+      const room = next.room_name?.trim().toLowerCase()
+      const roomDiffers = !!room && room !== form.room_name.trim().toLowerCase()
+      const seriesTime = (form.meeting_time || form.start_time).slice(0, 5)
+      const timeDiffers = !!next.meeting_time && next.meeting_time.slice(0, 5) !== seriesTime
+      return { ...next, meeting_status: autoWeekMeetingStatus(next.meeting_status, form.meeting_status, roomDiffers, timeDiffers) }
+    }))
   }
 
   const clearOverride = (id: string) => {
@@ -319,7 +334,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                       type="text"
                       placeholder={`Default: ${form.room_name}`}
                       value={occ.room_name ?? ''}
-                      onChange={e => updateOccurrence(occ.id, 'room_name', e.target.value || null)}
+                      onChange={e => updateWhereOrWhen(occ.id, 'room_name', e.target.value || null)}
                       className={inputCls}
                     />
                   </div>
@@ -362,7 +377,7 @@ export default function EditWeeklyForm({ booking, bodies, initialExpandedOcc, on
                           occ.start_time?.slice(0, 5),
                           form.start_time
                         )}
-                        onChange={v => updateOccurrence(occ.id, 'meeting_time', v)}
+                        onChange={v => updateWhereOrWhen(occ.id, 'meeting_time', v)}
                       />
                     </div>
                   </div>

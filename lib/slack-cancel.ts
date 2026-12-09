@@ -127,21 +127,21 @@ export function buildCancelModal(sessions: CancellableSession[]) {
     {
       type: 'input',
       block_id: 'type_block',
-      label: { type: 'plain_text', text: 'Cancellation Type' },
+      label: { type: 'plain_text', text: 'What should happen?' },
       element: {
         type: 'radio_buttons',
         action_id: 'type_action',
-        initial_option: { text: { type: 'plain_text', text: 'Full Cancellation' }, value: 'Cancellation' },
+        initial_option: { text: { type: 'plain_text', text: 'Cancel a meeting' }, value: 'Cancellation' },
         options: [
-          { text: { type: 'plain_text', text: 'Full Cancellation' }, value: 'Cancellation' },
-          { text: { type: 'plain_text', text: 'Going Virtual' }, value: 'Virtual' },
+          { text: { type: 'plain_text', text: 'Cancel a meeting' }, value: 'Cancellation' },
+          { text: { type: 'plain_text', text: 'Move a meeting online' }, value: 'Virtual' },
         ],
       },
     },
     {
       type: 'input',
       block_id: 'scope_block',
-      label: { type: 'plain_text', text: 'Scope' },
+      label: { type: 'plain_text', text: 'Which meetings?' },
       element: {
         type: 'radio_buttons',
         action_id: 'scope_action',
@@ -149,8 +149,8 @@ export function buildCancelModal(sessions: CancellableSession[]) {
         options: [
           { text: { type: 'plain_text', text: 'This date only' }, value: 'occurrence' },
           {
-            text: { type: 'plain_text', text: 'The whole booking' },
-            description: { type: 'plain_text', text: 'Every session or week of this booking' },
+            text: { type: 'plain_text', text: 'Every meeting' },
+            description: { type: 'plain_text', text: 'Every date of this booking' },
             value: 'series',
           },
         ],
@@ -160,7 +160,7 @@ export function buildCancelModal(sessions: CancellableSession[]) {
       type: 'context',
       elements: [{
         type: 'mrkdwn',
-        text: 'This files a request with Operational Affairs, the same as Change this meeting in Meetings. The booking shows as Pending Cancellation until it is settled.',
+        text: 'This sends a request to Operational Affairs, the same as Change this meeting in Meetings. Members see the change right away.',
       }],
     },
   ]
@@ -178,7 +178,7 @@ export function buildCancelModal(sessions: CancellableSession[]) {
   return {
     type: 'modal',
     callback_id: CANCEL_CALLBACK_ID,
-    title: { type: 'plain_text', text: 'Request Cancellation' },
+    title: { type: 'plain_text', text: 'Change a meeting' },
     submit: { type: 'plain_text', text: 'Submit' },
     close: { type: 'plain_text', text: 'Close' },
     blocks,
