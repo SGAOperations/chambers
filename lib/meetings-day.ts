@@ -22,6 +22,8 @@ export interface DayMeeting {
   meetingTime: string
   endTime: string
   status: string
+  /** What the meeting is for, when it says more than the body's name. */
+  purpose?: string | null
   /** One of the member's own bodies. */
   mine: boolean
 }
@@ -97,4 +99,35 @@ export function dayWindow(meetings: DayMeeting[], minHours = 6): { start: number
   const end = Math.min(24 * 60, Math.max(Math.ceil(last / 60) * 60 + 60, start + minHours * 60))
   start = Math.max(0, Math.min(start, end - minHours * 60))
   return { start, end }
+}
+
+/**
+ * Where most of the day's meetings are, for the track to open on: the tightest run
+ * of starts holding `share` of them, an hour either side, at least `minHours`,
+ * inside `whole`. SGA meets in the evening, and one lunchtime meeting
+ * shouldn't open the day on an empty afternoon. The rest of the day stays on
+ * the track, a scroll away. Null when it is most of the window anyway.
+ */
+export function busyWindow(
+  meetings: DayMeeting[],
+  whole: { start: number; end: number },
+  share = 0.8,
+  minHours = 6,
+): { start: number; end: number } | null {
+  if (meetings.length < 3) return null
+  const spans = meetings
+    .map(m => ({ start: toMinute(m.meetingTime), end: toMinute(m.endTime) }))
+    .sort((a, b) => a.start - b.start)
+  const k = Math.ceil(spans.length * share)
+  let best: { start: number; end: number } | null = null
+  for (let i = 0; i + k <= spans.length; i++) {
+    const run = spans.slice(i, i + k)
+    const w = { start: run[0].start, end: Math.max(...run.map(s => s.end)) }
+    if (!best || w.end - w.start < best.end - best.start) best = w
+  }
+  let start = Math.max(whole.start, Math.floor(best!.start / 60) * 60 - 60)
+  const end = Math.min(whole.end, Math.max(Math.ceil(best!.end / 60) * 60 + 60, start + minHours * 60))
+  start = Math.max(whole.start, Math.min(start, end - minHours * 60))
+  // Not worth singling out when it is most of the window anyway.
+  return end - start >= (whole.end - whole.start) * 0.75 ? null : { start, end }
 }

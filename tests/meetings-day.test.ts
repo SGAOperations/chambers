@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayWindow, layoutDay, type DayMeeting } from '@/lib/meetings-day'
+import { busyWindow, dayWindow, layoutDay, type DayMeeting } from '@/lib/meetings-day'
 
 const m = (id: string, room: string | null, time: string, over: Partial<DayMeeting> = {}): DayMeeting => ({
   id, title: id, bodyName: id, room, meetingTime: time, endTime: '23:00', status: 'Reserved', mine: false, ...over,
@@ -48,5 +48,22 @@ describe('dayWindow', () => {
 
   it('shows the evening on an empty day', () => {
     expect(dayWindow([])).toEqual({ start: 17 * 60, end: 23 * 60 })
+  })
+})
+
+describe('busyWindow', () => {
+  const evening = ['17:30', '18:00', '18:00', '18:30', '19:00', '19:00', '19:30', '20:00', '20:15']
+    .map((t, i) => m(`e${i}`, 'R', t, { endTime: `${Number(t.slice(0, 2)) + 1}${t.slice(2)}` }))
+
+  it('fits the evening when one meeting is at lunchtime', () => {
+    const all = [m('lunch', 'R', '12:00', { endTime: '13:00' }), ...evening]
+    const whole = dayWindow(all)
+    expect(whole).toEqual({ start: 11 * 60, end: 23 * 60 })
+    expect(busyWindow(all, whole)).toEqual({ start: 17 * 60, end: 23 * 60 })
+  })
+
+  it('is null when the busy part is the whole window', () => {
+    expect(busyWindow(evening, dayWindow(evening))).toBeNull()
+    expect(busyWindow(evening.slice(0, 2), dayWindow(evening))).toBeNull()
   })
 })

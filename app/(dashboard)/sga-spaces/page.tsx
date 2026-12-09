@@ -235,7 +235,8 @@ export default function SGASpacesPage() {
           start,
           end,
           label: b.title,
-          sub: `${formatMinute(start)}–${formatMinute(end)}${!own && b.creator_name ? ` · ${b.creator_name}` : ''}`,
+          sub: `${formatMinute(start)}–${formatMinute(end)}`,
+          detail: own ? 'You' : b.creator_name ?? undefined,
           tone: own ? 'mine' as const : 'other' as const,
           // Your own opens to edit; anyone else's opens to read (issue #142).
           onClick: own ? () => handleBookingClick(b) : () => setViewBooking(b),
@@ -350,7 +351,8 @@ export default function SGASpacesPage() {
             window={SPAN}
             nowMinute={isToday ? now.getUTCHours() * 60 + now.getUTCMinutes() : null}
             shade={shade}
-            minWidth="min-w-[900px]"
+            // Today opens where booking is still possible; another day, on its first booking.
+            focusMinute={isToday ? earliest : null}
             onTrackClick={canBook ? bookAt : undefined}
             empty={<p className="text-fg-3 text-sm">No spaces have been set up.</p>}
           />

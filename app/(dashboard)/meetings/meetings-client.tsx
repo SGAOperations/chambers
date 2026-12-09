@@ -5,12 +5,12 @@ import BookingDetailModal from './booking-detail-modal'
 import CalendarView from './calendar-view'
 import CallForProgramsBanner from './call-for-programs-banner'
 import DateField from '@/app/_components/date-field'
-import DayTimeline, { type DayBlock, type DayRowSpec } from '@/app/_components/day-timeline'
+import DayTimeline, { formatMinute, type DayBlock, type DayRowSpec } from '@/app/_components/day-timeline'
 import { wantsSenateSession } from '@/lib/senate-types'
 import { statusPillClasses } from '@/lib/booking-status'
 import { bostonWallClockNow } from '@/lib/boston-time'
 import type { CommitteeMeeting } from '@/lib/committee-display'
-import { dayWindow, layoutDay, toMinute, type DayMeeting } from '@/lib/meetings-day'
+import { busyWindow, dayWindow, layoutDay, toMinute, type DayMeeting } from '@/lib/meetings-day'
 import {
   type FlatBooking,
   type MyRoomsResponse,
@@ -70,6 +70,7 @@ const dayMeeting = (b: FlatBooking, mine: boolean): DayMeeting => ({
   meetingTime: b.meetingTime,
   endTime: b.endTime,
   status: b.status,
+  purpose: b.purpose && b.purpose !== b.bodyName ? b.purpose : null,
   mine,
 })
 
@@ -155,10 +156,15 @@ export default function MeetingsClient({
     return layoutDay(ownToday, everyone)
   }, [mine, day, date, myBodies])
 
-  const span = useMemo(
-    () => dayWindow([...layout.rows.flatMap(r => r.meetings), ...layout.online]),
-    [layout]
-  )
+  const drawn = useMemo(() => layout.rows.flatMap(r => r.meetings), [layout])
+  const span = useMemo(() => dayWindow([...drawn, ...layout.online]), [drawn, layout])
+  // The day is wider than the screen; open it on the member's own meeting, else
+  // where most of the day's meetings are, not on one at lunchtime.
+  const focusMinute = useMemo(() => {
+    const own = drawn.find(m => m.mine && m.status !== 'Cancelled')
+    if (own) return toMinute(own.meetingTime)
+    return busyWindow(drawn, span)?.start ?? null
+  }, [drawn, span])
 
   const toBlock = (m: DayMeeting): DayBlock => ({
     key: m.id,
@@ -167,7 +173,8 @@ export default function MeetingsClient({
     // Most bodies are "Committee on …"; the rest of the name is what tells them apart.
     label: m.title.replace(/^Committee on /, ''),
     title: m.title,
-    sub: `${formatTime(m.meetingTime)}${m.status !== USUAL_STATUS ? ` · ${m.status}` : ''}`,
+    sub: `${formatMinute(toMinute(m.meetingTime))}–${formatMinute(toMinute(m.endTime))}`,
+    detail: [m.status !== USUAL_STATUS ? m.status : null, m.purpose].filter(Boolean).join(' · ') || undefined,
     tone: m.status === 'Cancelled' ? 'cancelled' : m.mine ? 'mine' : 'other',
     onClick: () => { const f = flatById.get(m.id); if (f) setDetailBooking(f) },
   })
@@ -267,6 +274,7 @@ export default function MeetingsClient({
                 rows={rows}
                 window={span}
                 nowMinute={nowMinute}
+                focusMinute={focusMinute}
                 empty={
                   loading ? <div className="h-32 rounded-xl border border-line bg-card animate-pulse" /> : layout.online.length === 0 && (
                     <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-fg-2">

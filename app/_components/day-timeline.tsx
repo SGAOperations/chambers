@@ -20,8 +20,10 @@ export interface DayBlock {
   label: string
   /** The tooltip's name when the label is shortened. */
   title?: string
-  /** A second line when there's room, e.g. the time. */
+  /** A second line, e.g. the time. */
   sub?: string
+  /** A third line, e.g. the status or who booked it. */
+  detail?: string
   tone: BlockTone
   onClick?: () => void
 }
@@ -49,9 +51,6 @@ export function formatMinute(minute: number): string {
   return m ? `${h12}:${String(m).padStart(2, '0')}${suffix}` : `${h12}${suffix}`
 }
 
-/** The label column on a narrow screen (w-28), which the track scrolls under. */
-const LABEL_PX = 112
-
 function hourLabel(hour: number): string {
   const h12 = hour % 12 === 0 ? 12 : hour % 12
   return `${h12}${hour < 12 ? 'a' : 'p'}`
@@ -65,7 +64,7 @@ export default function DayTimeline({
   rowAction,
   empty,
   shade,
-  minWidth = 'min-w-[600px]',
+  focusMinute,
 }: {
   rows: DayRowSpec[]
   window: { start: number; end: number }
@@ -78,34 +77,43 @@ export default function DayTimeline({
   empty?: ReactNode
   /** Time nothing new can start in (closed hours, the notice window), dimmed on every row. */
   shade?: { start: number; end: number }[]
-  /** How wide the track is before it scrolls, as a literal Tailwind class. */
-  minWidth?: string
+  /** Where the track opens when the day is wider than the screen. Defaults to the first block. */
+  focusMinute?: number | null
 }) {
   const span = end - start
   const pct = (minute: number) => (Math.min(Math.max(minute, start), end) - start) / span * 100
   const hours = Array.from({ length: span / 60 - 1 }, (_, i) => start / 60 + i + 1)
 
-  // On a narrow screen the track scrolls: bring the first block into view.
+  // Every hour gets a fixed width (--hour), wide enough for a block to carry a
+  // name, a time and a status, so a long day scrolls rather than squeezing. It
+  // opens at the focus.
   const scroller = useRef<HTMLDivElement>(null)
+  const labelCell = useRef<HTMLDivElement>(null)
   const first = rows.length ? Math.min(...rows.flatMap(r => r.blocks.map(b => b.start))) : null
+  const target = focusMinute ?? first
   useEffect(() => {
     const el = scroller.current
-    if (!el || first === null || el.scrollWidth <= el.clientWidth) return
-    const track = el.scrollWidth - LABEL_PX - 12
-    el.scrollLeft = Math.max(0, (pct(first) / 100) * track - 24)
+    if (!el || target === null || el.scrollWidth <= el.clientWidth) return
+    const label = labelCell.current?.offsetWidth ?? 0
+    const track = el.scrollWidth - label - 12
+    // A quarter hour before the hour it falls in, so that hour's label clears the pinned column.
+    el.scrollLeft = Math.max(0, (pct(Math.floor(target / 60) * 60 - 15) / 100) * track)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [first, start, end])
+  }, [target, start, end])
 
   if (rows.length === 0) return <>{empty ?? null}</>
 
   return (
     <div ref={scroller} className="overflow-x-auto rounded-xl border border-line bg-card">
-      <div className={minWidth}>
+      <div
+        className="min-w-full [--label:8rem] [--hour:150px] sm:[--label:12rem] sm:[--hour:180px]"
+        style={{ width: `calc(var(--label) + 12px${rowAction ? ' + 6rem' : ''} + ${span / 60} * var(--hour))` }}
+      >
         <div className="flex border-b border-line text-[11px] text-fg-3">
-          <div className="w-28 sm:w-40 flex-shrink-0 sticky left-0 z-20 bg-card" />
-          <div className="relative flex-1 h-6 mr-3">
+          <div ref={labelCell} className="w-32 sm:w-48 flex-shrink-0 sticky left-0 z-20 bg-card" />
+          <div className="relative flex-1 h-7 mr-3">
             {hours.map(h => (
-              <span key={h} className="absolute top-1.5 -translate-x-1/2" style={{ left: `${pct(h * 60)}%` }}>
+              <span key={h} className="absolute top-2 -translate-x-1/2 text-xs" style={{ left: `${pct(h * 60)}%` }}>
                 {hourLabel(h)}
               </span>
             ))}
@@ -116,12 +124,12 @@ export default function DayTimeline({
         {rows.map(row => (
           <div key={row.key} className="flex items-stretch border-b border-line/50 last:border-b-0">
             {/* Pinned left: in a narrow window the track scrolls under it. */}
-            <div className="w-28 sm:w-40 flex-shrink-0 px-3 py-2 min-w-0 sticky left-0 z-20 bg-card flex flex-col justify-center">
-              <p className="text-sm text-fg font-medium leading-tight truncate" title={row.label}>{row.label}</p>
-              {row.detail && <p className="text-[11px] text-fg-3 leading-tight truncate">{row.detail}</p>}
+            <div className="w-32 sm:w-48 flex-shrink-0 px-3 py-2 min-w-0 sticky left-0 z-20 bg-card flex flex-col justify-center">
+              <p className="text-sm sm:text-base text-fg font-semibold leading-tight line-clamp-2" title={row.label}>{row.label}</p>
+              {row.detail && <p className="text-xs text-fg-3 leading-tight truncate mt-0.5">{row.detail}</p>}
             </div>
             <div
-              className={`relative flex-1 h-11 my-1 mr-3 rounded bg-shell ${onTrackClick ? 'cursor-pointer' : ''}`}
+              className={`relative flex-1 h-20 my-1.5 mr-3 rounded bg-shell ${onTrackClick ? 'cursor-pointer' : ''}`}
               onClick={onTrackClick ? e => {
                 if (e.target !== e.currentTarget) return
                 const r = e.currentTarget.getBoundingClientRect()
@@ -147,12 +155,13 @@ export default function DayTimeline({
                 .filter(b => b.end > start && b.start < end)
                 .map(b => {
                   const tip = `${formatMinute(b.start)}–${formatMinute(b.end)} · ${b.title ?? b.label}`
-                  const cls = `absolute inset-y-1 rounded-md border overflow-hidden text-left px-1.5 transition-colors ${TONES[b.tone]}`
+                  const cls = `absolute inset-y-1 rounded-md border overflow-hidden text-left px-2 py-1 transition-colors ${TONES[b.tone]}`
                   const style = { left: `${pct(b.start)}%`, width: `${pct(b.end) - pct(b.start)}%` }
                   const body = (
                     <>
-                      <span className="block truncate text-[11px] font-semibold leading-4 pt-0.5">{b.label}</span>
-                      {b.sub && <span className="block truncate text-[10px] leading-3 opacity-80">{b.sub}</span>}
+                      <span className="block truncate text-[13px] font-semibold leading-5">{b.label}</span>
+                      {b.sub && <span className="block truncate text-xs leading-4 opacity-90 tabular-nums">{b.sub}</span>}
+                      {b.detail && <span className="block truncate text-xs leading-4 opacity-75">{b.detail}</span>}
                     </>
                   )
                   return b.onClick ? (
