@@ -566,3 +566,46 @@ export const STATUS_DEFINITIONS = {
     action: 'Expect it to happen, but check back before you go.',
   },
 } satisfies Record<BookingStatus, { meaning: string; action: string }>
+
+// ─── Alternate statuses from a week's overrides ──────────────────────────────
+
+/** The meeting statuses the weekly form may switch on its own. */
+const AUTO_MEETING_STATUSES: readonly MeetingStatus[] = [
+  'Scheduled',
+  'Alternate Room',
+  'Alternate Time',
+  'Alternate Room and Time',
+]
+
+/** Scheduled, or the Alternate status that names what moved. */
+export function alternateStatusFor(roomDiffers: boolean, timeDiffers: boolean): MeetingStatus {
+  if (roomDiffers && timeDiffers) return 'Alternate Room and Time'
+  if (roomDiffers) return 'Alternate Room'
+  if (timeDiffers) return 'Alternate Time'
+  return 'Scheduled'
+}
+
+/**
+ * A week's meeting status after its room or meeting time override changes.
+ *
+ * A week that overrides the series' room or meeting time is meeting somewhere
+ * or sometime other than usual, so its status follows: Alternate Room,
+ * Alternate Time, or Alternate Room and Time. With neither overridden it goes
+ * back to following the series (null).
+ *
+ * Only Scheduled and the Alternate statuses are switched. A Cancelled or
+ * Tentative week keeps its status. The admin form calls this only when one of
+ * those two fields changes, so a status picked by hand afterwards stands.
+ */
+export function autoWeekMeetingStatus(
+  own: MeetingStatus | null,
+  series: MeetingStatus | null,
+  roomDiffers: boolean,
+  timeDiffers: boolean,
+): MeetingStatus | null {
+  const resolved = own ?? series
+  if (resolved == null || !AUTO_MEETING_STATUSES.includes(resolved)) return own
+  if (!roomDiffers && !timeDiffers) return null
+  const next = alternateStatusFor(roomDiffers, timeDiffers)
+  return next === series ? null : next
+}
