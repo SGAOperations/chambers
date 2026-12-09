@@ -219,7 +219,7 @@ export default function MeetingsClient({
         <div className="space-y-6">
           {upcoming.length === 0 ? (
             <p className="text-fg-3 text-sm">
-              {filtersActive ? 'No upcoming meetings match.' : 'Nothing coming up.'}
+              {filtersActive ? 'No upcoming meetings match.' : 'No upcoming meetings.'}
             </p>
           ) : (
             groupByDay(upcoming).map(([date, rows]) => (

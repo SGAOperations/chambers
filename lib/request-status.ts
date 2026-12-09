@@ -30,7 +30,7 @@ export function isOpenRequestStatus(status: unknown): status is OpenRequestStatu
 /** What a requester is told each open status means. */
 export const OPEN_STATUS_DESCRIPTIONS: Record<OpenRequestStatus, string> = {
   [OPS_REVIEW]: 'Operational Affairs is reviewing this request.',
-  [AWAITING_CSC]: 'Operational Affairs has sent this request to CSC Operations and is waiting on their response.',
+  [AWAITING_CSC]: 'Operational Affairs has sent this request to CSC Scheduling and is waiting on their response.',
 }
 
 /**

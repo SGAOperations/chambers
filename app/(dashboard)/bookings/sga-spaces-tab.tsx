@@ -85,13 +85,6 @@ const RANGE_LABELS: Record<BookingRange, string> = {
   all: 'All',
 }
 
-const RANGE_DESCRIPTIONS: Record<BookingRange, string> = {
-  week: 'Showing this week.',
-  month: 'Showing this month.',
-  semester: 'Showing this semester.',
-  all: 'Showing all bookings.',
-}
-
 function getRangeBounds(range: BookingRange): { start: string; end: string } {
   const now = new Date()
   const y = now.getUTCFullYear()
@@ -240,7 +233,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
         setBookings(prev => prev.filter(b => b.id !== id))
       } else {
         const data = await res.json()
-        alert(data.error ?? 'Failed to cancel booking.')
+        alert(data.error ?? "Couldn't cancel the booking.")
       }
     } finally {
       setCancellingId(null)
@@ -259,7 +252,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
         await fetchBookings()
       } else {
         const data = await res.json()
-        alert(data.error ?? 'Failed to cancel the weekly booking.')
+        alert(data.error ?? "Couldn't cancel the series.")
       }
     } finally {
       setCancellingSeriesId(null)
@@ -271,7 +264,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-xs text-fg-2">{RANGE_DESCRIPTIONS[range]} Force-cancelling sends email to creator and all attendees.</p>
+        <p className="text-xs text-fg-2">Force-cancelling emails the host and every attendee.</p>
         <div className="flex gap-1 shrink-0">
           {(['week', 'month', 'semester', 'all'] as BookingRange[]).map(r => (
             <button
@@ -297,7 +290,7 @@ function AdminBookingsPanel({ spaces }: { spaces: Space[] }) {
               <tr className="border-b border-line text-fg-2 text-xs">
                 <th className="px-4 py-3 text-left font-medium">Space</th>
                 <th className="px-4 py-3 text-left font-medium">Title</th>
-                <th className="px-4 py-3 text-left font-medium">Creator</th>
+                <th className="px-4 py-3 text-left font-medium">Host</th>
                 <th className="px-4 py-3 text-left font-medium">Start</th>
                 <th className="px-4 py-3 text-left font-medium">End</th>
                 <th className="px-4 py-3 text-left font-medium">Attendees</th>
@@ -424,7 +417,7 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
         }),
       })
       const data = await res.json()
-      if (!res.ok) { setFormError(data.error ?? 'Failed to create blackout.'); return }
+      if (!res.ok) { setFormError(data.error ?? "Couldn't create the blackout."); return }
       await fetchBlackouts()
       onChange?.()
       setForm(f => ({ ...f, start_time: '07:00', end_time: '23:00' }))
@@ -464,7 +457,7 @@ export function BlackoutsPanel({ spaces, onlySpace, onChange }: {
         body: JSON.stringify({ space_id: editForm.space_id || null, start_time, end_time }),
       })
       const data = await res.json()
-      if (!res.ok) { setEditError(data.error ?? 'Failed to update blackout.'); return }
+      if (!res.ok) { setEditError(data.error ?? "Couldn't update the blackout."); return }
       setEditForm(null)
       await fetchBlackouts()
       onChange?.()
@@ -676,7 +669,7 @@ function AdminLimitOverridesPanel() {
         body: JSON.stringify({ user_id: selectedUser.id, weekly_hours_limit: hrs }),
       })
       const data = await res.json()
-      if (!res.ok) { setFormError(data.error ?? 'Failed.'); return }
+      if (!res.ok) { setFormError(data.error ?? "Couldn't save the override."); return }
       await fetchOverrides()
       setSelectedUser(null)
       setUserSearch('')
@@ -770,7 +763,7 @@ function AdminLimitOverridesPanel() {
         {loading ? (
           <TableSkeleton cols={4} />
         ) : overrides.length === 0 ? (
-          <div className="text-sm text-fg-2">No overrides set. All users are subject to the 18 hr/week default.</div>
+          <div className="text-sm text-fg-2">No overrides set.</div>
         ) : (
           <div className="rounded-xl border border-line overflow-hidden">
             <table className="w-full text-sm">

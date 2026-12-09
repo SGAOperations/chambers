@@ -518,24 +518,24 @@ export const statusCellHex: StatusMap = {
  */
 export const STATUS_DEFINITIONS = {
   'Reserved': {
-    meaning: 'The room is booked for your body at the date and time shown.',
-    action: 'Nothing. Go to the room listed.',
+    meaning: 'This room is booked for this meeting.',
+    action: 'Go to the room listed.',
   },
   'Alternate Room': {
-    meaning: 'The meeting is on, at the usual time, but in a different room from usual.',
+    meaning: 'The meeting is in a different room than usual.',
     action: 'Check the location before you go.',
   },
   'Alternate Time': {
-    meaning: 'The meeting is on, in the usual room, but at a different time from usual.',
+    meaning: 'The meeting is at a different time than usual.',
     action: 'Check the start time before you go.',
   },
   'Alternate Room and Time': {
-    meaning: 'The meeting is on, but both the room and the time have changed.',
-    action: 'Check the location and the start time before you go.',
+    meaning: 'The meeting is in a different room and at a different time than usual.',
+    action: 'Check the room and start time before you go.',
   },
   'Waitlisted': {
-    meaning: 'The room has been asked for but not confirmed. CSC has put the booking on its waitlist, so there is no room to go to yet.',
-    action: "Don't count on the room until the status changes. No meeting reminder is posted in the meantime.",
+    meaning: 'This room is on waitlist. It is not reserved, but may be updated at any time.',
+    action: "Don't count on the room until the status changes. No reminder is posted until then.",
   },
   'Unavailable': {
     meaning: 'The room could not be booked for this date. There is no room for this meeting.',
@@ -546,24 +546,24 @@ export const STATUS_DEFINITIONS = {
     action: 'Nothing. Operational Affairs releases the room, and leadership sees a note on the booking until then.',
   },
   'Cancelled': {
-    meaning: "The meeting is not happening. If your leadership has only just asked, Operational Affairs may still be giving the room up.",
+    meaning: 'This meeting is cancelled.',
     action: "Don't go.",
   },
   'Virtual': {
-    meaning: 'The meeting is still happening, but online rather than in a room, at the time shown.',
+    meaning: 'The meeting is online instead of in a room.',
     action: "Ask your body's leadership for the link.",
   },
   'Missed': {
-    meaning: 'An administrator recorded that this reservation went unused. Operational Affairs is alerted automatically when this happens.',
-    action: 'If you think it is a mistake, reach out to the Comptroller.',
+    meaning: 'A Chambers admin marked this reservation as unused.',
+    action: 'If this is a mistake, contact the Comptroller.',
   },
   'Repurposed': {
     meaning: "The reservation has been put to another use, so it is no longer your body's meeting in this room.",
     action: "Ask your body's leadership if you aren't sure where you are meeting.",
   },
   'Tentative': {
-    meaning: 'The plan is real, but not confirmed yet, and it may still change.',
-    action: 'Expect it to happen, but check back before you go.',
+    meaning: 'This is planned but not confirmed, and it may change.',
+    action: 'Check back before you go.',
   },
 } satisfies Record<BookingStatus, { meaning: string; action: string }>
 
