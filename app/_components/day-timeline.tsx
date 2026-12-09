@@ -64,6 +64,8 @@ export default function DayTimeline({
   onTrackClick,
   rowAction,
   empty,
+  shade,
+  minWidth = 'min-w-[600px]',
 }: {
   rows: DayRowSpec[]
   window: { start: number; end: number }
@@ -74,6 +76,10 @@ export default function DayTimeline({
   /** Drawn at the end of a row, pinned to the right edge. */
   rowAction?: (row: DayRowSpec) => ReactNode
   empty?: ReactNode
+  /** Time nothing new can start in (closed hours, the notice window), dimmed on every row. */
+  shade?: { start: number; end: number }[]
+  /** How wide the track is before it scrolls, as a literal Tailwind class. */
+  minWidth?: string
 }) {
   const span = end - start
   const pct = (minute: number) => (Math.min(Math.max(minute, start), end) - start) / span * 100
@@ -94,7 +100,7 @@ export default function DayTimeline({
 
   return (
     <div ref={scroller} className="overflow-x-auto rounded-xl border border-line bg-card">
-      <div className="min-w-[600px]">
+      <div className={minWidth}>
         <div className="flex border-b border-line text-[11px] text-fg-3">
           <div className="w-28 sm:w-40 flex-shrink-0 sticky left-0 z-20 bg-card" />
           <div className="relative flex-1 h-6 mr-3">
@@ -125,6 +131,13 @@ export default function DayTimeline({
             >
               {hours.map(h => (
                 <span key={h} className="absolute inset-y-0 w-px bg-line/40 pointer-events-none" style={{ left: `${pct(h * 60)}%` }} />
+              ))}
+              {shade?.filter(z => z.end > start && z.start < end).map(z => (
+                <span
+                  key={`${z.start}-${z.end}`}
+                  className="absolute inset-y-0 bg-fg-3/10 pointer-events-none"
+                  style={{ left: `${pct(z.start)}%`, width: `${pct(z.end) - pct(z.start)}%` }}
+                />
               ))}
               {/* Under the blocks, so it never covers a name. */}
               {nowMinute !== null && nowMinute >= start && nowMinute <= end && (
