@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Skeleton } from '@/app/_components/skeleton'
 import { usePendingActionsWatch } from '../pending-actions-watch'
 import AutoCancelModal from './auto-cancel-modal'
+import CancellationStats from './cancellation-stats'
 
 function CancellationsTabSkeleton() {
   return (
@@ -87,6 +88,8 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<string | null>(null)
   const [showAutoCancel, setShowAutoCancel] = useState(false)
+  // The requests to work, or how each body has cancelled over a semester.
+  const [view, setView] = useState<'requests' | 'stats'>('requests')
   // Dismissing is a two-step click: it closes a request without asking CSC for
   // anything, which is easy to confuse with Mark as Done at a glance.
   const [confirmingDismiss, setConfirmingDismiss] = useState<string | null>(null)
@@ -146,13 +149,34 @@ export default function CancellationsTab({ onCountChange }: CancellationsTabProp
 
   const header = (
     <div className="flex items-center justify-between flex-wrap gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-widest text-fg-3">Cancellation Requests</h3>
-      <button
-        onClick={() => setShowAutoCancel(true)}
-        className="px-3 py-1.5 text-sm bg-surface border border-line text-fg rounded-lg font-medium hover:border-fg-2 transition-colors"
-      >
-        Auto-Cancel
-      </button>
+      <div role="group" aria-label="View" className="flex rounded-lg border border-line overflow-hidden text-sm">
+        {([['requests', 'Requests'], ['stats', 'Statistics']] as const).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => setView(v)}
+            aria-pressed={view === v}
+            className={`px-3 py-1.5 font-medium transition-colors ${view === v ? 'bg-card-hover text-fg' : 'bg-card text-fg-2 hover:text-fg'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === 'requests' && (
+        <button
+          onClick={() => setShowAutoCancel(true)}
+          className="px-3 py-1.5 text-sm bg-surface border border-line text-fg rounded-lg font-medium hover:border-fg-2 transition-colors"
+        >
+          Auto-Cancel
+        </button>
+      )}
+    </div>
+  )
+
+  if (view === 'stats') return (
+    <div className="space-y-4">
+      {header}
+      <CancellationStats />
     </div>
   )
 
