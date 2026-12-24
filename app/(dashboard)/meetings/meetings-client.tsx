@@ -4,60 +4,86 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import BookingDetailModal from './booking-detail-modal'
 import CalendarView from './calendar-view'
 import CallForProgramsBanner from './call-for-programs-banner'
-import MeetingRow from './meeting-row'
+import DateField from '@/app/_components/date-field'
+import DayTimeline, { formatMinute, type DayBlock, type DayRowSpec } from '@/app/_components/day-timeline'
 import { wantsSenateSession } from '@/lib/senate-types'
+import { statusPillClasses } from '@/lib/booking-status'
+import { bostonWallClockNow } from '@/lib/boston-time'
+import type { CommitteeMeeting } from '@/lib/committee-display'
+import { busyWindow, dayWindow, layoutDay, toMinute, type DayMeeting } from '@/lib/meetings-day'
 import {
   type FlatBooking,
-  type MemberFilter,
   type MyRoomsResponse,
-  MEMBER_FILTERS,
+  addDays,
   flattenMyRooms,
+  formatDate,
   formatLongDate,
+  formatTime,
   relativeDay,
 } from './shared'
 
-type ViewMode = 'list' | 'calendar'
+type ViewMode = 'day' | 'calendar'
 
-/** Rows grouped under one heading per day, in the order given. */
-function groupByDay(rows: FlatBooking[]): [string, FlatBooking[]][] {
-  const days = new Map<string, FlatBooking[]>()
-  for (const b of rows) {
-    if (!days.has(b.date)) days.set(b.date, [])
-    days.get(b.date)!.push(b)
-  }
-  return Array.from(days.entries())
-}
+/** The status a meeting normally has. Anything else is said on the block. */
+const USUAL_STATUS = 'Reserved'
 
-function DayGroup({
-  date, rows, today, past, onSelect,
-}: {
-  date: string
-  rows: FlatBooking[]
-  today: string
-  past?: boolean
-  onSelect: (b: FlatBooking) => void
-}) {
-  const rel = relativeDay(date, today)
+function StatusChip({ status }: { status: string }) {
+  if (status === USUAL_STATUS) return null
   return (
-    <section aria-label={formatLongDate(date)} className="space-y-2">
-      <h3 className="flex items-baseline gap-2 text-sm">
-        {rel && <span className={`font-semibold ${rel === 'Today' ? 'text-fg' : 'text-fg-2'}`}>{rel}</span>}
-        <span className={rel ? 'text-fg-3' : 'font-semibold text-fg-2'}>{formatLongDate(date)}</span>
-      </h3>
-      <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
-        {rows.map(b => <MeetingRow key={b.id} booking={b} onSelect={onSelect} past={past} />)}
-      </div>
-    </section>
+    <span className={`flex-shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${statusPillClasses[status] || 'bg-field text-fg-2'}`}>
+      {status}
+    </span>
   )
 }
 
+/** Someone else's meeting, in the shape the detail panel reads. */
+function asFlat(m: CommitteeMeeting): FlatBooking {
+  return {
+    id: m.id,
+    bookingId: m.id,
+    bodyId: '',
+    type: 'One-Time Room',
+    bodyName: m.bodyName,
+    purpose: m.purpose?.trim() || m.bodyName,
+    location: m.roomName ?? 'Online',
+    date: m.date,
+    startTime: m.startTime,
+    endTime: m.endTime,
+    meetingTime: m.meetingTime,
+    status: m.status,
+    split: m.split,
+    reservationCode: null,
+    senateType: null,
+    canManage: false,
+    scopeKey: m.bodyName,
+    scopeLabel: m.bodyName,
+    scopeFull: [m.bodyName],
+  }
+}
+
+const dayMeeting = (b: FlatBooking, mine: boolean): DayMeeting => ({
+  id: b.id,
+  // Named by body: on a day of everyone's meetings "Weekly Meeting" says nothing.
+  title: b.bodyName,
+  bodyName: b.bodyName,
+  room: b.location,
+  meetingTime: b.meetingTime,
+  endTime: b.endTime,
+  status: b.status,
+  purpose: b.purpose && b.purpose !== b.bodyName ? b.purpose : null,
+  mine,
+})
+
+const stepBtn = 'h-[42px] w-10 rounded-lg border border-line text-fg hover:bg-card-hover transition-colors'
+
 /**
- * /meetings (issue #306): one chronological list of the meetings a member's
- * bodies have, grouped by day, with the last two weeks folded away underneath.
+ * /meetings (issue #306): one day of SGA meetings, by room, along a time
+ * track, the way Browse Rooms draws the Registrar's rooms. The member's own
+ * bodies' meetings are marked and come first; their next one is linked above.
  *
- * Replaces My Rooms' two views of the same data -- the "Next N days" cards and
- * the All Bookings section below them -- and its default month calendar, which
- * was unusable on a phone. The calendar stays as an optional view.
+ * Most members have one meeting a week, so a list of only their own meetings
+ * was mostly empty space. The day shows what else SGA has on around it. The
+ * month calendar of their own meetings stays as the other view.
  */
 export default function MeetingsClient({
   initialBookings,
@@ -70,35 +96,19 @@ export default function MeetingsClient({
   today: string
   pastSince: string
 }) {
-  // Seeded from the server render rather than fetched on mount, so the first
-  // paint is the real list instead of a skeleton that swaps out a frame later.
   const [all, setAll] = useState<FlatBooking[]>(initialBookings)
-  // A refetch keeps the list on screen and says it is updating, rather than
-  // blanking the page to a skeleton (issue #306).
-  const [refreshing, setRefreshing] = useState(false)
   const [detailBooking, setDetailBooking] = useState<FlatBooking | null>(null)
-  const [viewMode, setViewMode] = useState<ViewMode>('list')
-  const [search, setSearch] = useState('')
-  const [memberFilter, setMemberFilter] = useState<MemberFilter>('All')
+  const [viewMode, setViewMode] = useState<ViewMode>('day')
+  const [date, setDate] = useState(today)
   const [senateTypePreferences, setSenateTypePreferences] =
     useState<Record<string, boolean>>(initialSenateTypePreferences)
-  // Memoised on `today` so the listener registered below is not re-bound on every
-  // render, and so it can never capture a stale boundary.
+
   const fetchBookings = useCallback(async () => {
-    setRefreshing(true)
-    try {
-      // /api/my-rooms resolves visibility and per-booking manage rights across the full scope, so
-      // this needs no second round trip to auth + board_memberships.
-      const res = await fetch('/api/my-rooms')
-      if (!res.ok) return
-      const data: MyRoomsResponse = await res.json()
-      setSenateTypePreferences(data.senateTypePreferences || {})
-      // Same `today` the server filtered against. A tab left open across midnight
-      // keeps yesterday's boundary until the next navigation.
-      setAll(flattenMyRooms(data, today, { pastSince }))
-    } finally {
-      setRefreshing(false)
-    }
+    const res = await fetch('/api/my-rooms')
+    if (!res.ok) return
+    const data: MyRoomsResponse = await res.json()
+    setSenateTypePreferences(data.senateTypePreferences || {})
+    setAll(flattenMyRooms(data, today, { pastSince }))
   }, [today, pastSince])
 
   useEffect(() => {
@@ -108,139 +118,192 @@ export default function MeetingsClient({
     return () => window.removeEventListener('chambers:senate-prefs-updated', fetchBookings)
   }, [fetchBookings])
 
-  // Search and the Senate preference narrow everything; the status filter is
-  // applied on top so its counts can say how many each choice would show.
-  const searched = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return all.filter(b => {
-      // The same rule the update emails and dashboard alerts apply, so what this
-      // page hides and what Chambers stops sending you cannot drift apart (#92, #93).
-      if (!wantsSenateSession(senateTypePreferences, b.bodyName, b.senateType)) return false
-      if (q && !(b.location.toLowerCase().includes(q) || b.purpose.toLowerCase().includes(q) || b.scopeLabel.toLowerCase().includes(q) || b.bodyName.toLowerCase().includes(q))) return false
-      return true
-    })
-  }, [all, search, senateTypePreferences])
+  // Everyone's committee meetings and events on the day shown.
+  const [day, setDay] = useState<{ date: string; meetings: CommitteeMeeting[] } | null>(null)
+  // The day that last failed to load, so moving to another day clears it.
+  const [failedDate, setFailedDate] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    fetch(`/api/meetings/day?date=${date}`)
+      .then(res => (res.ok ? res.json() : Promise.reject()))
+      .then(data => { if (!cancelled) { setDay({ date, meetings: data.meetings ?? [] }); setFailedDate(null) } })
+      .catch(() => { if (!cancelled) setFailedDate(date) })
+    return () => { cancelled = true }
+  }, [date, reload])
 
-  const upcomingSearched = useMemo(() => searched.filter(b => b.date >= today), [searched, today])
-  const counts = useMemo(() => {
-    const c = {} as Record<MemberFilter, number>
-    for (const f of Object.keys(MEMBER_FILTERS) as MemberFilter[]) {
-      c[f] = upcomingSearched.filter(b => MEMBER_FILTERS[f](b.status)).length
-    }
-    return c
-  }, [upcomingSearched])
-
-  const visible = useMemo(
-    () => searched.filter(b => MEMBER_FILTERS[memberFilter](b.status)),
-    [searched, memberFilter]
+  // The member's own meetings, as the Senate preference leaves them.
+  const mine = useMemo(
+    () => all.filter(b => wantsSenateSession(senateTypePreferences, b.bodyName, b.senateType)),
+    [all, senateTypePreferences]
   )
-  const upcoming = visible.filter(b => b.date >= today)
-  // Most recent first: the meeting someone is looking for is usually last week's.
-  const past = visible.filter(b => b.date < today).reverse()
+  // Their bodies by name, to mark a meeting of theirs on a day outside the
+  // range /api/my-rooms covers.
+  const myBodies = useMemo(() => new Set(all.flatMap(b => [b.bodyName, ...b.scopeFull])), [all])
 
-  const filtersActive = search.trim() !== '' || memberFilter !== 'All'
-  const detailIsPast = !!detailBooking && detailBooking.date < today
+  const myIds = useMemo(() => new Set(all.map(b => b.id)), [all])
+
+  const flatById = useMemo(() => {
+    const map = new Map<string, FlatBooking>()
+    for (const m of day?.date === date ? day.meetings : []) map.set(m.id, asFlat(m))
+    for (const b of mine) if (b.date === date) map.set(b.id, b)
+    return map
+  }, [day, date, mine])
+
+  const layout = useMemo(() => {
+    const ownToday = mine.filter(b => b.date === date).map(b => dayMeeting(b, true))
+    const everyone = (day?.date === date ? day.meetings : []).map(m => dayMeeting(asFlat(m), myBodies.has(m.bodyName)))
+    return layoutDay(ownToday, everyone)
+  }, [mine, day, date, myBodies])
+
+  const drawn = useMemo(() => layout.rows.flatMap(r => r.meetings), [layout])
+  const span = useMemo(() => dayWindow([...drawn, ...layout.online]), [drawn, layout])
+  // The day is wider than the screen; open it on the member's own meeting, else
+  // where most of the day's meetings are, not on one at lunchtime.
+  const focusMinute = useMemo(() => {
+    const own = drawn.find(m => m.mine && m.status !== 'Cancelled')
+    if (own) return toMinute(own.meetingTime)
+    return busyWindow(drawn, span)?.start ?? null
+  }, [drawn, span])
+
+  const toBlock = (m: DayMeeting): DayBlock => ({
+    key: m.id,
+    start: toMinute(m.meetingTime),
+    end: Math.max(toMinute(m.endTime), toMinute(m.meetingTime) + 15),
+    // Most bodies are "Committee on …"; the rest of the name is what tells them apart.
+    label: m.title.replace(/^Committee on /, ''),
+    title: m.title,
+    sub: `${formatMinute(toMinute(m.meetingTime))}–${formatMinute(toMinute(m.endTime))}`,
+    detail: [m.status !== USUAL_STATUS ? m.status : null, m.purpose].filter(Boolean).join(' · ') || undefined,
+    tone: m.status === 'Cancelled' ? 'cancelled' : m.mine ? 'mine' : 'other',
+    onClick: () => { const f = flatById.get(m.id); if (f) setDetailBooking(f) },
+  })
+
+  const rows: DayRowSpec[] = layout.rows.map(r => ({
+    key: r.room,
+    label: r.room,
+    detail: r.meetings.some(m => m.mine) ? 'Your meeting' : null,
+    blocks: r.meetings.map(toBlock),
+  }))
+
+  const [clockMinute, setClockMinute] = useState<number | null>(null)
+  useEffect(() => {
+    const tick = () => { const n = bostonWallClockNow(); setClockMinute(n.getHours() * 60 + n.getMinutes()) }
+    tick()
+    const id = setInterval(tick, 60_000)
+    return () => clearInterval(id)
+  }, [])
+  const nowMinute = date === today ? clockMinute : null
+
+  const next = useMemo(() => mine.find(b => b.date >= today && b.status !== 'Cancelled') ?? null, [mine, today])
+  const dayError = failedDate === date
+  const loading = day?.date !== date && !dayError
+  const rel = relativeDay(date, today)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <CallForProgramsBanner />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-bold text-fg">Meetings</h1>
-          <span aria-live="polite" className="text-xs text-fg-3">{refreshing ? 'Updating…' : ''}</span>
-        </div>
+        <h1 className="text-2xl font-bold text-fg">Meetings</h1>
         <div role="group" aria-label="View" className="flex rounded-lg border border-line overflow-hidden text-sm">
-          {(['list', 'calendar'] as ViewMode[]).map(mode => (
+          {([['day', 'Day'], ['calendar', 'My calendar']] as [ViewMode, string][]).map(([mode, label]) => (
             <button
               key={mode}
               type="button"
               onClick={() => setViewMode(mode)}
               aria-pressed={viewMode === mode}
-              className={`px-3 py-1.5 font-medium capitalize transition-colors ${
+              className={`px-3 py-1.5 font-medium transition-colors ${
                 viewMode === mode ? 'bg-card-hover text-fg' : 'bg-card text-fg-2 hover:text-fg'
               }`}
             >
-              {mode}
+              {label}
             </button>
           ))}
         </div>
       </div>
 
-      {all.length > 0 && (
-        <div className="space-y-3">
-          <input
-            type="search"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search by room, purpose, or body…"
-            aria-label="Search meetings"
-            className="w-full px-3 py-2 rounded-lg bg-field border border-line text-sm text-fg placeholder:text-fg-3 focus:outline-none focus:border-focus"
-          />
-          <div role="group" aria-label="Show" className="flex flex-wrap items-center gap-2">
-            {(Object.keys(MEMBER_FILTERS) as MemberFilter[]).map(f => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setMemberFilter(f)}
-                aria-pressed={memberFilter === f}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-                  memberFilter === f
-                    ? 'bg-card-hover text-fg border-fg-3'
-                    : 'bg-card text-fg-2 border-line hover:text-fg'
-                }`}
-              >
-                {f} <span className="text-fg-3 tabular-nums">{counts[f]}</span>
-              </button>
-            ))}
-            {filtersActive && (
-              <button
-                type="button"
-                onClick={() => { setSearch(''); setMemberFilter('All') }}
-                className="text-xs text-fg-2 hover:text-fg font-medium ml-1"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
+      {next && (
+        <button
+          type="button"
+          onClick={() => { setDate(next.date); setViewMode('day'); setDetailBooking(next) }}
+          className="w-full text-left flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-brand/50 bg-card hover:bg-card-hover px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          <span className="text-xs font-semibold uppercase tracking-widest text-fg-3">Your next meeting</span>
+          <span className="text-sm font-semibold text-fg">
+            {relativeDay(next.date, today) ?? formatDate(next.date)}, {formatTime(next.meetingTime)}
+          </span>
+          <span className="text-sm text-fg-2 min-w-0 truncate">{next.bodyName} · {next.location}</span>
+          <StatusChip status={next.status} />
+        </button>
       )}
 
-      {all.length === 0 ? (
-        <div className="rounded-xl border border-line bg-card px-5 py-8 text-center space-y-1">
-          <p className="text-fg font-semibold">No meetings yet</p>
-          <p className="text-sm text-fg-2">When your bodies book a room for this semester, it shows up here.</p>
-        </div>
-      ) : viewMode === 'calendar' ? (
-        visible.length === 0
-          ? <p className="text-fg-3 text-sm">No meetings match.</p>
-          : <CalendarView bookings={visible} onSelect={setDetailBooking} today={today} />
+      {viewMode === 'calendar' ? (
+        mine.length === 0
+          ? <p className="text-fg-3 text-sm">No meetings yet.</p>
+          : <CalendarView bookings={mine} onSelect={setDetailBooking} today={today} />
       ) : (
-        <div className="space-y-6">
-          {upcoming.length === 0 ? (
-            <p className="text-fg-3 text-sm">
-              {filtersActive ? 'No upcoming meetings match.' : 'No upcoming meetings.'}
-            </p>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" aria-label="Previous day" onClick={() => setDate(addDays(date, -1))} className={stepBtn}>‹</button>
+            <div className="w-48"><DateField value={date} onChange={v => v && setDate(v)} aria-label="Day" /></div>
+            <button type="button" aria-label="Next day" onClick={() => setDate(addDays(date, 1))} className={stepBtn}>›</button>
+            {date !== today && (
+              <button type="button" onClick={() => setDate(today)} className="h-[42px] px-3 rounded-lg border border-line text-sm text-fg hover:bg-card-hover">
+                Today
+              </button>
+            )}
+            <span className="ml-auto flex items-center gap-3 text-xs text-fg-2">
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-brand/85 border border-brand" />Your bodies</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-card-hover border border-line" />Other SGA</span>
+            </span>
+          </div>
+
+          <h2 className="text-sm font-semibold text-fg-2">
+            {rel && <span className="text-fg">{rel} · </span>}{formatLongDate(date)}
+          </h2>
+
+          {dayError ? (
+            <div className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-fg-2">
+              Couldn&apos;t load this day.{' '}
+              <button type="button" onClick={() => { setFailedDate(null); setReload(n => n + 1) }} className="underline underline-offset-2 hover:text-fg">Try again</button>
+            </div>
           ) : (
-            groupByDay(upcoming).map(([date, rows]) => (
-              <DayGroup key={date} date={date} rows={rows} today={today} onSelect={setDetailBooking} />
-            ))
+            <div className={loading ? 'opacity-60 transition-opacity' : ''}>
+              <DayTimeline
+                rows={rows}
+                window={span}
+                nowMinute={nowMinute}
+                focusMinute={focusMinute}
+                empty={
+                  loading ? <div className="h-32 rounded-xl border border-line bg-card animate-pulse" /> : layout.online.length === 0 && (
+                    <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-fg-2">
+                      No SGA meetings on this day.
+                    </div>
+                  )
+                }
+              />
+            </div>
           )}
 
-          {past.length > 0 && (
-            <details className="group">
-              <summary className="cursor-pointer select-none list-none inline-flex items-center gap-2 py-1 text-sm font-medium text-fg-2 hover:text-fg [&::-webkit-details-marker]:hidden">
-                <svg aria-hidden viewBox="0 0 20 20" className="w-4 h-4 text-fg-3 transition-transform group-open:rotate-90" fill="currentColor">
-                  <path d="M7.5 4.5 13 10l-5.5 5.5-1.4-1.4L10.2 10 6.1 5.9z" />
-                </svg>
-                Past two weeks <span className="text-fg-3 tabular-nums">{past.length}</span>
-              </summary>
-              <div className="mt-4 space-y-6">
-                {groupByDay(past).map(([date, rows]) => (
-                  <DayGroup key={date} date={date} rows={rows} today={today} past onSelect={setDetailBooking} />
+          {layout.online.length > 0 && (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-fg-2">Online</h3>
+              <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
+                {layout.online.map(m => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => { const f = flatById.get(m.id); if (f) setDetailBooking(f) }}
+                    className="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-card-hover"
+                  >
+                    <span className="w-[4.5rem] flex-shrink-0 tabular-nums text-fg-2">{formatTime(m.meetingTime)}</span>
+                    <span className={`flex-1 min-w-0 truncate ${m.mine ? 'text-fg font-medium' : 'text-fg-2'}`}>{m.title}</span>
+                    <StatusChip status={m.status} />
+                  </button>
                 ))}
               </div>
-            </details>
+            </section>
           )}
         </div>
       )}
@@ -249,12 +312,14 @@ export default function MeetingsClient({
         <BookingDetailModal
           booking={detailBooking}
           isLeadership={detailBooking.canManage}
-          isPast={detailIsPast}
+          isPast={detailBooking.date < today}
           siblings={all.filter(b => b.bookingId === detailBooking.bookingId && b.date >= today)}
+          othersMeeting={!myIds.has(detailBooking.id)}
           onClose={() => setDetailBooking(null)}
           onChanged={() => {
             setDetailBooking(null)
             fetchBookings()
+            setReload(n => n + 1)
           }}
         />
       )}

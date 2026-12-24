@@ -32,6 +32,8 @@ interface BookingDetailModalProps {
   isPast?: boolean
   /** Every upcoming meeting in the same booking, this one included. */
   siblings: FlatBooking[]
+  /** Another body's meeting, opened from the day view: the status help speaks to the body's own members. */
+  othersMeeting?: boolean
   onClose: () => void
   /** A change was requested: close and refresh. */
   onChanged: () => void
@@ -78,7 +80,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   )
 }
 
-export default function BookingDetailModal({ booking, isLeadership, isPast = false, siblings, onClose, onChanged }: BookingDetailModalProps) {
+export default function BookingDetailModal({ booking, isLeadership, isPast = false, siblings, othersMeeting = false, onClose, onChanged }: BookingDetailModalProps) {
   // "Change this meeting" replaces the panel's content rather than opening a
   // second modal over it (issue #308).
   const [changing, setChanging] = useState(false)
@@ -141,7 +143,7 @@ export default function BookingDetailModal({ booking, isLeadership, isPast = fal
       ) : (
       <div className="space-y-5">
         {/* The status, explained where it is shown (issue #306), in place of the old glossary. */}
-        {definition && (
+        {definition && !othersMeeting && (
           <div className="rounded-xl border border-line bg-field px-4 py-3 text-sm space-y-1">
             <p className="text-fg leading-relaxed">{definition.meaning}</p>
             <p className="text-fg-2 leading-relaxed"><span className="text-fg-3">What to do: </span>{definition.action}</p>
